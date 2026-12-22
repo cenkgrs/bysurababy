@@ -45,7 +45,7 @@ Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça ka
 
 ### iyzico
 
-Panelde anahtarları girip **Bağlantıyı sına** düğmesini kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
+Panelde anahtarları girip **Kayıtlı anahtarları sına** kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
 
 ## Yerelde çalıştırma (XAMPP)
 
