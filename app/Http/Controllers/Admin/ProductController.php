@@ -21,8 +21,8 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $products = Products::with('price', 'category', 'sub_category')->with(['variants'])
-            ->when($request->filled('code'), function ($q) use ($request) {
-                $like = '%'.addcslashes($request->string('code'), '%_\\').'%';
+            ->when($request->filled('code'), function ($q) {
+                $like = '%'.addcslashes(request_text('code'), '%_\\').'%';
                 $q->where(fn ($q) => $q->where('code', 'like', $like)->orWhere('name', 'like', $like));
             })
             ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->integer('category')))

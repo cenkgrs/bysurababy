@@ -12,8 +12,8 @@ class UserController extends Controller
 {
     public function users(Request $request)
     {
-        $users = User::when($request->filled('q'), function ($q) use ($request) {
-            $like = '%'.addcslashes($request->string('q'), '%_\\').'%';
+        $users = User::when($request->filled('q'), function ($q) {
+            $like = '%'.addcslashes(request_text('q'), '%_\\').'%';
             $q->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
         })->latest('id')->paginate(30)->withQueryString();
 

@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Banners;
+use App\Models\Blogs;
+use App\Models\Categories;
 use App\Models\Products;
 use App\Models\SeoPages;
+use App\Models\SubCategories;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\UploadedFile;
@@ -29,13 +32,16 @@ class StoreTest extends TestCase
             $this->get($url)->assertOk();
         }
         $this->get('/kategori/yok')->assertNotFound();
-        $this->get('/products/99999')->assertNotFound();
+        $this->get('/products/99999')->assertRedirect(route('products'));
     }
 
     public function test_every_panel_page_opens_and_requires_login(): void
     {
         $urls = collect(Route::getRoutes())->filter(fn ($r) => str_starts_with((string) $r->getName(), 'admin.') && in_array('GET', $r->methods()) && ! str_contains($r->uri(), '{') && $r->getName() !== 'admin.login')->map->uri()
-            ->merge(['panel/update-product/1', 'panel/blogs/update-blog/1', 'panel/seo/update/1', 'panel/categories?edit=1', 'panel/sub-categories?edit=1'])
+            ->merge([
+                'panel/update-product/'.Products::whereNull('parent_id')->value('id'), 'panel/blogs/update-blog/'.Blogs::value('id'), 'panel/seo/update/'.SeoPages::value('id'),
+                'panel/categories?edit='.Categories::value('id'), 'panel/sub-categories?edit='.SubCategories::value('id'),
+            ])
             ->merge(collect(config('store.groups'))->keys()->map(fn ($g) => "panel/settings/$g"));
         $this->assertGreaterThan(25, $urls->count());
 
@@ -46,7 +52,7 @@ class StoreTest extends TestCase
         $this->actingAs(User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'secret123']))->get('/panel')->assertRedirect(route('admin.login'));
         $this->actingAs($this->admin(), 'admin');
         foreach ($urls as $url) {
-            $this->assertSame(200, $this->get($url)->status(), $url);
+            $this->assertSame(200, $this->get($url)->getStatusCode(), $url);
         }
     }
 
@@ -74,7 +80,8 @@ class StoreTest extends TestCase
     {
         $this->actingAs($this->admin(), 'admin');
         $data = ['slug' => 'index', 'status' => '1'];
-        $this->post('/panel/banners', $data + ['image' => UploadedFile::fake()->createWithContent('a.jpg', '<?php echo 1;')])->assertSessionHasErrors('image');
+        file_put_contents($php = tempnam(sys_get_temp_dir(), 'up'), '<?php echo 1;');
+        $this->post('/panel/banners', $data + ['image' => new UploadedFile($php, 'a.jpg', 'image/jpeg', null, true)])->assertSessionHasErrors('image');
         $this->post('/panel/banners', $data + ['link' => 'javascript:alert(1)', 'image' => UploadedFile::fake()->image('a.png')])->assertSessionHasErrors('link');
         $this->post('/panel/banners', $data + ['image' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
         $banner = Banners::latest('id')->first();

@@ -26,7 +26,7 @@ class ProductsController extends Controller
 
     public function listing(Request $request, ?Categories $category, ?SubCategories $sub = null)
     {
-        $search = trim($request->string('q')->limit(100, ''));
+        $search = request_text('q');
         $min = $this->amount($request->input('price-min'));
         $max = $this->amount($request->input('price-max'));
         $gender = $request->input('gender');
@@ -69,7 +69,7 @@ class ProductsController extends Controller
     /** Arama kutusundaki öneriler. */
     public function search(Request $request)
     {
-        $text = trim($request->string('text')->limit(100, ''));
+        $text = request_text('text');
 
         if (mb_strlen($text) < 2) {
             return ['results' => []];

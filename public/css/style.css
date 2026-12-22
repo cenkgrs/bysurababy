@@ -19473,3 +19473,23 @@ select.form-control {
   margin-left: 0;
   margin-right: 0;
 }
+
+@media (min-width: 992px) {
+  .category-stickers {
+    margin-top: 24px;
+  }
+  .category-stickers .row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .category-stickers .row > div {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    min-width: 8.33%;
+    text-align: center;
+  }
+  .category-stickers .category-sticker img {
+    object-fit: contain;
+  }
+}

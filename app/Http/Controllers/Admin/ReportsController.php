@@ -25,8 +25,8 @@ class ReportsController extends Controller
             ->when($request->filled('method'), fn ($q) => $q->where('payment_method', $request->input('method')))
             ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->input('from').' 00:00:00'))
             ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<=', $request->input('to').' 23:59:59'))
-            ->when($request->filled('q'), function ($q) use ($request) {
-                $like = '%'.addcslashes($request->string('q'), '%_\\').'%';
+            ->when($request->filled('q'), function ($q) {
+                $like = '%'.addcslashes(request_text('q'), '%_\\').'%';
                 $q->where(fn ($q) => $q->where('order_no', 'like', $like)->orWhereHas('contact', fn ($c) => $c
                     ->where('name', 'like', $like)->orWhere('surname', 'like', $like)->orWhere('email', 'like', $like)->orWhere('phone', 'like', $like)));
             })->latest('id');

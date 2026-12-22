@@ -75,7 +75,7 @@ class OrderTest extends TestCase
         $product = $this->product(100, 5);
         $this->checkout([$product->id => 1], ['cart_total' => '1'])->assertRedirect(route('booking'))->assertSessionHas('error_message');
         $product->update(['stock' => 1]);
-        $this->checkout([$product->id => 3], ['cart_total' => '100'])->assertRedirect(route('booking'));
+        $this->checkout([$product->id => 3], ['cart_total' => '300'])->assertRedirect(route('booking'));
         $this->assertSame(0, Bookings::count());
     }
 
@@ -113,7 +113,7 @@ class OrderTest extends TestCase
         $this->assertEquals(12.5, $product->refresh()->price->sale_price);
         $this->flushSession();
         $this->postJson('/add-to-cart', ['id' => $variant->id, 'quantity' => 1])->assertJson(['quantity' => 0]);
-        $this->get(route('product', $variant->id))->assertNotFound();
+        $this->get(route('product', $variant->id))->assertRedirect(route('products'));
     }
 
     public function test_only_buyers_review_and_reviews_wait_for_approval(): void

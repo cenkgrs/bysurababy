@@ -91,7 +91,7 @@ class IyzicoGateway implements PaymentGateway
 
             $matches = ($r['basketId'] ?? '') === $payment->request_id
                 && ($r['currency'] ?? '') === 'TRY'
-                && abs((float) $r['price'] - $payment->amount) < 0.01;
+                && abs((float) ($r['price'] ?? 0) - $payment->amount) < 0.01;
 
             if (! $signed || ! $matches) {
                 report(new PaymentException("iyzico yanıtı doğrulanamadı: {$payment->request_id}"));

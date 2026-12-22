@@ -1,63 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# E-ticaret mağazası
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağazalı e-ticaret sitesi. Mağaza adı, logo, renkler, bannerlar, ödeme, kargo, e-posta ve analitik ayarları yönetim panelinden girilir; kod değiştirmek gerekmez.
 
-## About Laravel
+## Gereksinimler
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 veya üstü (pdo_mysql, curl, mbstring, fileinfo, gd, openssl; paket hazırlamak için zip)
+- MySQL 8 / MariaDB 10.4 veya üstü
+- Apache (mod_rewrite) ya da Nginx; site kökü `public` klasörüdür
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Müşteriye teslim
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Paketi hazırlayın:
+   ```bash
+   composer install --no-dev -o
+   php artisan store:package        # dist/magaza-TARİH.zip
+   ```
+2. Zip'i müşterinin sunucusunda açın, alan adını `public` klasörüne yönlendirin, boş bir veritabanı oluşturun.
+3. `storage`, `bootstrap/cache`, `public/uploads` klasörlerine ve proje köküne (`.env` için) yazma izni verin.
+4. Tarayıcıdan siteyi açın. `/kurulum` sihirbazı veritabanı, mağaza adı ve yönetici hesabını sorar; bitince kendini kapatır.
+5. Panelden (`/panel/login`) bilgileri girin:
 
-## Learning Laravel
+| Panel bölümü | Girilecekler |
+|---|---|
+| Ayarlar > Genel | Mağaza adı, iletişim, firma bilgileri, sosyal medya |
+| Ayarlar > Görünüm | Renk paleti, logo, simge |
+| Bannerlar | Ana sayfa görselleri ve bağlantıları |
+| Ayarlar > Ödeme | iyzico anahtarları, banka hesapları, kapıda ödeme |
+| Ayarlar > Kargo | Ücret, ücretsiz kargo sınırı, iade süresi |
+| Ayarlar > E-posta | SMTP bilgileri (bildirimler için gerekli) |
+| Ayarlar > Analitik | GA4, Tag Manager, Meta Pixel |
+| Kategoriler, Ürünler | Mağazanın içeriği |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Sözleşme, KVKK, iade ve çerez metinleri hazır şablondur. Firma bilgileri otomatik yerleşir; yayına çıkmadan önce metinleri bir hukukçu kontrol etmelidir.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Zamanlanmış görev
 
-## Laravel Sponsors
+Yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```
+* * * * * php /site/yolu/artisan schedule:run >/dev/null 2>&1
+```
 
-### Premium Partners
+Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça kapatılır.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[CMS Max](https://www.cmsmax.com/)**
+### iyzico
 
-## Contributing
+Panelde anahtarları girip **Bağlantıyı sına** düğmesini kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Yerelde çalıştırma (XAMPP)
 
-## Code of Conduct
+```apache
+<VirtualHost *:80>
+    ServerName ecommerce.test
+    DocumentRoot "/Users/KULLANICI/Projects/ecommerce/public"
+    <Directory "/Users/KULLANICI/Projects/ecommerce/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+`/etc/hosts` dosyasına `127.0.0.1 ecommerce.test` ekleyin, Apache'yi yeniden başlatın ve `http://ecommerce.test` adresini açın. Komut satırından kurulum için `php artisan store:install`.
 
-## Security Vulnerabilities
+## Geliştirme
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install && npm install
+npm run build                    # scss ve public/vendor
+php artisan test
+```
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Ayar alanları: `config/store.php`. Buraya eklenen alan panelde kendiliğinden görünür, kodda `setting('anahtar')` ile okunur.
+- Ödeme yöntemleri: `app/Services/Payments`
+- Sipariş, stok, iptal ve iade kuralları: `app/Services/OrderService.php`

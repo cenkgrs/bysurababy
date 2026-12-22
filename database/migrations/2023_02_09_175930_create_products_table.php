@@ -22,7 +22,7 @@ class CreateProductsTable extends Migration
             $table->integer('sub_category_id')->notNull();
             $table->integer('price_id')->nullable();
             $table->string('color', 50)->notNull();
-            $table->enum('gender',['unisex', 'male', 'female']);
+            $table->enum('gender', ['unisex', 'male', 'female']);
             $table->string('age', 50)->notNull();
             $table->string('photo', 50)->nullable();
             $table->integer('stock')->default(0);

@@ -7,6 +7,7 @@ use App\Models\Payments;
 use App\Models\Refunds;
 use App\Services\OrderService;
 use App\Services\Payments\IyzicoClient;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -203,7 +204,7 @@ class IyzicoTest extends TestCase
 
     public function test_rejected_keys_show_the_reason_and_do_not_hold_stock(): void
     {
-        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::swap(new Factory);
         Http::fake(['*' => Http::response(['status' => 'failure', 'errorCode' => '1001', 'errorMessage' => 'api bilgileri bulunamadı'])]);
         $product = $this->product(50, 1);
         $this->checkout([$product->id => 1], ['payment_method' => 'iyzico'])->assertRedirect(route('booking'))->assertSessionHas('error_message', 'Ödeme başlatılamadı: api bilgileri bulunamadı');

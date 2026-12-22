@@ -24,3 +24,13 @@ if (! function_exists('upload_url')) {
         return $path ? asset('uploads/'.$path) : null;
     }
 }
+
+if (! function_exists('request_text')) {
+    /** İstekten tek satır metin okur; dizi gönderilirse boş sayar. */
+    function request_text(string $key, int $limit = 100): string
+    {
+        $value = request()->input($key);
+
+        return is_scalar($value) ? trim(mb_substr((string) $value, 0, $limit)) : '';
+    }
+}
