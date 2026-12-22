@@ -2,30 +2,26 @@
 
 @section('content')
 
+    @include('home.partials.banners')
+
     @include('home.partials.category_stickers')
 
     @include('home.partials.last_products')
 
     @include('home.partials.popular')
-    
+
     @include('home.partials.stickers')
 
-    <a href="/partner">
+    @foreach ($middle_banners as $banner)
         <div class="row mt2">
             <div class="col-lg-12">
-                <div class="div">
-                    <img style="height: auto; width: 100%" src="{{ asset('/images/banners/partner-banner.jpg') }}" alt="">
-                </div>
+                @if ($banner->link)<a href="{{ $banner->link }}">@endif
+                    <img style="height: auto; width: 100%" src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                @if ($banner->link)</a>@endif
             </div>
         </div>
-    </a>
+    @endforeach
 
-    <!--@include('home.partials.banners')-->
-
-    <!--@include('home.partials.blogs')-->
-
-    @include('home.partials.instagram')
-
-   
+    @include('home.partials.blogs')
 
 @endsection

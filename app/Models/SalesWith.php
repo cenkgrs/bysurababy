@@ -2,22 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SalesWith extends Model
 {
-    use HasFactory;
-
     protected $table = 'sales_with_data';
 
-    public function product() : \Illuminate\Database\Eloquent\Relations\BelongsTo
-    {
-        return $this->belongsTo('App\Models\Products', 'relative_id', 'id');
-    }
+    protected $guarded = ['id'];
 
-    public function colors() : \Illuminate\Database\Eloquent\Relations\HasMany
+    public function product(): BelongsTo
     {
-        return $this->hasMany('App\Models\Products', 'relative_id');
+        return $this->belongsTo(Products::class, 'relative_id');
     }
 }

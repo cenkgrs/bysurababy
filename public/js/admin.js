@@ -1,72 +1,98 @@
-var Admin = (function () {
+'use strict';
 
-    var Pages = new Pages()
+jQuery(function ($) {
+    const token = $('meta[name="csrf-token"]').attr('content');
 
-    init()
+    $('.menu-toggle').on('click', e => { e.stopPropagation(); $('body').toggleClass('menu-open'); });
+    $('.main-section').on('click', () => $('body').removeClass('menu-open'));
 
-    function init() {
+    const active = document.querySelector('.menu-list .active');
+    if (active) active.scrollIntoView({ block: 'nearest' });
 
-        $(document).ready(function () {
+    // Onay isteyen form ve düğmeler; çift tıklama aynı işlemi iki kez göndermez.
+    $(document).on('submit', 'form', function (e) {
+        const text = $(e.originalEvent && e.originalEvent.submitter).data('confirm') || $(this).data('confirm');
+        if (text && !window.confirm(text)) return false;
+        if (this.method === 'post') setTimeout(() => $(this).find('button').prop('disabled', true));
+    });
+    $(window).on('pageshow', e => { if (e.originalEvent.persisted) $('button').prop('disabled', false); });
 
-            switch (location.pathname) {
-                case "/panel/categories":
-                    Pages.initCategories()
+    /* Ürün: alt kategoriler seçili kategoriye göre süzülür. */
+    const $sub = $('#sub_category');
+    if ($sub.find('[data-category]').length) {
+        const options = $sub.find('option').clone();
+        $('#category').on('change', function () {
+            const current = $sub.val(), category = $(this).val();
+            $sub.empty().append(options.clone().filter((i, o) => !o.dataset.category || o.dataset.category === category));
+            $sub.val($sub.find('option[value="' + current + '"]').length ? current : '');
+        }).trigger('change');
+    }
 
-                case "/panel/sub-categories":
-                    Pages.initSubCategories()
-            }
-
-
+    /* Metin düzenleyici */
+    if (window.Jodit) {
+        $('textarea.editor').each(function () {
+            Jodit.make(this, {
+                language: 'tr', height: 420, toolbarAdaptive: false, askBeforePasteHTML: false, spellcheck: true, showCharsCounter: false, showWordsCounter: false, showXPathInStatusbar: false, statusbar: false,
+                buttons: 'bold,italic,underline,|,paragraph,align,ul,ol,|,link,image,video,table,hr,|,undo,redo,eraser,source',
+                uploader: {
+                    url: window.uploadUrl, format: 'json', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' },
+                    filesVariableName: i => 'files[' + i + ']',
+                    isSuccess: r => r.success,
+                    getMessage: r => r.message || 'Görsel yüklenemedi',
+                    process: r => ({ files: r.files || [], path: '', baseurl: '', error: r.success ? 0 : 1, msg: r.message || '' }),
+                    defaultHandlerSuccess: function (data) { data.files.forEach(f => this.s.insertImage(f, null, 600)); },
+                },
+            });
         });
     }
 
-    function Pages() {
-        var that = this;
-
-        that.initCategories = function () {
-            
-            init()
-
-            function init() {
-
-                $(document).ready(function() {
-
-                    $(document).on('click', '.edit-category', function() {
-
-                        var data = $(this).data("category");
-
-                        $("input[name='category_id']").val(data["id"]);
-                        $("#name").val(data["name"]);
-                        $("#rating").val(data["rating"]);
-                    });
-
-                })
-            }
-
-        }
-
-        that.initSubCategories = function () {
-            
-            init()
-
-            function init() {
-
-                $(document).ready(function() {
-
-                    $(document).on('click', '.edit-category', function() {
-
-                        var data = $(this).data("category");
-
-                        $("input[name='category_id']").val(data["id"]);
-                        $("#name").val(data["name"]);
-                        $("#rating").val(data["rating"]);
-                    });
-
-                })
-            }
-
-        }
-        
+    /* Renk paletleri */
+    const $colors = $('input[type="color"]');
+    const textOn = hex => {
+        const c = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+        return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .55 ? '#1c1c1c' : '#ffffff';
+    };
+    function preview() {
+        const values = $colors.map((i, el) => el.value).get();
+        $('.theme-preview [data-c]').each(function () {
+            const color = values[this.dataset.c];
+            $(this).css('text' in this.dataset ? { color } : { background: color, color: textOn(color) });
+        });
+        $('.palettes button').each(function () { $(this).toggleClass('active', this.dataset.colors === values.join(',')); });
+    }
+    if ($colors.length) {
+        $('.palettes button').on('click', function () {
+            this.dataset.colors.split(',').forEach((color, i) => { $colors[i].value = color; });
+            preview();
+        });
+        $colors.on('input', preview);
+        preview();
     }
 
-})();
+    /* Grafikler */
+    if (window.Chart) {
+        const INK = '#52514e', GRID = '#e8e7e4', SERIES = '#257de0';
+        const shortDay = d => d.slice(8) + '.' + d.slice(5, 7);
+        $('canvas[data-chart]').each(function () {
+            const $c = $(this), type = $c.data('chart'), days = $c.data('days'), isMoney = !!$c.data('money');
+            const format = v => Number(v).toLocaleString('tr-TR', isMoney ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}) + (isMoney ? ' ₺' : '');
+            new Chart(this, {
+                type,
+                data: { labels: days, datasets: [{
+                    label: $c.data('label'), data: $c.data('values'), borderColor: SERIES, borderWidth: type === 'line' ? 2 : 0,
+                    backgroundColor: type === 'line' ? 'rgba(37,125,224,.1)' : SERIES, fill: true, borderJoinStyle: 'round', borderCapStyle: 'round',
+                    maxBarThickness: 24, borderRadius: { topLeft: 4, topRight: 4 }, categoryPercentage: .9, barPercentage: .85,
+                    pointRadius: days.length > 1 ? 0 : 4, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBackgroundColor: SERIES, pointBackgroundColor: SERIES,
+                }] },
+                options: {
+                    maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: i => shortDay(i[0].label) + '.' + i[0].label.slice(0, 4), label: i => format(i.parsed.y) } } },
+                    scales: {
+                        x: { grid: { display: false }, border: { color: GRID }, ticks: { color: INK, maxRotation: 0, autoSkipPadding: 14, callback: function (v) { return shortDay(this.getLabelForValue(v)); } } },
+                        y: { beginAtZero: true, suggestedMax: isMoney ? 100 : 5, grid: { color: GRID }, border: { display: false }, ticks: { color: INK, maxTicksLimit: 5, precision: 0, callback: v => Number(v).toLocaleString('tr-TR') } },
+                    },
+                },
+            });
+        });
+    }
+});

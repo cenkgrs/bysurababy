@@ -5,280 +5,233 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Categories;
 use App\Models\Prices;
+use App\Models\ProductImages;
 use App\Models\Products;
+use App\Models\SalesWith;
 use App\Models\SubCategories;
+use App\Models\User\Favorites;
+use App\Support\Uploads;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    public function products(Request $request)
+    public function index(Request $request)
     {
-        $input = $request->all();
+        $products = Products::with('price', 'category', 'sub_category')->with(['variants'])
+            ->when($request->filled('code'), function ($q) use ($request) {
+                $like = '%'.addcslashes($request->string('code'), '%_\\').'%';
+                $q->where(fn ($q) => $q->where('code', 'like', $like)->orWhere('name', 'like', $like));
+            })
+            ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->integer('category')))
+            ->when($request->filled('sub_category'), fn ($q) => $q->where('sub_category_id', $request->integer('sub_category')))
+            ->when($request->filled('gender'), fn ($q) => $q->where('gender', $request->input('gender')))
+            ->when($request->input('stock') === 'out', fn ($q) => $q->where(fn ($q) => $q->where('stock', '<=', 0)->orWhereHas('variants', fn ($v) => $v->where('stock', '<=', 0))))
+            ->whereNull('parent_id')->latest('id')->paginate(30)->withQueryString();
 
-        $products = Products::with('colors')->where(function ($q) use ($input) {
-
-            if (isset($input["code"]) && $input["code"]) {
-                $q->where('code', $input["code"]);
-            }
-
-            if (isset($input["category"]) && $input["category"]) {
-                $q->where('category_id', $input["category"]);
-            }
-
-            if (isset($input["sub_category"]) && $input["sub_category"]) {
-                $q->where('sub_category_id', $input["sub_category"]);
-            }
-
-            if (isset($input["gender"]) && $input["gender"]) {
-                $q->where("gender", $input["gender"]);
-            }
-
-        })->whereNull('parent_id')->paginate(30);
-
-        $categories = Categories::get();
-        $sub_categories = SubCategories::get();
-
-        $data = [
-            "products" => $products,
-            "categories" => $categories,
-            "sub_categories" => $sub_categories,
-        ];
-
-        return view('admin.products.index', $data);
+        return view('admin.products.index', ['products' => $products, 'categories' => Categories::orderBy('rating')->get(), 'sub_categories' => SubCategories::get()]);
     }
 
-    public function addProduct(Request $request)
+    public function create()
     {
-        $categories = Categories::get();
-        $sub_categories = SubCategories::get();
-
-        $data = [
-            "categories" => $categories,
-            "sub_categories" => $sub_categories,
-        ];
-
-        if ($request->isMethod('post')) {
-
-            $input = $request->all();
-
-            $rules = [
-                'name' => 'required|max:255',
-                'code' => 'required',
-                'purchase_price' => 'required|numeric',
-                'sale_price' => 'required|numeric',
-                'color' => 'required',
-                'gender' => 'required',
-                'age' => 'required',
-            ];
-            
-            $messages = [
-                "name.required" => "Ürün ismi zorunlu",
-                "code.required" => "Ürün kodu zorunlu",
-                "purchase_price.required" => "Alış fiyatı giriniz",
-                "sale_price.required" => "Satış fiyatı giriniz",
-                "color.required" => "Renk giriniz",
-            ];
-
-            $this->validate($request, $rules, $messages);
-    
-            // First check product code exist
-            $parent = Products::where('code', $input['code'])->first();
-
-            if ($parent) {
-                $parent_id = $parent->id;
-            }
-
-            $image = $request->file('image');
-
-            if (!$image) {
-                return redirect()->back()->with('error_message', "Lütfen ürün resmini seçiniz");
-            }
-
-            $product_id = Products::insertGetId([
-                "parent_id" => $parent_id ?? null,
-                "code" => $input["code"],
-                "name" => $input["name"],
-                "category_id" => $input["category"],
-                "sub_category_id" => $input["sub_category"],
-                "price_id" => null,
-                "color" => $input["color"],
-                "gender" => $input["gender"],
-                "age" => $input["age"],
-                "status" => $input["status"],
-            ]);
-
-            $input['imagename'] = $input['code'] . '-' . $product_id . '.' . $image->getClientOriginalExtension();
-    
-            $destinationPath = public_path('images/products');
-    
-            $image->move($destinationPath, $input['imagename']);
-
-            // Fill photo field
-            Products::where('id', $product_id)->update([
-                "photo" => $input["imagename"],
-            ]);
-          
-            // If there is parent then price already inserted
-            if ($parent) {
-                $price = Prices::where('product_id', $parent_id)->first();
-
-                $price_id = $price->id;
-            } else {
-                $price_id = Prices::insertGetId([
-                    "product_id" => $product_id,
-                    "purchase_price" => $input["purchase_price"],
-                    "sale_price" => $input["sale_price"],
-                ]);
-            }
-
-            Products::where('id', $product_id)->update(["price_id" => $price_id]);
-
-            return view('admin.products.add_product.index', $data)->with('success_message', "Ürün Eklendi");
-        }
-
-        return view('admin.products.add_product.index', $data);
+        return $this->form(new Products(['status' => 1, 'stock' => 1]));
     }
 
-    public function updateProductGet(Request $request, $product_id)
+    public function edit(int $id)
     {
-        $product = Products::where('id', $product_id)->first();
-
-        $sub_products = Products::where('parent_id', $product_id)->get();
-
-        $data = [
-            "product" => $product,
-            "sub_products" => $sub_products,
-            "categories" => Categories::get(),
-            "sub_categories" => SubCategories::get(),
-        ];
-
-        return view('admin.products.update_product.index', $data);
+        return $this->form(Products::with('price', 'images', 'variants')->whereNull('parent_id')->findOrFail($id));
     }
-    
-    public function updateProductPost(Request $request)
+
+    private function form(Products $product)
     {
-        $input = $request->all();
+        return view('admin.products.form', [
+            'product' => $product,
+            'categories' => Categories::orderBy('rating')->get(),
+            'sub_categories' => SubCategories::orderBy('rating')->get(),
+            'relatives' => $product->exists ? SalesWith::where('product_id', $product->id)->pluck('relative_id')->all() : [],
+            'others' => $product->exists ? Products::whereNull('parent_id')->where('id', '!=', $product->id)->orderBy('name')->get(['id', 'name', 'code']) : collect(),
+        ]);
+    }
 
-        if (isset($input["updateColor"]) && $input["updateColor"]) {
+    public function store(Request $request)
+    {
+        $product = $this->persist($request, new Products);
 
-            $image = $request->file('image');
+        return redirect()->route('admin.products.edit', $product->id)->with('success_message', 'Ürün eklendi. Aşağıdan renk ve beden seçenekleri ekleyebilirsiniz.');
+    }
 
-            if (!$image) {
-                return redirect()->back()->with('error_message', "Lütfen ürün resmini seçiniz");
-            }
+    public function update(Request $request, int $id)
+    {
+        $this->persist($request, Products::whereNull('parent_id')->findOrFail($id));
 
-            $input['imagename'] = $input["sub_product_id"] . '.' . $image->getClientOriginalExtension();
-        
-            $destinationPath = public_path('images/products');
+        return back()->with('success_message', 'Ürün güncellendi');
+    }
 
-            $image->move($destinationPath, $input['imagename']);
+    private function persist(Request $request, Products $product): Products
+    {
+        $request->merge(array_map(fn ($v) => is_string($v) ? str_replace(',', '.', $v) : $v, $request->only('purchase_price', 'sale_price', 'list_price')));
 
-            Products::where('id', $input["sub_product_id"])->update([
-                "color" => $input["color"],
-                "photo" => $input["imagename"],
-            ]);
-
-            return redirect()->back()->with('success_message', "Renk Güncellendi");
-        }
-
-        if (isset($input["deleteColor"]) && $input["deleteColor"]) {
-            Products::where('id', $input["sub_product_id"])->delete();
-
-            return redirect()->route('admin.products.updateProductGet', $input["product_id"])->with('success_message', "Renk Silindi");
-        }
-
-        // Add new sub product
-        if (isset($input["addColor"]) && $input["addColor"]) {
-            $parent = Products::where('id', $input["product_id"])->first();
-
-            $image = $request->file('image');
-
-            if (!$image) {
-                return redirect()->back()->with('error_message', "Lütfen ürün resmini seçiniz");
-            }
-
-            $sub_product_id = Products::insertGetId([
-                "parent_id" => $parent->id,
-                "code" => $parent->code,
-                "name" => $parent->name,
-                "category_id" => $parent->category_id,
-                "sub_category_id" => $parent->sub_category_id,
-                "price_id" => $parent->price_id,
-                "color" => $input["color"],
-                "photo" => null,
-                "gender" => $parent->gender,
-                "age" => $parent->age,
-                "status" => true,
-            ]);
-
-            $input['imagename'] = $sub_product_id . '.' . $image->getClientOriginalExtension();
-        
-            $destinationPath = public_path('images/products');
-
-            $image->move($destinationPath, $input['imagename']);
-
-            Products::where('id', $sub_product_id)->update([
-                "photo" => $input["imagename"],
-            ]);
-
-            return redirect()->route('admin.products.updateProductGet', $input["product_id"])->with('success_message', "Renk Eklendi");
-        }
-
-        $rules = [
-            'name' => 'required|max:255',
-            'code' => 'required|numeric',
-            'purchase_price' => 'required|numeric',
-            'sale_price' => 'required|numeric',
-            'color' => 'required',
-            'gender' => 'required',
-            'age' => 'required',
-        ];
-        
-        $messages = [
-            "name.required" => "Ürün ismi zorunlu",
-            "code.required" => "Ürün kodu zorunlu",
-            "purchase_price.required" => "Alış fiyatı giriniz",
-            "sale_price.required" => "Satış fiyatı giriniz",
-            "color.required" => "Renk giriniz",
-        ];
-
-        $this->validate($request, $rules, $messages);
-
-        // Update data
-        $product = [
-            "code" => $input["code"],
-            "name" => $input["name"],
-            "category_id" => $input["category"],
-            "sub_category_id" => $input["sub_category"],
-            "color" => $input["color"],
-            "gender" => $input["gender"],
-            "age" => $input["age"],
-            "status" => $input["status"],
-        ];
-
-        $image = $request->file('image');
-
-        if ($image) {
-
-            $input['imagename'] = $input["product_id"] . '.' . $image->getClientOriginalExtension();
-    
-            $destinationPath = public_path('images/products');
-    
-            $image->move($destinationPath, $input['imagename']);
-
-            $product["photo"] = $input["imagename"];
-        }
-
-        // Update Product
-        Products::where('id', $input["product_id"])->update($product);
-
-        // Update Price
-        Prices::where('product_id', $input["product_id"])->update([
-            "purchase_price" => $input["purchase_price"],
-            "sale_price" => $input["sale_price"],
+        $input = $request->validate([
+            'name' => 'required|string|max:191',
+            'code' => ['required', 'string', 'max:50', Rule::unique('products')->where(fn ($q) => $q->whereNull('parent_id'))->ignore($product->id)],
+            'category' => 'required|exists:categories,id',
+            'sub_category' => ['nullable', Rule::exists('sub_categories', 'id')->where('category_id', $request->input('category'))],
+            'purchase_price' => 'nullable|numeric|min:0|max:9999999',
+            'sale_price' => 'required|numeric|min:0.01|max:9999999',
+            'list_price' => 'nullable|numeric|gt:sale_price|max:9999999',
+            'stock' => 'required|integer|min:0|max:1000000',
+            'color' => ['nullable', Rule::in(array_keys(config('store.colors')))],
+            'gender' => ['nullable', Rule::in(array_keys(Products::genders()))],
+            'age' => 'nullable|string|max:50',
+            'status' => 'required|boolean',
+            'short_description' => 'nullable|string|max:500',
+            'description' => 'nullable|string|max:60000',
+            'image' => 'nullable|'.Uploads::RULES,
+            'images' => 'nullable|array|max:10',
+            'images.*' => Uploads::RULES,
+        ], [
+            'list_price.gt' => 'İndirimsiz fiyat satış fiyatından yüksek olmalı.',
+            'code.unique' => 'Bu ürün kodu başka bir üründe kullanılıyor.',
+            'sub_category.exists' => 'Alt kategori seçilen kategoriye ait değil.',
         ]);
 
-        return redirect()->back()->with('success_message', "Ürün Güncellendi");
+        return DB::transaction(function () use ($request, $input, $product) {
+            $product->fill([
+                'name' => $input['name'], 'code' => $input['code'], 'category_id' => $input['category'], 'sub_category_id' => $input['sub_category'] ?? null,
+                'color' => $input['color'] ?? null, 'gender' => $input['gender'] ?? null, 'age' => $input['age'] ?? null, 'stock' => $input['stock'],
+                'status' => $input['status'], 'short_description' => $input['short_description'] ?? null, 'description' => $input['description'] ?? null,
+            ]);
 
+            if ($file = $request->file('image')) {
+                Uploads::delete($product->photo);
+                $product->photo = Uploads::store($file, 'products');
+            }
+            $product->save();
+
+            $price = Prices::updateOrCreate(['id' => $product->price_id], [
+                'product_id' => $product->id, 'purchase_price' => $input['purchase_price'] ?? 0, 'sale_price' => $input['sale_price'], 'list_price' => $input['list_price'] ?? null,
+            ]);
+            $product->update(['price_id' => $price->id]);
+
+            foreach ($request->file('images', []) as $file) {
+                ProductImages::create(['product_id' => $product->id, 'photo' => Uploads::store($file, 'products')]);
+            }
+
+            // Seçenekler ana ürünün ortak bilgilerini taşır.
+            Products::where('parent_id', $product->id)->update($product->only('name', 'code', 'category_id', 'sub_category_id', 'gender', 'price_id', 'status'));
+
+            return $product;
+        });
+    }
+
+    /** Renk / beden seçeneğini ekler, günceller veya siler. */
+    public function saveVariant(Request $request, int $id)
+    {
+        $product = Products::whereNull('parent_id')->findOrFail($id);
+        $variant = $request->filled('variant_id') ? Products::where('parent_id', $id)->findOrFail($request->integer('variant_id')) : null;
+
+        if ($request->has('delete') && $variant) {
+            $this->remove($variant);
+
+            return back()->with('success_message', 'Seçenek silindi');
+        }
+
+        $input = $request->validate([
+            'color' => ['nullable', 'required_without:age', Rule::in(array_keys(config('store.colors')))],
+            'age' => 'nullable|string|max:50',
+            'stock' => 'required|integer|min:0|max:1000000',
+            'image' => 'nullable|'.Uploads::RULES,
+        ], ['color.required_without' => 'Renk veya '.mb_strtolower(setting('size_label')).' girin.']);
+
+        $values = ['color' => $input['color'] ?? null, 'age' => $input['age'] ?? null, 'stock' => $input['stock'], 'status' => $product->status];
+
+        $duplicate = Products::where(fn ($q) => $q->where('parent_id', $id)->orWhere('id', $id))
+            ->where('color', $values['color'])->where('age', $values['age'])->when($variant, fn ($q) => $q->where('id', '!=', $variant->id))->exists();
+        if ($duplicate) {
+            return back()->withInput()->with('error_message', 'Bu renk ve '.mb_strtolower(setting('size_label')).' zaten var.');
+        }
+
+        if ($file = $request->file('image')) {
+            Uploads::delete($variant?->photo);
+            $values['photo'] = Uploads::store($file, 'products');
+        } elseif (! $variant) {
+            // Aynı renkteki başka bir seçeneğin fotoğrafı varsa kopyalanır, yoksa ana fotoğraf.
+            $source = Products::where('parent_id', $id)->where('color', $values['color'])->whereNotNull('photo')->value('photo') ?? $product->photo;
+            $values['photo'] = $this->copyPhoto($source);
+        }
+
+        if ($variant) {
+            $variant->update($values);
+        } else {
+            Products::create($values + $product->only('name', 'code', 'category_id', 'sub_category_id', 'gender', 'price_id') + ['parent_id' => $id]);
+        }
+
+        return back()->with('success_message', $variant ? 'Seçenek güncellendi' : 'Seçenek eklendi');
+    }
+
+    private function copyPhoto(?string $path): ?string
+    {
+        if (! $path || str_starts_with($path, 'demo/') || ! is_file(public_path("uploads/$path"))) {
+            return $path;
+        }
+
+        $copy = 'products/'.strtolower(Str::random(20)).'.'.pathinfo($path, PATHINFO_EXTENSION);
+        copy(public_path("uploads/$path"), public_path("uploads/$copy"));
+
+        return $copy;
+    }
+
+    public function deleteImage(int $id)
+    {
+        $image = ProductImages::findOrFail($id);
+        Uploads::delete($image->photo);
+        $image->delete();
+
+        return back()->with('success_message', 'Fotoğraf silindi');
+    }
+
+    /** "Birlikte alabileceğiniz ürünler" listesi. */
+    public function saveRelatives(Request $request, int $id)
+    {
+        Products::whereNull('parent_id')->findOrFail($id);
+        $input = $request->validate(['relatives' => 'nullable|array|max:12', 'relatives.*' => 'integer|exists:products,id']);
+
+        DB::transaction(function () use ($id, $input) {
+            SalesWith::where('product_id', $id)->delete();
+            foreach (array_values(array_unique($input['relatives'] ?? [])) as $i => $relative) {
+                if ((int) $relative !== $id) {
+                    SalesWith::create(['product_id' => $id, 'relative_id' => $relative, 'rating' => $i]);
+                }
+            }
+        });
+
+        return back()->with('success_message', 'Önerilen ürünler güncellendi');
+    }
+
+    public function destroy(int $id)
+    {
+        $product = Products::with('variants', 'images')->whereNull('parent_id')->findOrFail($id);
+
+        DB::transaction(function () use ($product) {
+            $product->variants->each(fn ($v) => $this->remove($v));
+            SalesWith::where('product_id', $product->id)->orWhere('relative_id', $product->id)->delete();
+            Favorites::where('product_id', $product->id)->delete();
+            Prices::whereKey($product->price_id)->delete();
+            $this->remove($product);
+        });
+
+        return redirect()->route('admin.products')->with('success_message', 'Ürün silindi. Geçmiş siparişlerdeki kayıtları durur.');
+    }
+
+    private function remove(Products $product): void
+    {
+        foreach ($product->images as $image) {
+            Uploads::delete($image->photo);
+            $image->delete();
+        }
+        Uploads::delete($product->photo);
+        $product->delete();
     }
 }

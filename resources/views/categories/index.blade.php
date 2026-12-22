@@ -2,14 +2,14 @@
 
 @section('content')
 
-<ul class="categories">
-    @foreach ($categories as $category)
-        <li class="category"> <!--style="background-image: url(../images/categories/{{ $category->slug }}.jpg);"-->
-            <a href="products?category={{ $category->id }}">
+<ul class="categories mt2">
+    @foreach ($list as $category)
+        <li class="category">
+            <a href="{{ route('category', $category->slug) }}">
                 <span>{{ $category->name }}</span>
             </a>
         </li>
     @endforeach
-</ul
+</ul>
 
 @endsection

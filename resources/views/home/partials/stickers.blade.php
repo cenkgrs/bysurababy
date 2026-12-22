@@ -1,3 +1,4 @@
+@if ($stickers)
 <div class="row mb-2 mt-5">
     @foreach ($stickers as $sticker)
         <div class="col-lg-4 mb-3">
@@ -7,7 +8,7 @@
                         <i class="{{ $sticker['icon'] }} sticker-icon color-{{ $sticker['background'] }}"></i>
                     </div>
                     <div class="col-lg-10 col-10">
-                        <div class="sticker-text {{ $sticker['color'] }}">
+                        <div class="sticker-text">
                             {{ $sticker['text'] }}
                         </div>
                     </div>
@@ -16,3 +17,4 @@
         </div>
     @endforeach
 </div>
+@endif

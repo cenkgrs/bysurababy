@@ -26,6 +26,10 @@
                     <i class="mdi mdi-map-marker-outline mr1"></i>
                     <a href="{{ route('addresses') }}">{{ __('Adreslerim') }}</a>
                 </div>
+                <div class="col-lg-12 side-link mt1">
+                    <i class="mdi mdi-cog-outline mr1"></i>
+                    <a href="{{ route('preferences') }}">{{ __('Ayarlarım') }}</a>
+                </div>
             </div>
 
         </div>

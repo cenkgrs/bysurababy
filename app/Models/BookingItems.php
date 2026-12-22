@@ -2,59 +2,38 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingItems extends Model
 {
-    use HasFactory;
+    protected $guarded = ['id'];
 
-    public function bookings() : \Illuminate\Database\Eloquent\Relations\BelongsTo
+    protected $casts = ['unit_price' => 'float', 'total_price' => 'float', 'total_earning' => 'float', 'quantity' => 'integer'];
+
+    public function booking(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Bookings', 'request_id', 'request_id');
+        return $this->belongsTo(Bookings::class, 'request_id', 'request_id');
     }
 
-    public function product() : \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function product(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Products', 'product_id', 'id');
+        return $this->belongsTo(Products::class, 'product_id');
     }
 
-    public function scopeGetItem($query, $request_id)
+    /** Ürün sonradan silinse bile siparişte adı görünür. */
+    public function getNameAttribute(): string
     {
-        return $query->with('bookings')->where('request_id', $request_id)->get() ?? false;
+        return $this->product_name ?: ($this->product?->name ?? 'Ürün');
     }
 
-    public function scopeGetNonReviewedProducts($query, $user_id)
+    public function getImageUrlAttribute(): string
     {
-        $products = [];
+        return $this->product?->image_url ?? asset('images/placeholder.svg');
+    }
 
-        $items = $query->whereHas('bookings', function ($q) use ($user_id) {
-            $q->where('user_id', $user_id);
-        })->with('product')->get();
-
-        foreach ($items as $item) {
-
-            // Don't show same product twice
-            if (isset($products[$item->product->id])) {
-                continue;
-            }            
-
-            $anyReview = Reviews::checkReview($item->product_id, $user_id);
-
-            if (!$anyReview) {
-
-                $products[$item->product->id] = [
-                    "id" => $item->id,
-                    "request_id" => $item->request_id,
-                    "product_id" => $item->product->id,
-                    "name" => $item->product->name,
-                    "photo" => $item->product->photo,
-                ];
-
-            }
-            
-        }
-
-        return $products;
+    public function getReturnableAttribute(): int
+    {
+        return $this->quantity - $this->refunded_quantity;
     }
 }

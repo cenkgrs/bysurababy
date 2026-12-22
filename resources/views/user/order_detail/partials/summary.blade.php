@@ -1,26 +1,24 @@
 <div class="order">
     <div class="order-header">
-        <div class="row order-summary">
-            <div class="col-lg-2 col-12 mb-3">
+        <div class="row order-summary align-items-center">
+            <div class="col-lg-2 col-6 mb-2">
                 <h6>{{ __('Sipariş No') }}</h6>
-                <small>{{ $order['order_no'] }}</small>
+                <small>{{ $booking->order_no }}</small>
             </div>
-          
-            <div class="col-lg-3 col-6">
+            <div class="col-lg-3 col-6 mb-2">
                 <h6>{{ __('Sipariş Tarihi') }}</h6>
-                <small>{{ $order['created_at'] }}</small>
+                <small>{{ $booking->created_at->translatedFormat('d F Y H:i') }}</small>
             </div>
-            <div class="col-lg-3 col-6">
-                <h6>{{ __('Sipariş Özeti') }}</h6>
-                <small>{{ $order['product_count'] }} {{ __('Ürün') }}</small>
+            <div class="col-lg-3 col-6 mb-2">
+                <h6>{{ __('Durum') }}</h6>
+                <small>{{ $booking->status_text }}</small>
             </div>
-            <div class="col-lg-3 col-6">
-                <h6>{{ __('Alıcı') }}</h6>
-                <small>{{ $order['owner'] }} </small>
-            </div>
-            <div class="col-lg-1 col-6">
+            <div class="col-lg-2 col-6 mb-2">
                 <h6>{{ __('Tutar') }}</h6>
-                <small>{{ $order['total_price'] }} TL</small>
+                <small>{{ money($booking->grand_total) }} ₺</small>
+            </div>
+            <div class="col-lg-2 col-12">
+                @include('user.orders.partials.actions')
             </div>
         </div>
     </div>

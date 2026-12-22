@@ -2,171 +2,75 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 use App\Models\Products;
 use App\Models\SalesWith;
+use App\Services\Analytics;
+use App\Services\Cart;
+use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    public function __construct(private Cart $cart) {}
+
     public function cart()
     {
-        $cart = session()->get('cart');
-
-        if ($cart) {
-
-            $count = 0;
-
-            $relatives = [];
-
-            foreach ($cart as $id => $cart_product) {
-                $product = Products::with('category', 'sub_category')->where('id', $id)->first();
-
-                $products[$id] = [
-                    "name" => $product->name,//ucwords(strtolower($product->name)),
-                    "category" => $product->category->name,
-                    "sub_category" => $product->sub_category->name,
-                    "price" => $product->price->sale_price,
-                    "quantity" => $cart_product["quantity"],
-                ];
-
-                isset($total_price) ? $total_price += $product->price->sale_price * $cart_product["quantity"] : $total_price = $product->price->sale_price * $cart_product["quantity"];
-            
-                // Get only 1 set of relatives according to product
-                if ($count == 0 || !$relatives) {
-                    $relative_data = SalesWith::with('product.price', 'colors')->where('product_id', $id)->orderBy('rating', 'asc')->get();
-
-                    foreach ($relative_data as $r) {
-                        $relatives[] = [
-                            'id' => $r->product->id,
-                            'name' => $r->product->name,
-                            'photo' => $r->product->photo,
-                            'price' => $r->price->sale_price,
-                            'colors' => $r->colors,
-                            'age' => $r->product->age,
-                        ];
-                    } 
-                }
-            }
+        if ($redirect = $this->resumePendingPayment()) {
+            return $redirect;
         }
 
-        if (isset($total_price) && $total_price > config('price.cargo.limit')) {
-            $free_cargo = true;
-        }
+        $lines = $this->cart->lines();
+        $main = $lines->map(fn ($l) => $l['product']->parent_id ?: $l['product']->id)->values();
+        $relatives = SalesWith::whereIn('product_id', $main)->whereNotIn('relative_id', $main)->orderBy('rating')->pluck('relative_id')->unique();
 
-        $data = [
-            "products" => $products ?? null,
-            "total_price" => $total_price ?? null,
-            "title" => __("Sepetim"),
-            "free_cargo" => $free_cargo ?? false,
-            "cargo_price" => config('price.cargo.price'),
-            "relatives" => $relatives,
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("Sepetim"),
-                    "route" => "/cart",
-                ]
-            ]
-        ];
-
-        return view('booking.cart.index', $data);
+        return view('booking.cart.index', [
+            'lines' => $lines,
+            'cart' => $this->cart,
+            'changed' => session()->pull('cart_changed', false),
+            'relatives' => $relatives->isEmpty() ? collect() : Products::listed()->whereIn('id', $relatives)->take(4)->get(),
+            'title' => __('Sepetim'),
+            'breadcrumbs' => $this->breadcrumbs([__('Sepetim') => route('cart')]),
+        ]);
     }
 
-    public function addToCart(Request $request): bool
+    public function addToCart(Request $request, Analytics $analytics)
     {
-        $input = $request->all();
+        $input = $request->validate(['id' => 'required|integer', 'quantity' => 'nullable|integer|min:1|max:'.Cart::MAX]);
+        $wanted = ($this->cart->quantities()[$input['id']] ?? 0) + ($input['quantity'] ?? 1);
+        $quantity = $this->cart->add((int) $input['id'], (int) ($input['quantity'] ?? 1));
 
-        $product = Products::where("id", $input["id"])->first();
-
-        if (!$product) {
-            return false;
+        if ($quantity < 1) {
+            return $this->state(false, 'Bu ürün şu anda stokta yok');
         }
 
-        $cart = session()->get('cart', []);
+        $analytics->track($request, 'cart', (int) $input['id']);
 
-        if (isset($cart[$input["id"]])) {
-            $cart[$input['id']]['quantity'] = $cart[$input['id']]['quantity'] + $input["quantity"];
-        } else {
-            $cart[$input['id']] = [
-                "name" => $product->name,
-                "quantity" => $input["quantity"],
-                "price" => $product->price->sale_price,
-            ];
-        }
-
-        session()->put('cart', $cart);
-
-        return true;
+        return $this->state(true, $quantity < $wanted ? "Stokta $quantity adet var, sepetiniz buna göre güncellendi" : 'Ürün Sepetinize Eklendi');
     }
 
     public function changeProductQuantity(Request $request)
     {
-        $input = $request->all();
+        $input = $request->validate(['id' => 'required|integer', 'quantity' => 'required|integer|min:1|max:'.Cart::MAX]);
+        $quantity = $this->cart->set((int) $input['id'], (int) $input['quantity']);
 
-        $product = Products::where("id", $input["id"])->first();
-        
-        if (!$product) {
-            return false;
-        }
-
-        if ($input["quantity"] == 0 ) {
-            return false;
-        }
-
-        $cart = session()->get('cart', []);
-
-        if (!isset($cart[$input["id"]])) {
-            return false;
-        }
-
-        $cart[$input["id"]]["quantity"] = $input["quantity"];
-
-        session()->put('cart', $cart);
-
-        // Calculate new price
-        foreach ($cart as $id => $cart_product) {
-            $product = Products::where('id', $id)->first();
-
-            isset($total_price) ? $total_price += $product->price->sale_price * $cart_product["quantity"] : $total_price = $product->price->sale_price * $cart_product["quantity"];
-        }
-
-        // Check if cargo is free after new calculation
-        if (isset($total_price) && $total_price > config('price.cargo.limit')) {
-            $free_cargo = true;
-        }
-
-        $result = [
-            "total_price" => number_format( (float) $total_price, 2, '.', '' ),
-            "free_cargo" => $free_cargo ?? false,
-        ];
-
-        return ["status" => true, "result" => $result];
+        return $this->state(true, $quantity < $input['quantity'] ? "Bu üründen en fazla $quantity adet alabilirsiniz" : null) + ['line_quantity' => $quantity];
     }
 
     public function removeFromCart(Request $request)
     {
-        $input = $request->all();
+        $this->cart->set((int) $request->validate(['id' => 'required|integer'])['id'], 0);
 
-        $product = Products::where("id", $input["id"])->first();
+        return $this->state(true);
+    }
 
-        if (!$product) {
-            return false;
-        }
-
-        $cart = session()->get('cart', []);
-
-        if (!isset($cart[$input["id"]])) {
-            return false;
-        }
-
-        unset($cart[$input["id"]]);
-
-        session()->put('cart', $cart);
-
-        return ["status" => true, "quantity" => count($cart)];
+    private function state(bool $status, ?string $message = null): array
+    {
+        return [
+            'status' => $status,
+            'message' => $message,
+            'quantity' => $this->cart->count(),
+            'total_price' => money($this->cart->total()),
+            'cargo' => $this->cart->freeCargo() ? __('Bedava') : money($this->cart->cargoPrice()).' ₺',
+            'grand_total' => money($this->cart->total() + $this->cart->cargoPrice()),
+        ];
     }
 }

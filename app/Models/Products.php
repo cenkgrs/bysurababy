@@ -2,44 +2,102 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Products extends Model
 {
-    use HasFactory;
-
     protected $table = 'products';
 
-    /* Relations */
-    public function price()
+    protected $guarded = ['id'];
+
+    protected $casts = ['stock' => 'integer', 'status' => 'integer'];
+
+    public function price(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Prices', 'price_id');
+        return $this->belongsTo(Prices::class, 'price_id');
     }
 
-    public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function category(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Categories', 'category_id', 'id');
+        return $this->belongsTo(Categories::class, 'category_id');
     }
 
-    public function sub_category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function sub_category(): BelongsTo
     {
-        return $this->belongsTo('App\Models\SubCategories', 'sub_category_id');
+        return $this->belongsTo(SubCategories::class, 'sub_category_id');
     }
 
-    public function colors() : \Illuminate\Database\Eloquent\Relations\HasMany
+    public function parent(): BelongsTo
     {
-        return $this->hasMany('App\Models\Products', 'parent_id');
+        return $this->belongsTo(Products::class, 'parent_id');
     }
 
-    public function reviews() : \Illuminate\Database\Eloquent\Relations\HasMany
+    /** Renk ve beden seçenekleri; her biri kendi stoğu olan alt üründür. */
+    public function colors(): HasMany
     {
-        return $this->hasMany('App\Models\Reviews', 'product_id');
+        return $this->hasMany(Products::class, 'parent_id')->where('status', 1);
     }
 
-    /* Scope */
-    public function scopeGetProduct($query, $id)
+    /** Panelde: pasifler dahil bütün seçenekler. */
+    public function variants(): HasMany
     {
-        return $query->where('id', $id)->first();
+        return $this->hasMany(Products::class, 'parent_id')->orderBy('id');
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImages::class, 'product_id')->orderBy('sort')->orderBy('id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Reviews::class, 'product_id')->where('st_verified', 1)->latest();
+    }
+
+    /** Listelerde gösterilen ürünler: satışta, fiyatlı, ana ürün. */
+    public function scopeListed($query)
+    {
+        return $query->with('price', 'category', 'sub_category', 'colors')
+            ->whereNull('parent_id')->where('status', 1)->whereNotNull('price_id');
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return $this->photo ? upload_url($this->photo) : asset('images/placeholder.svg');
+    }
+
+    /** Ana ürün ve seçeneklerinde görünen farklı renkler. */
+    public function getColorKeysAttribute()
+    {
+        return collect([$this->color])->merge($this->colors->pluck('color'))->filter()->unique()->values();
+    }
+
+    public function getSizeTextAttribute(): string
+    {
+        $sizes = collect([$this->age])->merge($this->colors->pluck('age'))->filter()->unique()->values();
+
+        return $sizes->count() > 3 ? $sizes->first().' - '.$sizes->last() : $sizes->implode(', ');
+    }
+
+    public function getInStockAttribute(): bool
+    {
+        return $this->stock > 0 || $this->colors->contains(fn ($p) => $p->stock > 0);
+    }
+
+    public function getVariantTextAttribute(): string
+    {
+        return collect([config("store.colors.{$this->color}.0", $this->color), $this->age])->filter()->implode(' / ');
+    }
+
+    public static function genders(): array
+    {
+        return ['female' => 'Kadın / Kız', 'male' => 'Erkek', 'unisex' => 'Unisex'];
+    }
+
+    public function getGenderTextAttribute(): ?string
+    {
+        return self::genders()[$this->gender] ?? null;
     }
 }

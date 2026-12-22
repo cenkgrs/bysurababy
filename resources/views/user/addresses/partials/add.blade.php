@@ -1,73 +1,33 @@
-<!-- Modal -->
-<div class="modal fade" id="addAddressModal" tabindex="-1" role="dialog" aria-labelledby="addAddressModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddressModalLabel" aria-hidden="true" @if ($errors->address->any()) data-open="1" @endif>
+    <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h6 class="modal-title" id="exampleModalLabel">{{ __('Adres Ekle') }}</h5>
-                <button type="button" class="close btn" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true"><i class="mdi mdi-close"></i></span>
-                </button>
+                <h6 class="modal-title" id="addAddressModalLabel">{{ __('Adres Ekle') }}</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Kapat') }}"></button>
             </div>
             <form action="{{ route('addAddress') }}" method="post">
+                @csrf
                 <div class="modal-body p-4">
-
-                        @csrf
-                        
-                        <div class="row">
-                            <div class="col-lg-12 mb-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Adres Başlığı') }}</label>
-                                    <input type="text" name="address_name" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Ad') }}</label>
-                                    <input type="text" name="name" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Soyad') }}</label>
-                                    <input type="text" name="surname" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6 mt-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Telefon') }}</label>
-                                    <input type="text" name="phone" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6 mt-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('İl') }}</label>
-                                    <input type="text" name="city" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6 mt-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('İlçe') }}</label>
-                                    <input type="text" name="district" class="form-control">
-                                </div>
-                            </div>
-                            <div class="col-lg-6 mt-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Posta Kodu') }}</label>
-                                    <input type="text" name="zip_no" class="form-control">
-                                </div>
-                            </div>
+                    @if ($errors->address->any())
+                        <div class="alert alert-danger">{{ $errors->address->first() }}</div>
+                    @endif
+                    <div class="row">
+                        <div class="col-lg-12 mb-3">@include('partials.input', ['name' => 'address_name', 'label' => __('Adres Başlığı')])</div>
+                        <div class="col-6">@include('partials.input', ['name' => 'name', 'label' => __('Ad')])</div>
+                        <div class="col-6">@include('partials.input', ['name' => 'surname', 'label' => __('Soyad')])</div>
+                        <div class="col-6 mt-3">@include('partials.input', ['name' => 'phone', 'type' => 'tel', 'label' => __('Telefon'), 'max' => 20])</div>
+                        <div class="col-6 mt-3">@include('partials.input', ['name' => 'zip_no', 'label' => __('Posta Kodu'), 'required' => false, 'max' => 11])</div>
+                        <div class="col-6 mt-3">@include('partials.input', ['name' => 'city', 'label' => __('İl')])</div>
+                        <div class="col-6 mt-3">@include('partials.input', ['name' => 'district', 'label' => __('İlçe')])</div>
+                        <div class="col-lg-12 mt-3">
+                            <label class="w-100 font-small">{{ __('Adres') }}
+                                <textarea name="address" class="form-control mt-2" maxlength="500" required>{{ old('address') }}</textarea>
+                            </label>
                         </div>
-                        <div class="row">
-                            <div class="col-lg-12 mt-3">
-                                <div class="form-group">
-                                    <label class="font-small" for="">{{ __('Adres') }}</label>
-                                    <textarea type="text" name="address" class="form-control"></textarea>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn background-primary color-white">Kaydet</button>
+                    <button type="submit" class="btn primary-button">{{ __('Kaydet') }}</button>
                 </div>
             </form>
         </div>

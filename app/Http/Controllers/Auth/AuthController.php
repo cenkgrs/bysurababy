@@ -3,96 +3,59 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Hash;
-use Session;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function loginForm()
+    {
+        return view('auth.login', ['title' => __('Üye Girişi')]);
+    }
 
     public function login(Request $request)
     {
-        if (Auth::check()) {
-            return redirect()->route("products");
+        $credentials = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
+
+        if (! Auth::attempt($credentials, true)) {
+            return redirect()->route('login')->withInput($request->only('email'))->with('error_message', __('E-posta adresi veya şifre hatalı'));
         }
 
-        if ($request->isMethod('get') && !isset($request->email)) {
+        $request->session()->regenerate();
 
-            return view('auth.login');
-        }
+        return redirect()->intended(route('products'))->with('success_message', __('Giriş Yapıldı'));
+    }
 
-        $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-        ]);
-
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::attempt($credentials)) {
-            return redirect()->intended('products')->with('success_message', 'Giriş Yapıldı');
-        }
-
-        return redirect("login")->with('error_message', 'Kullanıcı adı veya şifre hatalı');
+    public function registerForm()
+    {
+        return view('auth.register', ['title' => __('Üye Ol')]);
     }
 
     public function register(Request $request)
     {
-        if (Auth::check()) {
-            return redirect()->route("products");
-        }
-
-        if ($request->isMethod('get')) {
-            return view('auth.register');
-        }
-
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6',
-        ],[
-            'password.min' => __('Şifreniz en az 6 haneli olmalıdır'),
-            'email.unique' => __('Bu e-posta adresi kullanılmaktadır')
+        $input = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:150|unique:users',
+            'password' => 'required|string|min:8',
+        ], [
+            'password.min' => __('Şifreniz en az 8 haneli olmalıdır'),
+            'email.unique' => __('Bu e-posta adresi kullanılmaktadır'),
         ]);
 
-        $data = $request->all();
+        Auth::login(User::create($input), true);
+        $request->session()->regenerate();
 
-        $check = $this->create($data);
-
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::attempt($credentials)) {
-            return redirect()->intended('products')->with('success_message', 'Başarılı bir şekilde üye oldunuz');
-        }
-
-        return redirect("register")->with('error_message', 'Lütfen tekrar deneyiniz');
+        return redirect()->intended(route('products'))->with('success_message', __('Başarılı bir şekilde üye oldunuz'));
     }
 
-    public function create(array $data)
+    public function signOut(Request $request)
     {
-      return User::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'password' => Hash::make($data['password'])
-      ]);
-    }
+        Auth::guard('web')->logout();
+        // Aynı tarayıcıda açık panel oturumu etkilenmesin diye oturum tümden silinmez.
+        $request->session()->forget(['cart', 'pending_order']);
+        $request->session()->regenerate(true);
 
-
-    public function dashboard()
-    {
-        if(Auth::check()){
-            return view('dashboard');
-        }
-
-        return redirect("login")->withSuccess('You are not allowed to access');
-    }
-
-
-    public function signOut() {
-        Session::flush();
-        Auth::logout();
-
-        return Redirect('index');
+        return redirect()->route('index');
     }
 }

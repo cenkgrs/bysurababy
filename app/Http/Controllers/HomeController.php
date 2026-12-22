@@ -2,118 +2,70 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 use App\Models\Banners;
 use App\Models\Blogs;
 use App\Models\BookingItems;
+use App\Models\Bookings;
 use App\Models\Categories;
 use App\Models\Products;
-
-use DB;
 
 class HomeController extends Controller
 {
     public function index()
     {
-
-        $popular_products = BookingItems::select(DB::raw(""
-            . "products.id, products.name, "
-            . "COUNT(product_id) as product_sold"
-        ))
-        ->join('products', 'products.id', '=', 'booking_items.product_id')
-        ->groupBy('products.id', 'products.name')->orderBy('product_sold', 'DESC')->take(5)->get();
-
-        $products = [];
-
-        foreach ($popular_products as $product) {
-            $products[] = Products::with('price', 'category', 'sub_category', 'colors')->where('id', $product->id)->where('status', 1)->first();
-        }
-
-        $last_products = Products::with('price', 'category', 'sub_category', 'colors')->orderBy('id', 'desc')->where('parent_id', null)->where('status', 1)->take(4)->get();
-
-        $categoryStickers = $this->getCategoryStickers();
-
-        //$instagramPosts = $this->getInstagramPosts();
-
-        $data = [
-            "popular_products" => $products,
-            "last_products" => $last_products,
-            "banners" => $this->getBanners(),
-            "blogs" => Blogs::get()->take(3),
-            "stickers" => $this->getStickers(),
-            "category_stickers" => $categoryStickers["categories"],
-            "sticker_products" => $categoryStickers["products"],
-            //"instagram_posts" => $instagramPosts,
-        ];
-
-        return view('home.index', $data);
+        return view('home.index', [
+            'banners' => setting('home_banners') ? Banners::active('index') : collect(),
+            'middle_banners' => setting('home_middle_banner') ? Banners::active('middle') : collect(),
+            'category_stickers' => setting('home_categories') ? $this->categoryStickers() : collect(),
+            'last_products' => setting('home_last') ? Products::listed()->latest('id')->take(4)->get() : collect(),
+            'popular_products' => setting('home_popular') ? $this->popularProducts() : collect(),
+            'blogs' => setting('home_blogs') ? Blogs::where('status', 1)->latest('id')->take(3)->get() : collect(),
+            'stickers' => setting('home_stickers') ? $this->stickers() : [],
+        ]);
     }
 
-    public function getStickers()
+    private function popularProducts()
     {
-        $stickers = [
-            "cargo" => [
-                "text" => __(config("price.cargo.limit") . " TL ve Üzeri Ücretsiz Kargo"),
-                "background" => "black",
-                "color" => "color-white",
-                "icon" => "fa fa-truck",
-            ],
-            "package" => [
-                "text" => __("Avantajlı Paket Fiyatları"),
-                "background" => "primary",
-                "color" => "color-white",
-                "icon" => "fa fa-truck",
-                //"icon" => "fas fa-box-open",
-            ],
-            "cargo_date" => [
-                "text" => __("Tüm Ürünlerde Aynı Gün Kargo"),
-                "background" => "dark-turqouise",
-                "color" => "color-white",
-                "icon" => "fa fa-truck",
-                //"icon" => "fas fa-shipping-fast",
-            ]
-        ];
+        // Seçenekler (renk, beden) ana ürünün satışına sayılır.
+        $ids = BookingItems::join('products', 'products.id', '=', 'booking_items.product_id')
+            ->whereIn('booking_items.request_id', Bookings::sold()->select('request_id'))
+            ->selectRaw('COALESCE(products.parent_id, products.id) as main_id, SUM(booking_items.quantity) as sold')
+            ->groupBy('main_id')->orderByDesc('sold')->take(12)->pluck('main_id');
+
+        return Products::listed()->whereIn('id', $ids)->get()
+            ->sortBy(fn ($p) => $ids->search($p->id))->take(4)->values();
+    }
+
+    /** Kategorinin görseli yoksa ilk ürününün fotoğrafı kullanılır. */
+    private function categoryStickers()
+    {
+        return Categories::listed()->take(12)->map(function ($category) {
+            $category->image_url = $category->photo ? upload_url($category->photo) : $category->products()->first()->image_url;
+
+            return $category;
+        });
+    }
+
+    private function stickers(): array
+    {
+        $stickers = [];
+
+        foreach ([1 => 'black', 2 => 'primary', 3 => 'dark-turqouise'] as $i => $background) {
+            $limit = (float) setting('cargo_free_limit');
+            $text = trim((string) setting("sticker_$i"));
+
+            // Ücretsiz kargo sınırı kapalıysa onu anlatan kutu da gösterilmez.
+            if ($text === '' || (str_contains($text, '{limit}') && $limit <= 0)) {
+                continue;
+            }
+
+            $stickers[] = [
+                'text' => str_replace('{limit}', number_format($limit, 0, ',', '.'), $text),
+                'background' => $background,
+                'icon' => 'fa '.setting("sticker_{$i}_icon"),
+            ];
+        }
 
         return $stickers;
     }
-
-    public function getCategoryStickers()
-    {
-        $categories = Categories::all();
-
-        $products = [];
-
-        foreach ($categories as $category) {
-            $products[] = Products::with('price', 'category', 'sub_category', 'colors')->where('category_id', $category->id)->where('status', 1)->where('parent_id', null)->first();
-        }
-
-        return [
-            "categories" => $categories,
-            "products" => $products,
-        ];
-    }
-
-    public function getBanners()
-    {
-        return Banners::where('slug', 'index')->get();
-    }
-
-    public function getInstagramPosts()
-    {
-        $items = [];
- 
-        $client = new \GuzzleHttp\Client;
-        $url = sprintf('https://api.instagram.com/v1/users/%s/media/recent/?client_id=%s', 'bysurababy', 'bysurababy');
-        $response = $client->get($url);
-
-        dd($response);
-        $items = json_decode((string) $response->getBody(), true)['items'];
-
-        dd($items);
- 
-        return view('instagram',compact('items'));
-    }
-
-    
 }

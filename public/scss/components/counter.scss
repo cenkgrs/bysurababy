@@ -10,7 +10,7 @@ $small: 900px;
         width: 5vh;
         height: -webkit-fit-content;
         padding: 0.375rem;
-        background: #cd5b7c;
+        background: var(--primary);
         border-radius: 4px;
         border: 1px solid #ddd;
         display: inline-block;
@@ -40,13 +40,13 @@ $small: 900px;
         display: inline-block;
         vertical-align: middle;
         text-align: center;
-        color: #cd5b7c;
+        color: var(--primary);
         transition: .5s;
     }
 
     .counter .minus-circle:hover, .plus-circle:hover {
         color: #fff;
-        background: #cd5b7c;
+        background: var(--primary);
         transition: .5s;
     }
 
@@ -57,7 +57,7 @@ $small: 900px;
 
     .counter .minus, .plus {
         padding: 0.375rem 2rem;
-        background: #cd5b7c;
+        background: var(--primary);
         border-radius: 4px;
         border: 1px solid #ddd;
         display: inline-block;
@@ -87,13 +87,13 @@ $small: 900px;
         display: inline-block;
         vertical-align: middle;
         text-align: center;
-        color: #cd5b7c;
+        color: var(--primary);
         transition: .5s;
     }
 
     .counter .minus-circle:hover, .plus-circle:hover{
         color: #fff;
-        background: #cd5b7c;
+        background: var(--primary);
         transition: .5s;
     }
 

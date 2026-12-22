@@ -18,7 +18,6 @@
 
 @use 'sections/footer';
 
-@use 'sections/soon';
 
 @use 'sections/common';
 @use 'mobile/sections/m_common';
@@ -44,4 +43,4 @@
 @use 'components/message-modal';
 @use 'components/tabs';
 @use 'components/star-rating';
-
+@use 'components/platform';

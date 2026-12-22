@@ -8,19 +8,12 @@ use Illuminate\Support\Facades\Auth;
 
 class CheckAdmin
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
-        if (Auth::guard('admin')->check()) {
-            return $next($request);
+        if (! Auth::guard('admin')->check()) {
+            return redirect()->guest(route('admin.login'));
         }
 
-        return redirect()->route('admin.login'); // If user is not an admin.
+        return $next($request);
     }
 }

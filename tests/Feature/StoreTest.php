@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Banners;
+use App\Models\Products;
+use App\Models\SeoPages;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+class StoreTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_every_storefront_page_opens(): void
+    {
+        $product = Products::whereNull('parent_id')->first();
+        foreach (['/', '/products', "/products/$product->id", '/products?q=kazak&sort=cheap&price-min=10,5', '/products?q[]=a&category[]=x&sort[]=1', '/kategoriler', '/kategori/giyim', '/cart', '/iletisim', '/partner', '/sss',
+            '/vizyon', '/misyon', '/blogs', '/blog/deri-canta-bakimi', '/login', '/register', '/siparis-takip', '/sitemap.xml', '/robots.txt', '/arama?text=kaz', '/seo/gizlilik-ve-kvkk'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get('/kategori/yok')->assertNotFound();
+        $this->get('/products/99999')->assertNotFound();
+    }
+
+    public function test_every_panel_page_opens_and_requires_login(): void
+    {
+        $urls = collect(Route::getRoutes())->filter(fn ($r) => str_starts_with((string) $r->getName(), 'admin.') && in_array('GET', $r->methods()) && ! str_contains($r->uri(), '{') && $r->getName() !== 'admin.login')->map->uri()
+            ->merge(['panel/update-product/1', 'panel/blogs/update-blog/1', 'panel/seo/update/1', 'panel/categories?edit=1', 'panel/sub-categories?edit=1'])
+            ->merge(collect(config('store.groups'))->keys()->map(fn ($g) => "panel/settings/$g"));
+        $this->assertGreaterThan(25, $urls->count());
+
+        foreach ($urls as $url) {
+            $this->get($url)->assertRedirect(route('admin.login'));
+        }
+        // Mağaza üyesi panele giremez.
+        $this->actingAs(User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'secret123']))->get('/panel')->assertRedirect(route('admin.login'));
+        $this->actingAs($this->admin(), 'admin');
+        foreach ($urls as $url) {
+            $this->assertSame(200, $this->get($url)->status(), $url);
+        }
+    }
+
+    public function test_settings_change_the_theme_and_secrets_stay_encrypted(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        $this->post('/panel/settings/gorunum', ['color_primary' => '#123456', 'color_secondary' => '#ffffff', 'color_accent' => '#000000', 'color_dark' => '#111111'])->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('--primary:#123456;--on-primary:#ffffff', false)->assertSee('--on-secondary:#1c1c1c', false);
+        $this->post('/panel/settings/gorunum', ['color_primary' => 'red;}', 'color_secondary' => '#ffffff', 'color_accent' => '#000000', 'color_dark' => '#111111'])->assertSessionHasErrors('color_primary');
+
+        $keys = ['iyzico_enabled' => '1', 'iyzico_mode' => 'live', 'iyzico_installments' => '6', 'cod_fee' => '12,50', 'iyzico_api_key' => ' key-1 ', 'iyzico_secret_key' => 'gizli-anahtar'];
+        $this->post('/panel/settings/odeme', $keys)->assertSessionHasNoErrors();
+        $this->assertSame(['key-1', 'gizli-anahtar', '12.50'], [setting('iyzico_api_key'), setting('iyzico_secret_key'), setting('cod_fee')]);
+        $this->assertStringNotContainsString('gizli-anahtar', DB::table('settings')->pluck('value')->implode('|'));
+        $this->get('/panel/settings/odeme')->assertDontSee('gizli-anahtar');
+
+        // Boş bırakılan şifre alanı kayıtlı değeri silmez, "sil" kutusu siler.
+        $this->post('/panel/settings/odeme', array_merge($keys, ['iyzico_secret_key' => '']));
+        $this->assertSame('gizli-anahtar', setting('iyzico_secret_key'));
+        $this->post('/panel/settings/odeme', array_merge($keys, ['iyzico_secret_key' => '', 'iyzico_secret_key_remove' => '1']));
+        $this->assertEmpty(setting('iyzico_secret_key'));
+    }
+
+    public function test_uploads_accept_only_images(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        $data = ['slug' => 'index', 'status' => '1'];
+        $this->post('/panel/banners', $data + ['image' => UploadedFile::fake()->createWithContent('a.jpg', '<?php echo 1;')])->assertSessionHasErrors('image');
+        $this->post('/panel/banners', $data + ['link' => 'javascript:alert(1)', 'image' => UploadedFile::fake()->image('a.png')])->assertSessionHasErrors('link');
+        $this->post('/panel/banners', $data + ['image' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
+        $banner = Banners::latest('id')->first();
+        $path = public_path('uploads/'.$banner->photo);
+        $this->assertFileExists($path);
+        $this->get('/')->assertSee($banner->photo);
+        $this->post(route('admin.banners.delete', $banner->id));
+        $this->assertFileDoesNotExist($path);
+        @File::deleteDirectory(dirname($path), true) && @rmdir(dirname($path));
+
+        // Demo görselleri silinmez.
+        $this->post(route('admin.banners.delete', Banners::first()->id));
+        $this->assertFileExists(public_path('uploads/demo/banner-1.jpg'));
+    }
+
+    public function test_page_placeholders_are_filled_and_escaped(): void
+    {
+        $this->set(['company_title' => 'Örnek <b>A.Ş.</b>', 'return_days' => '20']);
+        $this->get('/seo/mesafeli-satis-sozlesmesi')->assertSee('Örnek &lt;b&gt;A.Ş.&lt;/b&gt;', false)->assertSee('20 gün')->assertDontSee('{unvan}');
+        foreach (SeoPages::pluck('slug')->reject(fn ($s) => $s === 'contact') as $slug) {
+            $this->get("/seo/$slug")->assertOk();
+            $this->assertDoesNotMatchRegularExpression('/\{[a-z_]+\}/', SeoPages::where('slug', $slug)->first()->rendered_text);
+        }
+    }
+
+    public function test_analytics_counts_visitors_without_bots(): void
+    {
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone)')->get('/');
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone)')->get('/products');
+        $this->withHeader('User-Agent', 'Googlebot/2.1')->get('/');
+        $this->assertSame([2, 1], [DB::table('analytics_events')->count(), DB::table('analytics_events')->distinct()->count('visitor')]);
+    }
+
+    public function test_password_reset(): void
+    {
+        $user = User::create(['name' => 'A', 'email' => 'a@example.com', 'password' => 'secret123']);
+        $token = app('auth.password.broker')->createToken($user);
+        $this->post('/sifre-yenile', ['token' => $token, 'email' => $user->email, 'password' => 'yenisifre1', 'password_confirmation' => 'yenisifre1'])->assertSessionHasNoErrors();
+        $this->post('/login', ['email' => $user->email, 'password' => 'yenisifre1']);
+        $this->assertAuthenticatedAs($user);
+    }
+}

@@ -1,18 +1,16 @@
+@if ($category_stickers->isNotEmpty())
 <div class="category-stickers">
     <div class="row">
-        @foreach ($category_stickers as $key => $category)
-
-            @if (isset($sticker_products[$key]) && $sticker_products[$key])
-                <div class="col-lg-1 col-2">
-                    <a href="/products?category={{ $category->id }}">
-                        <div class="category-sticker">
-                            <img src="{{ asset('/images/products/'.$sticker_products[$key]->id.'.jpg') }}" alt="{{ $sticker_products[$key]->name }}">
-                        </div>
-                    </a>
+        @foreach ($category_stickers as $category)
+            <div class="col-lg-1 col-3">
+                <a href="{{ route('category', $category->slug) }}">
+                    <div class="category-sticker">
+                        <img src="{{ $category->image_url }}" alt="">
+                    </div>
                     <span>{{ $category->name }}</span>
-                </div>
-            @endif
-            
+                </a>
+            </div>
         @endforeach
     </div>
 </div>
+@endif

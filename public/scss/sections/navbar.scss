@@ -1,4 +1,4 @@
-$primary-color: #cd5b7c;
+$primary-color: var(--primary);
 /* a36879 */
 $color-black : #000000c9;
 $sub-font-size: 1.7vh;
@@ -16,7 +16,7 @@ $sub-font-size: 1.7vh;
     right: 0%;
     box-shadow: 0 0 3px #d5d5d5;
     background-color: #ffffff;
-    border-bottom: 2px solid #cd5b7c;
+    border-bottom: 2px solid var(--primary);
     padding: 1vh 0;
 }
 
@@ -99,7 +99,7 @@ $sub-font-size: 1.7vh;
 }
 
 .navbar-categories {
-    border-top: 2px solid #cd5b7c;
+    border-top: 2px solid var(--primary);
     box-shadow: 0 0 3px #d5d5d5;
     font-size: $sub-font-size;
 }

@@ -1,75 +1,46 @@
 <div class="orders">
     @foreach ($orders as $order)
-        <div class="order">
+        <div class="order mb-3">
             <div class="order-header">
                 <div class="row order-summary">
-                    <div class="col-lg-3 col-4">
+                    <div class="col-lg-3 col-6">
                         <h6>{{ __('Sipariş Tarihi') }}</h6>
-                        <small>{{ $order['created_at'] }}</small>
+                        <small>{{ $order->created_at->translatedFormat('d F Y H:i') }}</small>
                     </div>
-                    <div class="col-lg-3 col-4">
+                    <div class="col-lg-2 col-6">
                         <h6>{{ __('Sipariş Özeti') }}</h6>
-                        <small>{{ $order['product_count'] }} {{ __('Ürün') }}</small>
+                        <small>{{ $order->booking_items->sum('quantity') }} {{ __('Ürün') }}</small>
                     </div>
-                    <div class="col-lg-3 col-4">
+                    <div class="col-lg-3 col-6">
                         <h6>{{ __('Alıcı') }}</h6>
-                        <small>{{ $order['owner'] }} </small>
+                        <small>{{ $order->ship_name }} {{ $order->ship_surname }}</small>
                     </div>
-                    <div class="col-lg-1 col-4">
+                    <div class="col-lg-2 col-6">
                         <h6>{{ __('Tutar') }}</h6>
-                        <small>{{ $order['total_price'] }} TL</small>
+                        <small>{{ money($order->grand_total) }} ₺</small>
                     </div>
-                    <div class="col-lg-2 col-8">
-                        <a class="btn primary-button" href="{{ route('order', $order['request_id']) }}"><span>{{ __('Sipariş Detayı') }}</span></a>
+                    <div class="col-lg-2 col-12">
+                        <a class="btn primary-button" href="{{ route('order', $order->request_id) }}"><span>{{ __('Sipariş Detayı') }}</span></a>
                     </div>
                 </div>
             </div>
             <div class="order-body">
-
                 <div class="order-product">
                     <div class="row">
                         <div class="col-lg-5 col-12">
-                            <h6>{{ $order['order_status'] }}</h6>
-
-                            @if ($order['status_code'] == 1)
-                                <small>{{ $order['humanized_date'] }} Tarihinde sipariş verilmiştir.</small>
-                            @elseif ($order['status_code'] == 2)
-                                <small>{{ $order['humanized_date'] }} Tarihinde sipariş verilmiştir.</small>
-                            @elseif ($order['status_code'] == 3)
-                                <small>{{ $order['cargo']['created_at'] }} Tarihinde kargoya verilmiştir.</small>
-                            @elseif ($order['status_code'] == 4)
-                                <small>{{ $order['cargo']['delivery_date'] }} Tarihinde teslim edilmiştir.</small>
-                            @elseif ($order['status_code'] == 5)
-                                <small>{{ $order['cancel_date'] }} Tarihinde iptal edilmiştir.</small>
-                            @endif
-
+                            <h6>{{ $order->status_text }}</h6>
+                            <small>@include('user.orders.partials.status_note')</small>
                         </div>
-                        <div class="col-lg-5 col-12">
-                            @foreach ($order['products'] as $product)
-                                <img src="{{ asset('images/products/'. $product['photo'] .'') }}" alt="">
+                        <div class="col-lg-4 col-12">
+                            @foreach ($order->booking_items as $item)
+                                <img src="{{ $item->image_url }}" alt="{{ $item->name }}">
                             @endforeach
                         </div>
-                        <div class="col-lg-2 col-12">
-                            <form method="POST" action="{{ route('orders') }}">
-                                @csrf
-                                <input type="hidden" name="operation" value="1">
-                                <input type="hidden" name="request_id" value="{{ $order['request_id'] }}">
-                                @if ($order['operation'] == "Cancel")
-                                    <button type="submit" name="cancel" value="1" class="btn secondary-button">{{ __('İptal Et') }}</button>
-                                @elseif ($order['operation'] == 'Refund')
-                                    <button type="submit" name="refund" value="1" class="btn secondary-button">{{ __('İade Et') }}</button>
-                                @else
-                                    <span class="float-end color-primary">
-                                        {{ $order['order_status'] }}
-                                    </span>
-                                @endif
-                            </form>
+                        <div class="col-lg-3 col-12">
+                            @include('user.orders.partials.actions', ['booking' => $order])
                         </div>
                     </div>
                 </div>
-
-
-                
             </div>
         </div>
     @endforeach

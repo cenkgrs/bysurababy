@@ -2,167 +2,69 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 use App\Models\Addresses;
-use App\Models\PasswordResets;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use DateTime;
-use App\Models\User;
-use Exception;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserManagementController extends Controller
 {
-    /* Addresses */
     public function addresses()
     {
-        $addresses = Addresses::where('user_id', Auth::id())->get();
-
-        $data = [
-            "addresses" => $addresses,
-            /*
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("Adres Bilgilerim"),
-                    "route" => "/adres-bilgilerim",
-                ]
-            ]
-            */
-        ];
-
-        return view('user.addresses.index', $data);
-    
+        return view('user.addresses.index', ['addresses' => Addresses::where('user_id', Auth::id())->get()]);
     }
 
     public function addAddress(Request $request)
     {
-        $input = $request->all();
-
-        $id = Addresses::insertGetId([
-            "user_id" => Auth::id(),
-            "address_name" => $input["address_name"],
-            "name" => $input["name"],
-            "surname" => $input["surname"],
-            "phone" => $input["phone"],
-            "city" => $input["city"],
-            "district" => $input["district"],
-            "zip_no" => $input["zip_no"],
-            "address" => $input["address"],
-            "created_at" => new DateTime,
-            "updated_at" => new DateTime,
+        $input = $request->validateWithBag('address', [
+            'address_name' => 'required|string|max:50',
+            'name' => 'required|string|max:50',
+            'surname' => 'required|string|max:50',
+            'phone' => ['required', 'regex:/^[\d\s()+\-]{10,20}$/'],
+            'city' => 'required|string|max:50',
+            'district' => 'required|string|max:50',
+            'zip_no' => 'nullable|string|max:11',
+            'address' => 'required|string|max:500',
         ]);
 
-        if (!$id) {
-            return redirect()->back('addresses')->with('error_message', "Adres Eklenemedi");
-        }
+        Addresses::create($input + ['user_id' => Auth::id()]);
 
-        return redirect()->route('addresses')->with('success_message', "Adres Eklendi");
+        return redirect()->route('addresses')->with('success_message', __('Adres Eklendi'));
     }
 
-    public function deleteAddress($address_id)
+    public function deleteAddress(int $address_id)
     {
-        $address = Addresses::where('id', $address_id)->first();
+        Addresses::where('user_id', Auth::id())->findOrFail($address_id)->delete();
 
-        // Address doesn't belong to this user
-        if ($address->user_id !== Auth::id()) {
-            return redirect()->route('addresses')->with('error_message', "Adres Silinemedi");
-        }
-
-        $status = $address->delete();
-
-        if (!$status) {
-            return redirect()->route('addresses')->with('error_message', "Adres Silinemedi");
-        }
-
-        return redirect()->route('addresses')->with('success_message', "Adres Silindi");
+        return redirect()->route('addresses')->with('success_message', __('Adres Silindi'));
     }
 
     public function preferences()
     {
-        $user = User::where('id', Auth::id())->first();
+        return view('user.preferences.index', ['user' => Auth::user()]);
+    }
 
-        $data = [
-            'name' => $user->name,
-            'email' => $user->email,
-        ];
+    public function updateProfile(Request $request)
+    {
+        Auth::user()->update($request->validate([
+            'name' => 'required|string|max:100',
+            'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore(Auth::id())],
+            'phone' => ['nullable', 'regex:/^[\d\s()+\-]{10,20}$/'],
+        ]));
 
-        return view('user.preferences.index', $data);
+        return back()->with('success_message', __('Bilgileriniz güncellendi.'));
     }
 
     public function changePassword(Request $request)
     {
-        $input = $request->all();
-
-        // Check old password first
-        $user = User::where('id', Auth::id())->first();
-
-        if (!Hash::check($input['password'], $user->password)) {
-            return redirect()->back()->with('error_message', __('Eski şifrenizi yanlış girdiniz. Lütfen kontrol edip tekrar deneyiniz.'));
-        }
-
-        try {
-            $user->password = Hash::make($input['password']);
-            $user->save();
-        } catch (Exception $ex) {
-
-            return redirect()->back()->with('error_message', __('Şifre değişitirilirken hata oluştu. Lütfen daha sonra tekrar deneyiniz.'));
-        }
-
-        return redirect()->back()->with('success_message', __('Şifreniz başarılı bir şekilde değiştirildi.'));
-    }
-
-    public function forgotPasswordGet()
-    {
-        $user = User::where('id', Auth::id())->first();
-
-        $length = 10;
-
-        $characters = '0123456789';
-        $charactersLength = strlen($characters);
-        $randomString = '';
-
-        for ($i = 0; $i < $length; $i++) {
-            $randomString .= $characters[rand(0, $charactersLength - 1)];
-        }
-        
-        PasswordResets::insert([
-            'email' => $user->email,
-            'token' => $randomString,
-            'created_at' => new DateTime,
+        $input = $request->validate([
+            'current_password' => 'required|current_password',
+            'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Send email here
+        Auth::user()->update(['password' => $input['password']]);
+        $request->session()->regenerate();
 
-        // Return info
-        return response()->json([
-            'status' => true,
-            'message' => __('Şifre sıfırlama isteğiniz başarıyla alınmıştır. Lütfen e-postanıza gelen kodu aşağıya giriniz.')
-        ]);
+        return back()->with('success_message', __('Şifreniz başarılı bir şekilde değiştirildi.'));
     }
-
-    public function forgotPasswordPost(Request $request)
-    {
-        $input = $request->all();
-        
-        $user = User::where('id', Auth::id())->first();
-
-        // Check token first
-        $match = PasswordResets::where('email', $user->email)->where('token', $input['token'])->first();
-    
-        if (!$match) {
-            return redirect()->back()->with('error_message', __('Girdiğiniz şifre doğru değildir lütfen size gönderlien e-postayı tekrar kontrol edin'));
-        }
-
-        // Matched now update password
-        $user->password = Hash::make($input['password']);
-        $user->save();
-
-        return redirect()->back()->with('success_message', __('Şifreniz başarıyla sıfırlanmıştır. Yeni şifre ile giriş yapabilirsiniz'));
-    }
-
 }

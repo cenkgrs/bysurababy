@@ -1,35 +1,22 @@
 {
   "private": true,
+  "name": "e-commerce-platform",
+  "version": "2.0.0",
   "scripts": {
-    "compile:sass": "sass --watch public/scss:public/css",
-    "open": "start http://localhost:1234"
+    "build": "sass --no-source-map public/scss/style.scss public/css/style.css && node build-assets.js",
+    "watch": "sass --no-source-map --watch public/scss/style.scss:public/css/style.css"
   },
   "devDependencies": {
-    "axios": "^0.21",
-    "jquery": "^3.6.0",
-    "laravel-mix": "^6.0.6",
-    "lodash": "^4.17.19",
-    "postcss": "^8.1.14",
-    "sass": "^1.37.2"
-  },
-  "name": "e-commerce-site",
-  "description": "<p align=\"center\"><a href=\"https://laravel.com\" target=\"_blank\"><img src=\"https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg\" width=\"400\"></a></p>",
-  "version": "1.0.0",
-  "main": "webpack.mix.js",
-  "directories": {
-    "test": "tests"
-  },
-  "keywords": [
-    "e-commerce"
-  ],
-  "author": "Cenk Gürses",
-  "license": "ISC",
-  "dependencies": {
-    "@fortawesome/fontawesome-free": "^5.15.3",
-    "@mdi/font": "^6.4.95",
-    "autoprefixer": "^10.3.1",
-    "bootstrap": "^5.0.2",
-    "font-awesome": "^4.7.0",
-    "postcss-cli": "^8.3.1"
+    "@fontsource/nunito": "^5.0.0",
+    "@fontsource/saira-semi-condensed": "^5.0.0",
+    "@fortawesome/fontawesome-free": "5.15.3",
+    "@mdi/font": "5.9.55",
+    "bootstrap": "5.0.2",
+    "bootstrap4": "npm:bootstrap@4.4.1",
+    "chart.js": "^4.4.0",
+    "font-awesome": "4.7.0",
+    "jodit": "^4.2.0",
+    "jquery": "^3.7.1",
+    "sass": "1.37.2"
   }
 }

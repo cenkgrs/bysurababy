@@ -2,141 +2,36 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-
-use App\Http\Controllers\MailController;
+use App\Models\Messages;
 use App\Models\SeoPages;
-use App\Models\Categories;
+use App\Services\Notifier;
+use Illuminate\Http\Request;
+
 class PagesController extends Controller
 {
-    public function search(Request $request)
+    /** İçeriği panelden düzenlenen sayfalar: vizyon, misyon, SSS, sözleşmeler ve eklenen diğer sayfalar. */
+    public function page(string $slug)
     {
-        $input = $request->all();
+        $page = SeoPages::where('slug', $slug)->firstOrFail();
 
-        $data = [];
-
-        $results = Categories::where('slug', '%', $input['text'])->take(3)->get();
-
-        foreach ($results as $r) {
-            $data['results'][] = [
-                'name' => $r->name,
-                'route' => route('category', $r->slug)
-            ];
-        }
-
-        return view('products.index', $data);
-    }
-
-    public function vision()
-    {
-        $data = [
-            "title" => __("Vizyonumuz"),
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("Vizyon"),
-                    "route" => "/vizyon",
-                ]
-            ]
-        ];
-
-        $data["seo_text"] = $this->getSeoText('vision');
-
-        return view('pages.vision.index', $data);
-    }
-
-    public function mission()
-    {
-        $data = [
-            "title" => __("Misyonumuz"),
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("Misyon"),
-                    "route" => "/misyon",
-                ]
-            ]
-        ];
-
-        $data["seo_text"] = $this->getSeoText('mission');
-
-        return view('pages.mission.index', $data);
+        return view('pages.seo.index', [
+            'title' => $page->title,
+            'text' => $page->rendered_text,
+            'meta_description' => $page->description,
+            'breadcrumbs' => $this->breadcrumbs([$page->title => url()->current()]),
+        ]);
     }
 
     public function contact()
     {
-        $data = [
-            "title" => __("İletişim"),
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("İletişim"),
-                    "route" => "/contact",
-                ]
-            ]
-        ];
+        $page = SeoPages::where('slug', 'contact')->first();
 
-        $data["seo_text"] = $this->getSeoText('contact');
-
-        return view('pages.contact.index', $data);
-    }
-
-    public function sss()
-    {
-        $data = [
-            "title" => __("Sıkça Sorulan Sorular"),
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __("Ana Sayfa"),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __("Sıkça Sorulan Sorular"),
-                    "route" => "/sss",
-                ]
-            ]
-        ];
-
-        $data["seo_text"] = $this->getSeoText('sss');
-
-        return view('pages.sss.index', $data);
-    }
-
-    // Dynamic Seo Page
-    public function seo($slug)
-    {
-        $seo = $this->getSeo($slug);
-
-        if (!$seo) {
-            abort('404', 404);
-        }
-
-        $data = [
-            "title" => __($seo->title),
-            "breadcrumbs" => [
-                0 => [
-                    "title" => __('Ana Sayfa'),
-                    "route" => "/index"
-                ],
-                1 => [
-                    "title" => __($seo->title),
-                    "route" => "/" . $seo->slug,
-                ]
-            ],
-            "text" => $seo->text
-        ];
-
-        return view('pages.seo.index', $data);
+        return view('pages.contact.index', [
+            'title' => __('İletişim'),
+            'text' => $page?->rendered_text,
+            'meta_description' => $page?->description,
+            'breadcrumbs' => $this->breadcrumbs([__('İletişim') => route('contact')]),
+        ]);
     }
 
     public function partner()
@@ -144,29 +39,22 @@ class PagesController extends Controller
         return view('pages.partner.form');
     }
 
-    public function partnerApply(Request $request)
+    public function sendMessage(Request $request, Notifier $notifier, string $type)
     {
-        $input = $request->all();
-
-        MailController::partnerEmail($input);
-
-        return view('pages.partner.form');
-    }
-
-    public function getSeo($slug)
-    {
-        return SeoPages::where('slug', $slug)->first();
-    }
-
-    public function getSeoText($slug)
-    {
-        $seo = SeoPages::where('slug', $slug)->first();
-
-        if ($seo) {
-            return $seo->text;
-        } else {
-            return null;
+        // Botların doldurduğu gizli alan; doluysa kaydedilmeden başarılı gibi dönülür.
+        if ($request->filled('website')) {
+            return back()->with('success_message', __('Mesajınız alındı.'));
         }
 
+        $input = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:150',
+            'phone' => ($type === 'partner' ? 'required' : 'nullable').'|string|max:20',
+            'message' => ($type === 'partner' ? 'nullable' : 'required').'|string|max:3000',
+        ]);
+
+        $notifier->message(Messages::create($input + ['type' => $type]));
+
+        return back()->with('success_message', $type === 'partner' ? __('Başvurunuz alındı, sizinle iletişime geçeceğiz.') : __('Mesajınız alındı, en kısa sürede dönüş yapacağız.'));
     }
 }

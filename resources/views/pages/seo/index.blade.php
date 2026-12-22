@@ -1,9 +1,5 @@
 @extends('index')
 
 @section('content')
-
-    @if (isset($text) && $text)
-        {!! $text !!}
-    @endif
-
+    <div class="rich-text mt2">{!! $text !!}</div>
 @endsection

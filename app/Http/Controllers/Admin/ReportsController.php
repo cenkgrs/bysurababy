@@ -2,104 +2,116 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Helpers\Helper;
 use App\Http\Controllers\Controller;
 use App\Models\Bookings;
-use App\Models\Products;
+use App\Models\Carriers;
+use App\Models\Refunds;
+use App\Services\OrderService;
+use App\Services\Payments\PaymentManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ReportsController extends Controller
 {
-    public function sales(Request $request)
+    public function __construct(private OrderService $orders) {}
+
+    private function query(Request $request)
     {
-        /*
-        $data['sales'] = Bookings::with('contact', 'user')->selectRaw("bookings.*, quantity, bi.request_id, bi.created_at, bi.updated_at")
-        ->join('booking_items as bi', 'bi.request_id', '=', 'bookings.request_id')
-        ->join('products as p', 'p.id', '=', 'bi.product_id')
-        ->join('prices as pr', 'pr.id', '=', 'p.price_id')
-        ->get();
-*/
+        $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d']);
 
-        $data["sales"] = Bookings::with('booking_items', 'billing', 'contact', 'user')->get();
-
-
-        return view('admin.reports.sales.index', $data);
+        return Bookings::with('booking_items', 'contact', 'user')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->integer('status')), fn ($q) => $q->real())
+            ->when($request->filled('method'), fn ($q) => $q->where('payment_method', $request->input('method')))
+            ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->input('from').' 00:00:00'))
+            ->when($request->filled('to'), fn ($q) => $q->where('created_at', '<=', $request->input('to').' 23:59:59'))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $like = '%'.addcslashes($request->string('q'), '%_\\').'%';
+                $q->where(fn ($q) => $q->where('order_no', 'like', $like)->orWhereHas('contact', fn ($c) => $c
+                    ->where('name', 'like', $like)->orWhere('surname', 'like', $like)->orWhere('email', 'like', $like)->orWhere('phone', 'like', $like)));
+            })->latest('id');
     }
 
-    public function sale(Request $request, $request_id)
+    public function sales(Request $request)
     {
-        $booking = Bookings::with('booking_items', 'billing', 'contact')->where('request_id', $request_id)->first();
+        rescue(fn () => $this->orders->expireStale(5));
 
-        if ($request->isMethod('post')) {
-            $input = $request->all();
+        return view('admin.reports.sales.index', ['sales' => $this->query($request)->paginate(30)->withQueryString()]);
+    }
 
-            if (isset($input['cargo'])) {
-                $booking->status = 3;
-                $booking->save();
-            } elseif (isset($input['sale'])) {
-                $booking->status = 1;
-                $booking->save();
-            } elseif (isset($input['cancel'])) {
-                $booking->status = 5;
-                $booking->save();
-            } elseif (isset($input['prepare'])) {
-                $booking->status = 2;
-                $booking->save();
-            } else if(isset($input['delivered'])) {
-                $booking->status = 4;
-                $booking->save();
+    /** Muhasebe için filtrelenmiş liste. */
+    public function export(Request $request)
+    {
+        $query = $this->query($request)->with('billing');
+
+        return response()->streamDownload(function () use ($query) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // Excel'in Türkçe karakterleri doğru açması için
+            fputcsv($out, ['Sipariş No', 'Tarih', 'Durum', 'Ad Soyad', 'E-posta', 'Telefon', 'Firma', 'Vergi No', 'Ödeme', 'Ürün Toplamı', 'Kargo', 'Hizmet Bedeli', 'Genel Toplam', 'İade'], ';', escape: '');
+
+            foreach ($query->lazy(200) as $b) {
+                $row = [$b->order_no, $b->created_at->format('d.m.Y H:i'), $b->status_text, $b->contact?->name.' '.$b->contact?->surname, $b->contact?->email, $b->contact?->phone,
+                    $b->billing?->firm_name, $b->billing?->tax_no, PaymentManager::label($b->payment_method),
+                    money($b->total_price), money($b->cargo_price), money($b->payment_fee), money($b->grand_total), money($b->refunded_total)];
+                // Müşterinin yazdığı metin Excel'de formül olarak çalışmasın.
+                fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, $row), ';', escape: '');
             }
+            fclose($out);
+        }, 'siparisler-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function sale(string $request_id)
+    {
+        return view('admin.reports.sale.index', [
+            'booking' => Bookings::with('booking_items.product', 'billing', 'contact', 'user', 'cargo.carrier', 'payments', 'refunds', 'returns.items.item', 'events')->where('request_id', $request_id)->firstOrFail(),
+            'carriers' => Carriers::where('status', 1)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function operate(Request $request, string $request_id)
+    {
+        $booking = Bookings::where('request_id', $request_id)->firstOrFail();
+        $actor = Auth::guard('admin')->user()->name;
+
+        switch ($request->input('operation')) {
+            case 'paid':
+                $this->orders->confirmBankTransfer($booking, $actor);
+                break;
+            case 'prepare':
+                $this->orders->prepare($booking, $actor);
+                break;
+            case 'ship':
+                $input = $request->validate([
+                    'carrier_id' => ['nullable', Rule::exists('carriers', 'id')],
+                    'tracking_no' => 'nullable|string|max:100',
+                ]);
+                $this->orders->ship($booking, $input['carrier_id'] ?? null, $input['tracking_no'] ?? null, $actor);
+                break;
+            case 'deliver':
+                $this->orders->deliver($booking, $actor);
+                break;
+            case 'cancel':
+                $this->orders->cancel($booking, $actor);
+                break;
+            default:
+                abort(422);
         }
-        
-        $data['booking'] = [
-            "request_id" => $booking->request_id,
-            "product_count" => 0,
-            "total_price" => $booking->total_price,
-            "total_earning" => $booking->total_earning,
-            "status" => Helper::getBookingStatus($booking->status),
-            "booking_date" => Helper::getHumanizedDate($booking->created_at),
-        ];
 
-        $data['booking_items'] = [];
+        return back()->with('success_message', 'Sipariş güncellendi');
+    }
 
-        foreach($booking['booking_items'] as $item) {
+    public function refund(Request $request, int $id)
+    {
+        $refund = Refunds::findOrFail($id);
 
-            $product = Products::where('id', $item->product_id)->first();
+        if ($request->input('operation') === 'done') {
+            $this->orders->markRefunded($refund, Auth::guard('admin')->user()->name);
 
-            $data['booking_items'][] = [
-                "code"          => $product->code,
-                "name"          => $product->name,
-                "quantity"      => $item->quantity,
-                "total_price"   => $item->total_price,
-                "total_earning" => $item->total_earning,
-            ];
-
-            $data['booking']['product_count'] += $item->quantity;
+            return back()->with('success_message', 'İade tamamlandı olarak işaretlendi');
         }
 
-        $data["contact"] = [
-            "user_id"   => $booking->user_id ? $booking->user_id : "Üye Değil",
-            "name"      => $booking->contact->name,
-            "surname"   => $booking->contact->surname,
-            "email"     => $booking->contact->email,
-            "phone"     => $booking->contact->phone,
-        ];
+        $refund = $this->orders->runRefund($refund);
 
-        $data["billing"] = [
-            "type"          => $booking->billing->type == "personal" ? "Bireysel" : "Kurumsal",
-            "name"          => $booking->billing->name,
-            "surname"       => $booking->billing->surname,
-            "phone"         => $booking->billing->phone,
-            "city"          => $booking->billing->city,
-            "district"      => $booking->billing->district,
-            "address"       => $booking->billing->address,
-
-            "zip_no"        => $booking->billing->zip_no,
-            "firm_name"     => $booking->billing->firm_name,
-            "tax_authority" => $booking->billing->tax_authority,
-            "tax_no"        => $booking->billing->tax_no,
-        ];
-
-        return view('admin.reports.sale.index', $data);
+        return back()->with($refund->status === 'done' ? 'success_message' : 'error_message', $refund->status === 'done' ? 'İade gönderildi' : 'İade gönderilemedi: '.$refund->note);
     }
 }

@@ -12,7 +12,10 @@
                     <small class="d-block mt-2">{{ $address->city }} / {{ $address->district }}</small>
                     <small class="d-block mt-2">{{ $address->phone }}</small>
 
-                    <a href="{{ route('deleteAddress', $address->id) }}" class="btn mt-3 p-0"><i class="mdi mdi-trash-can-outline color-primary mr-5"></i>Sil</a>
+                    <form method="post" action="{{ route('deleteAddress', $address->id) }}" data-confirm="{{ __('Adres silinsin mi?') }}">
+                        @csrf
+                        <button class="btn link-button mt-3 p-0"><i class="mdi mdi-trash-can-outline color-primary mr-5"></i>{{ __('Sil') }}</button>
+                    </form>
                 </div>
             </div>
         </div>

@@ -10,11 +10,11 @@ $shadow-color: #d5d5d5;
 }
 
 .form-panel .form-heading{
-    /* background-color: #cd5b7c; */
+    /* background-color: var(--primary); */
     padding: 10px 10px;
     border-radius: 5px 5px 1px 1px;
     /* color: white; */
-    border-bottom: 1px solid #cd5b7c;
+    border-bottom: 1px solid var(--primary);
 }
 
 .form-panel .form-body{

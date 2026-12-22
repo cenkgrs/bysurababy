@@ -1,14 +1,13 @@
-@if (isset($categories) && $categories)
+@if (isset($categories) && count($categories))
     <div class="navbar-categories">
         <div class="container">
             <ul>
-                @foreach ($categories as $key => $category)
+                @foreach ($categories as $item)
                     <li>
-                        <a href="/products?category={{ $category->id }}">{{ $category->name }}</a>
+                        <a href="{{ route('category', $item->slug) }}">{{ $item->name }}</a>
                     </li>
                 @endforeach
             </ul>
         </div>
-
     </div>
 @endif

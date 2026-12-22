@@ -1,23 +1,41 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="tr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>{{ __('Üye Girişi') }}</title>
-
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css?family=Saira Semi Condensed">
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-
+    @include('partials.head')
 </head>
 <body>
-    @yield('content')
-</body>
+    <div class="account-container">
+        <div class="row">
+            <div class="col-lg-12 text-center account-logo">
+                <a href="{{ route('index') }}">@include('partials.logo')</a>
+            </div>
+        </div>
 
+        <div class="account-form">
+            <div class="account-form-header">
+                <h3 class="text-center">{{ $title }}</h3>
+
+                @if (session('success_message'))
+                    <div class="alert alert-success">{{ session('success_message') }}</div>
+                @endif
+                @if (session('error_message'))
+                    <div class="alert alert-danger">{{ session('error_message') }}</div>
+                @endif
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <div class="account-form-body">
+                    @yield('content')
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
 </html>

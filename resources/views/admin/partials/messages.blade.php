@@ -1,11 +1,15 @@
-@if(Session::has('success_message'))
-    <div class="alert alert-success">
-        {{ Session::get('success_message') }}
-    </div>
+@if (session('success_message'))
+    <div class="alert alert-success" role="status">{{ session('success_message') }}</div>
 @endif
 
-@if(Session::has('error_message'))
-    <div class="alert alert-danger">
-        {{ Session::get('error_message') }}
+@if (session('error_message'))
+    <div class="alert alert-danger" role="alert">{{ session('error_message') }}</div>
+@endif
+
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">
+        @foreach ($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
     </div>
 @endif

@@ -1,6 +1,6 @@
 $shadow-color: #d5d5d5;
 $color-muted: #6a6a6a;
-$primary-color: #cd5b7c;
+$primary-color: var(--primary);
 
 .orders .order{
     border: 1px solid #e2e2e2;

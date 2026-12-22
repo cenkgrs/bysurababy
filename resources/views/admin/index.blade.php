@@ -1,42 +1,41 @@
 <!DOCTYPE html>
-<html lang="tr_TR">
+<html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{{ $title ?? 'Yönetim Paneli' }} | {{ setting('store_name') }}</title>
 
-    <title>Coming Soon</title>
-
+    <link rel="icon" href="{{ upload_url(setting('favicon')) ?: asset('images/favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css?family=Saira Semi Condensed">
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap4.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/font-awesome/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/mdi/css/materialdesignicons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fonts/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ @filemtime(public_path('css/admin.css')) }}">
+    @stack('styles')
 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
-
-    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@5.x/css/materialdesignicons.min.css" rel="stylesheet">
-
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js" type="text/javascript"></script>
-    <script type="text/javascript" src="{{ URL::asset('/js/main.min.js') }}"></script>
-
-    <script type="text/javascript" src="{{ URL::asset('/js/admin.js') }}"></script>
-
+    <script src="{{ asset('vendor/jquery.min.js') }}" defer></script>
+    <script>window.uploadUrl = "{{ route('admin.upload') }}";</script>
+    @stack('scripts')
+    <script src="{{ asset('js/admin.js') }}?v={{ @filemtime(public_path('js/admin.js')) }}" defer></script>
 </head>
 <body>
-        <div class="content">
-            @include('admin.partials.aside')
+    <header class="mobile-bar">
+        <button type="button" class="menu-toggle" aria-label="Menüyü aç"><i class="mdi mdi-menu"></i></button>
+        <span>{{ setting('store_name') }}</span>
+    </header>
 
-            <div class="section main-section">
-                @yield('content')
-            </div>
+    <div class="content">
+        @include('admin.partials.aside')
 
+        <div class="section main-section">
+            @include('admin.partials.messages')
+
+            @yield('content')
         </div>
-
+    </div>
 </body>
-
 </html>

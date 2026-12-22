@@ -1,14 +1,9 @@
-@foreach ($blogs as $blog)
-    <div class="blog mt2">
-        <div class="blog-header">
-            <h5>{{ $blog->title }}</h3>
-        </div>
-        <div class="blog-body">
-            <div class="blog-image">
-                <img src="{{ asset('images/blogs/'. $blog->banner .'') }}" alt="">
-            </div>
-            <div class="blog-description">{{ $blog->description }}</div>
-            <a class="color-primary" href="{{ route('blog', $blog->slug) }}">{{ __('Devamı Oku') }}</a>
-        </div>
-    </div>
-@endforeach
+@if ($blogs->isEmpty())
+    <p class="mt2">{{ __('Henüz blog yazısı yok.') }}</p>
+@endif
+<div class="row">
+    @foreach ($blogs as $blog)
+        <div class="col-lg-4">@include('blogs.partials.card')</div>
+    @endforeach
+</div>
+<div class="mt2">{{ $blogs->links() }}</div>
