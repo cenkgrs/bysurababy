@@ -53,6 +53,14 @@
             </dl>
         </section>
 
+        @if ($booking->invoice?->state === 'issued' && $booking->invoice->viewable)
+            <section class="order-card">
+                <h3><i class="mdi mdi-receipt" aria-hidden="true"></i> {{ __('Fatura') }}</h3>
+                <p>{{ $booking->invoice->number }} <small>{{ $booking->invoice->issued_at->format('d.m.Y') }}</small></p>
+                <a class="btn btn-outline-primary btn-sm" href="{{ $booking->invoice->public_url }}" target="_blank" rel="noopener">{{ __('Faturayı aç') }}</a>
+            </section>
+        @endif
+
         <section class="order-card">
             <h3><i class="mdi mdi-map-marker-outline" aria-hidden="true"></i> {{ __('Teslimat Bilgileri') }}</h3>
             <address>

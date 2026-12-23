@@ -3,6 +3,7 @@
 namespace App\Services\Marketplaces;
 
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\MarketplaceListings;
 use App\Models\Marketplaces;
 use Carbon\Carbon;
@@ -109,6 +110,12 @@ abstract class MarketplaceDriver
         throw new MarketplaceException('Bu iadeyi pazaryerinin panelinden onaylayın.');
     }
 
+    /** Siparişin faturasını pazaryerine iletir. Faturanın daha önce iletilmiş olması hata değildir. */
+    public function invoice(Invoices $invoice): void
+    {
+        throw new MarketplaceException('Faturayı '.$this->marketplace->name.' panelinden yükleyin.');
+    }
+
     // Kategori bilgileri seyrek değişir; Trendyol haftada bir yenilenmesini önerir.
 
     final public function categories(): array
@@ -141,18 +148,27 @@ abstract class MarketplaceDriver
     /** @return array yanıtın JSON gövdesi */
     protected function call(string $method, string $url, array $data = [], bool $missing = false): ?array
     {
+        $response = $this->request(fn (PendingRequest $http) => $method === 'GET' ? $http->get($url, $data ?: null) : $http->send($method, $url, ['json' => $data]), $missing ? [404] : []);
+
+        return $response->status() === 404 ? null : ($response->json() ?? []);
+    }
+
+    /**
+     * @param  callable(PendingRequest): Response  $send
+     * @param  int[]  $allowed  hata sayılmayan yanıt kodları
+     */
+    protected function request(callable $send, array $allowed = []): Response
+    {
         $name = $this->marketplace->name;
 
         try {
-            $http = $this->http(Http::timeout(30)->connectTimeout(8)->withoutRedirecting()->acceptJson());
-            /** @var Response $response */
-            $response = $method === 'GET' ? $http->get($url, $data ?: null) : $http->send($method, $url, ['json' => $data]);
+            $response = $send($this->http(Http::timeout(30)->connectTimeout(8)->withoutRedirecting()->acceptJson()));
         } catch (ConnectionException) {
             throw new MarketplaceException("$name servisine ulaşılamadı.");
         }
 
-        if ($missing && $response->status() === 404) {
-            return null;
+        if (in_array($response->status(), $allowed)) {
+            return $response;
         }
         if ($response->failed() || $response->redirect()) {
             throw new MarketplaceException(match ($response->status()) {
@@ -163,7 +179,7 @@ abstract class MarketplaceDriver
             });
         }
 
-        return $response->json() ?? [];
+        return $response;
     }
 
     private function error(Response $response): string

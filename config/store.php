@@ -140,6 +140,29 @@ return [
             ],
         ],
 
+        'fatura' => [
+            'title' => 'Fatura',
+            'icon' => 'mdi-receipt',
+            'intro' => 'e-Arşiv ve e-Fatura siparişten kesilir. Entegratör hesabınız yoksa faturayı sipariş sayfasından PDF olarak da yükleyebilirsiniz.',
+            'sections' => [
+                'Fatura kesme' => [
+                    'invoice_driver' => ['type' => 'select', 'label' => 'Entegratör', 'default' => 'none', 'options' => ['none' => 'Yok, faturayı kendim yüklerim', 'nilvera' => 'Nilvera', 'deneme' => 'Deneme (geçersiz örnek belge)'], 'local' => ['deneme']],
+                    'invoice_auto' => ['type' => 'select', 'label' => 'Ne zaman kesilsin?', 'default' => 'manual', 'options' => ['manual' => 'Ben kesince', 'ship' => 'Sipariş kargoya verilince'], 'help' => 'Pazaryeri siparişinde "Hazırlanıyor" yapılınca kesilir.'],
+                    'invoice_vat' => ['type' => 'select', 'label' => 'KDV oranı yazılmamış ürünler', 'default' => 'none', 'options' => ['none' => 'Fatura kesilmesin, uyar', '20' => '%20', '10' => '%10', '1' => '%1'], 'help' => 'Ürünün kendi oranı ürün sayfasından veya Excel ile girilir.'],
+                    'invoice_service_vat' => ['type' => 'select', 'label' => 'Kargo ve hizmet bedeli KDV', 'default' => '20', 'options' => ['20' => '%20', '10' => '%10', '1' => '%1']],
+                    'invoice_note' => ['type' => 'text', 'label' => 'Faturaya eklenecek not'],
+                    'invoice_mail' => ['type' => 'bool', 'label' => 'Faturayı müşteriye e-posta ile gönder', 'default' => '1', 'help' => 'Müşteri faturasını sipariş sayfasında her durumda görür.'],
+                    'invoice_auto_cancel' => ['type' => 'bool', 'label' => 'Kargoya verilmeden iptal edilen siparişin e-Arşiv faturasını da iptal et', 'default' => '1', 'help' => 'Şirkete kesilen faturada alıcının onayı gerektiği için size bırakılır.'],
+                ],
+                'Nilvera' => [
+                    'nilvera_mode' => ['type' => 'select', 'label' => 'Çalışma modu', 'default' => 'live', 'options' => ['live' => 'Canlı', 'test' => 'Test'], 'help' => 'Test anahtarı yalnızca test modunda çalışır.'],
+                    'nilvera_api_key' => ['type' => 'password', 'label' => 'API anahtarı', 'secret' => true, 'help' => 'Nilvera Portal > API Tanımları > Yeni Anahtar. Anahtar bir kez gösterilir.'],
+                    'nilvera_earchive_series' => ['type' => 'text', 'label' => 'e-Arşiv serisi', 'rules' => 'nullable|regex:/^[A-Za-z0-9]{3}$/', 'help' => 'Üç karakter. Boşsa hesabın varsayılan serisi.'],
+                    'nilvera_einvoice_series' => ['type' => 'text', 'label' => 'e-Fatura serisi', 'rules' => 'nullable|regex:/^[A-Za-z0-9]{3}$/', 'help' => 'Üç karakter. Boşsa hesabın varsayılan serisi.'],
+                ],
+            ],
+        ],
+
         'eposta' => [
             'title' => 'E-posta',
             'icon' => 'mdi-email-outline',

@@ -24,10 +24,12 @@ class CarrierController extends Controller
         $input = $request->validate([
             'name' => 'required|string|max:100',
             'tracking_url' => 'nullable|url:http,https|max:500',
+            'legal_name' => 'nullable|string|max:200',
+            'tax_no' => ['nullable', 'regex:/^\d{10,11}$/'],
             'driver' => ['nullable', Rule::in(array_keys($this->drivers()))],
             'credentials' => 'nullable|array',
             'credentials.*' => 'nullable|string|max:250',
-        ]);
+        ], ['tax_no.regex' => 'Vergi numarası 10 veya 11 rakam olmalı.']);
 
         // Şifre alanları forma basılmaz; boş bırakılan şifre "değiştirme" demektir. Servis değişince eskisinin bilgileri silinir.
         $driver = $input['driver'] ?? null;
@@ -39,7 +41,7 @@ class CarrierController extends Controller
         }
 
         $carrier->fill([
-            'name' => $input['name'], 'tracking_url' => $input['tracking_url'] ?? null, 'driver' => $driver,
+            'name' => $input['name'], 'tracking_url' => $input['tracking_url'] ?? null, 'legal_name' => $input['legal_name'] ?? null, 'tax_no' => $input['tax_no'] ?? null, 'driver' => $driver,
             'credentials' => array_filter($credentials, fn ($value) => $value !== '') ?: null, 'status' => $request->boolean('status'),
         ])->save();
 

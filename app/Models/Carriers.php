@@ -26,6 +26,23 @@ class Carriers extends Model
         }
     }
 
+    /** Faturaya yazılacak taşıyıcı. @return array{0:string,1:string}|null [unvan, vergi no] */
+    public function getLegalAttribute(): ?array
+    {
+        $known = self::knownLegal($this->name);
+        $taxNo = $this->tax_no ?: ($known[1] ?? null);
+
+        return $taxNo ? [$this->legal_name ?: ($known[0] ?? $this->name), $taxNo] : null;
+    }
+
+    /** Bilinen firmaların unvanı ve vergi numarası adından bulunur. */
+    public static function knownLegal(?string $name): ?array
+    {
+        $name = mb_strtolower(strtr((string) $name, ['I' => 'ı', 'İ' => 'i']));
+
+        return collect(config('invoices.carriers'))->first(fn ($legal, $word) => $name !== '' && str_contains($name, $word));
+    }
+
     /** Servis seçilmiş ve bütün bilgileri girilmiş mi? */
     public function getConnectedAttribute(): bool
     {

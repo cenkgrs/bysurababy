@@ -19,7 +19,7 @@
         <div class="col-lg-2 col-4"><x-field :name="$field" :label="$f['label']" type="color" :value="$value" :help="$f['help'] ?? null" /></div>
         @break
     @case('select')
-        <div class="col-lg-4"><x-field :name="$field" :label="$f['label']" :value="$value" :options="$f['options']" :help="$f['help'] ?? null" /></div>
+        <div class="col-lg-4"><x-field :name="$field" :label="$f['label']" :value="$value" :options="\App\Support\Settings::options($f)" :help="$f['help'] ?? null" /></div>
         @break
     @case('icon')
         <div class="col-lg-4"><x-field :name="$field" :label="$f['label']" :value="$value" :options="config('store.icons')" :help="$f['help'] ?? null" /></div>

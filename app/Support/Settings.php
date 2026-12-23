@@ -15,6 +15,12 @@ class Settings
 
     private ?array $fields = null;
 
+    /** Seçim alanının bu kurulumda sunulan seçenekleri. */
+    public static function options(array $field): array
+    {
+        return array_diff_key($field['options'] ?? [], DemoMode::local() ? [] : array_flip($field['local'] ?? []));
+    }
+
     /** Tüm ayar tanımları, anahtar => tanım. */
     public function fields(): array
     {

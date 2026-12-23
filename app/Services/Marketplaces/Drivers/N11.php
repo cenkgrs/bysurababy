@@ -3,12 +3,14 @@
 namespace App\Services\Marketplaces\Drivers;
 
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\MarketplaceListings;
 use App\Services\Marketplaces\MarketplaceDriver;
 use App\Services\Marketplaces\MarketplaceException;
 use App\Services\Marketplaces\RemoteOrder;
 use Carbon\Carbon;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Str;
 
 /** https://developer.n11.com. İade ve satıcı iptali eski SOAP servisindedir, buradan yapılmaz. */
 class N11 extends MarketplaceDriver
@@ -207,5 +209,26 @@ class N11 extends MarketplaceDriver
     public function accept(Bookings $booking): void
     {
         $this->call('PUT', self::URL.'/rest/order/v1/update', ['lines' => $booking->booking_items->map(fn ($i) => ['lineId' => (int) $i->marketplace_line])->values()->all(), 'status' => 'Picking']);
+    }
+
+    /** Eski SOAP servisi dosya değil bağlantı alır; N11 faturayı siteden okuduğu için site https ile yayında olmalıdır. */
+    public function invoice(Invoices $invoice): void
+    {
+        $url = $invoice->public_url;
+        if (! str_starts_with($url, 'https://')) {
+            throw new MarketplaceException('N11 faturayı siteden aldığı için sitenin https ile yayında olması gerekir.');
+        }
+
+        $x = fn (string $value) => htmlspecialchars($value, ENT_XML1);
+        $body = '<?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:sch="http://www.n11.com/ws/schemas"><soapenv:Body><sch:SaveLinkSellerInvoiceRequest>'
+            .'<auth><appKey>'.$x($this->credential('app_key')).'</appKey><appSecret>'.$x($this->credential('app_secret')).'</appSecret></auth>'
+            .'<url>'.$x($url).'</url><orderNumber>'.$x((string) $invoice->booking->marketplace_order).'</orderNumber>'
+            .'</sch:SaveLinkSellerInvoiceRequest></soapenv:Body></soapenv:Envelope>';
+        $answer = $this->request(fn ($http) => $http->withBody($body, 'text/xml; charset=UTF-8')->post(self::URL.'/ws/sellerInvoiceService/'))->body();
+
+        if (! preg_match('#<(?:\w+:)?status>\s*success\s*</#i', $answer)) {
+            preg_match('#<(?:\w+:)?(?:errorMessage|faultstring)[^>]*>([^<]+)</#i', $answer, $error);
+            throw new MarketplaceException('N11 faturayı kabul etmedi: '.Str::limit(html_entity_decode($error[1] ?? 'neden bildirilmedi', ENT_XML1), 250));
+        }
     }
 }

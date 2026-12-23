@@ -29,6 +29,7 @@ Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağaz
 | Bannerlar | Ana sayfadaki üst (kaydırmalı), ikili, üçlü ve geniş bannerların görseli, yazısı, düğmesi ve bağlantısı |
 | Ayarlar > Ödeme | iyzico anahtarları, banka hesapları, kapıda ödeme |
 | Ayarlar > Kargo | Ücret, ücretsiz kargo sınırı, iade süresi |
+| Ayarlar > Fatura | Entegratör API anahtarı, KDV oranları, faturanın ne zaman kesileceği |
 | Ayarlar > E-posta | SMTP bilgileri (bildirimler için gerekli) |
 | Ayarlar > Analitik | GA4, Tag Manager, Meta Pixel |
 | Kategoriler, Ürünler | Mağazanın içeriği |
@@ -37,7 +38,7 @@ Sözleşme, KVKK, iade ve çerez metinleri hazır şablondur. Firma bilgileri ot
 
 ### Zamanlanmış görev
 
-Pazaryerlerini eşitlemek, kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
+Pazaryerlerini eşitlemek, fatura sonuçlarını almak, kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
 
 ```
 * * * * * php /site/yolu/artisan schedule:run >/dev/null 2>&1
@@ -60,6 +61,19 @@ Hesap olmadan denemek için yerel bilgisayarda bir firmanın servisini "Deneme" 
 3. Stok, fiyat ve açık/kapalı durumu mağazadan gider; siparişler panele gelir, stoktan düşer. Hazırlama, iptal (Trendyol) ve iade onayı (Trendyol) panelden bildirilir.
 
 Eşitleme zamanlanmış görevle beş dakikada bir, görev yoksa panel sayfaları açıldıkça çalışır; mağazadaki satış ve ürün değişikliği beklemeden iletilir. Fotoğrafları pazaryeri siteden indirdiği için ürün oluşturmada sitenin https ile yayında olması gerekir. Yayındaki ürünün adı, açıklaması ve fotoğrafı, kargo etiketi ve N11 iade/iptali pazaryerinin kendi panelinden yönetilir. "Deneme Pazaryeri" yalnızca yerelde görünür, hesap istemeden bütün akışı gösterir. Yeni pazaryeri `config/marketplaces.php` ile eklenir.
+
+### Fatura
+
+**Ayarlar > Fatura**'da Nilvera seçilip API anahtarı girilir (Nilvera Portal > API Tanımları > Yeni Anahtar), **Kayıtlı anahtarı sına** ile denenir. Fatura sipariş sayfasından, **Faturalar** sayfasından toplu olarak veya sipariş kargoya verilince kendiliğinden kesilir.
+
+- Alıcı e-Fatura kullanıyorsa e-Fatura, değilse e-Arşiv kesilir. Bireysel müşteriden kimlik numarası istenmez, faturaya 11111111111 yazılır.
+- Fiyatlar KDV dahildir. Oranı yazılmamış ürün için ayarlardaki varsayılan kullanılır; KDV'den istisna ürün buradan faturalanmaz.
+- e-Arşiv faturada taşıyıcının unvanı ve vergi numarası yer alır. Bilinen firmalar `config/invoices.php` içindedir, Kargo Firmaları sayfasından değiştirilebilir.
+- Müşteri faturasını sipariş sayfasında görür, e-posta ile de alır. Trendyol'a PDF, N11'e bağlantı olarak iletilir (N11 için site https ile yayında olmalı).
+- Kargoya verilmeden iptal edilen siparişin e-Arşiv faturası iptal edilir. Şirkete kesilen fatura ve e-Fatura mağazaya bırakılır, **Sorunlu** sekmesinde görünür. İade edilen üründe fatura iptal edilmez.
+- Entegratör yoksa başka yerde kesilen fatura sipariş sayfasından PDF olarak yüklenir.
+
+Yerel bilgisayarda "Deneme" seçilince hesap olmadan bütün akış görülür; belgenin üzerinde geçersiz olduğu yazar. Yayındaki sitede bu seçenek yoktur. KDV oranları ve fatura düzeni yayından önce mali müşavire onaylatılmalıdır. Yeni entegratör `config/invoices.php` ile eklenir.
 
 ### Excel ile ürün
 
@@ -96,4 +110,5 @@ php artisan test
 
 - Ayar alanları: `config/store.php`. Buraya eklenen alan panelde kendiliğinden görünür, kodda `setting('anahtar')` ile okunur.
 - Ödeme yöntemleri: `app/Services/Payments`
+- Fatura: `app/Services/Invoices`
 - Sipariş, stok, iptal ve iade kuralları: `app/Services/OrderService.php`

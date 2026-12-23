@@ -8,6 +8,7 @@ use App\Models\Carriers;
 use App\Models\Marketplaces;
 use App\Models\Refunds;
 use App\Services\Cargo\CargoTracker;
+use App\Services\Invoices\InvoiceService;
 use App\Services\Marketplaces\MarketplaceSync;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class ReportsController extends Controller
     {
         $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d']);
 
-        return Bookings::with('booking_items', 'contact', 'user', 'cargo.carrier', 'marketplace')
+        return Bookings::with('booking_items', 'contact', 'user', 'cargo.carrier', 'marketplace', 'invoices')
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->integer('status')), fn ($q) => $q->real())
             ->when($request->filled('method'), fn ($q) => str_starts_with(request_text('method'), 'm-') ? $q->where('marketplace_id', (int) substr(request_text('method'), 2)) : $q->where('payment_method', $request->input('method')))
             ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->input('from').' 00:00:00'))
@@ -51,12 +52,12 @@ class ReportsController extends Controller
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // Excel'in Türkçe karakterleri doğru açması için
-            fputcsv($out, ['Sipariş No', 'Tarih', 'Durum', 'Ad Soyad', 'E-posta', 'Telefon', 'Firma', 'Vergi No', 'Ödeme', 'Ürün Toplamı', 'Kargo', 'Hizmet Bedeli', 'Genel Toplam', 'İade'], ';', escape: '');
+            fputcsv($out, ['Sipariş No', 'Tarih', 'Durum', 'Ad Soyad', 'E-posta', 'Telefon', 'Firma', 'Vergi No', 'Ödeme', 'Ürün Toplamı', 'Kargo', 'Hizmet Bedeli', 'Genel Toplam', 'İade', 'Fatura No'], ';', escape: '');
 
             foreach ($query->lazy(200) as $b) {
                 $row = [$b->order_no, $b->created_at->format('d.m.Y H:i'), $b->status_text, $b->contact?->name.' '.$b->contact?->surname, $b->contact?->email, $b->contact?->phone,
                     $b->billing?->firm_name, $b->billing?->tax_no, $b->channel,
-                    money($b->total_price), money($b->cargo_price), money($b->payment_fee), money($b->grand_total), money($b->refunded_total)];
+                    money($b->total_price), money($b->cargo_price), money($b->payment_fee), money($b->grand_total), money($b->refunded_total), $b->invoice?->number];
                 // Müşterinin yazdığı metin Excel'de formül olarak çalışmasın.
                 fputcsv($out, array_map(fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : $v, $row), ';', escape: '');
             }
@@ -66,8 +67,10 @@ class ReportsController extends Controller
 
     public function sale(string $request_id)
     {
+        defer(fn () => app(InvoiceService::class)->refreshDue());
+
         return view('admin.reports.sale.index', [
-            'booking' => Bookings::with('booking_items.product', 'billing', 'contact', 'user', 'cargo.carrier', 'payments', 'refunds', 'returns.items.item', 'events')->where('request_id', $request_id)->firstOrFail(),
+            'booking' => Bookings::with('booking_items.product', 'billing', 'contact', 'user', 'cargo.carrier', 'payments', 'refunds', 'returns.items.item', 'events', 'invoices')->where('request_id', $request_id)->firstOrFail(),
             'carriers' => Carriers::where('status', 1)->orderBy('name')->get(),
         ]);
     }

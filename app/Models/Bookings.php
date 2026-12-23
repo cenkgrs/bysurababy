@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Invoices\InvoiceService;
 use App\Services\Payments\PaymentManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -75,6 +76,15 @@ class Bookings extends Model
         'contract_accepted_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (Bookings $booking) {
+            if ($booking->wasChanged('status')) {
+                InvoiceService::statusChanged($booking);
+            }
+        });
+    }
+
     public function booking_items(): HasMany
     {
         return $this->hasMany(BookingItems::class, 'request_id', 'request_id');
@@ -126,6 +136,17 @@ class Bookings extends Model
         return $this->hasMany(ReturnRequests::class, 'request_id', 'request_id')->latest('id');
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoices::class, 'request_id', 'request_id')->latest('id');
+    }
+
+    /** Siparişin geçerli faturası; iptal edilen sayılmaz. */
+    public function getInvoiceAttribute(): ?Invoices
+    {
+        return $this->invoices->firstWhere('state', '!=', 'cancelled');
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(OrderEvents::class, 'request_id', 'request_id')->latest('id');
@@ -136,6 +157,14 @@ class Bookings extends Model
     {
         return $query->where('status', '!=', self::INCOMPLETE)
             ->where(fn ($q) => $q->where('status', '!=', self::AWAITING_PAYMENT)->orWhere('payment_method', '!=', 'iyzico'));
+    }
+
+    /** Faturası kesilebilecek siparişler: ödemesi alınmış veya kapıda ödenecek, iptal ya da tümüyle iade edilmemiş. */
+    public const INVOICEABLE = [self::RECEIVED, self::PREPARING, self::SHIPPED, self::DELIVERED, self::RETURN_REQUESTED];
+
+    public function scopeUninvoiced($query)
+    {
+        return $query->whereIn('status', self::INVOICEABLE)->whereDoesntHave('invoices', fn ($q) => $q->where('state', '!=', 'cancelled'));
     }
 
     /** Ciroya sayılan siparişler. */
@@ -157,7 +186,7 @@ class Bookings extends Model
     /** Açık sipariş sayfası bu özet değişince yenilenir; değişikliği panel veya başka bir sayfa yapmış da olabilir. */
     public function getStampAttribute(): string
     {
-        return md5(json_encode([$this->status, $this->cargo?->carrier_id, $this->cargo?->state, $this->cargo?->movements]));
+        return md5(json_encode([$this->status, $this->cargo?->carrier_id, $this->cargo?->state, $this->cargo?->movements, $this->invoice?->state, $this->invoice?->viewable]));
     }
 
     public function getBadgeAttribute(): string

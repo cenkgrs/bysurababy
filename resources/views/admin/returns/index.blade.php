@@ -26,6 +26,9 @@
                         </ul>
                         <b>Neden:</b> {{ $return->reason }}
                         @if ($return->description)<br>{{ $return->description }}@endif
+                        @if ($return->status !== 'rejected' && $return->booking->invoice?->state === 'issued')
+                            <p class="text-muted mt-2 mb-0"><b>Fatura {{ $return->booking->invoice->number }}:</b> {{ $return->booking->billing?->type === 'company' ? 'Alıcı şirket olduğu için iade faturasını o keser.' : 'Fatura iptal edilmez. Müşterinin doldurup imzaladığı faturanın iade bölümünü veya imzalı gider pusulasını saklayın.' }}</p>
+                        @endif
                         @if ($return->admin_note)<br><b>Notunuz:</b> {{ $return->admin_note }}@endif
                     </div>
                     @if ($return->isOpen() && $return->marketplace_claim)

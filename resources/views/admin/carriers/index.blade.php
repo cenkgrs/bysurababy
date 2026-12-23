@@ -32,6 +32,13 @@
                                 @endforeach
                             </select>
                         </label>
+                        @php($known = \App\Models\Carriers::knownLegal($carrier?->name))
+                        <label class="col-md-5">Faturada yazacak unvan
+                            <input class="form-control" name="legal_name" value="{{ $mine ? old('legal_name') : $carrier?->legal_name }}" maxlength="200" placeholder="{{ $known[0] ?? '' }}">
+                        </label>
+                        <label class="col-md-3">Vergi no
+                            <input class="form-control" name="tax_no" value="{{ $mine ? old('tax_no') : $carrier?->tax_no }}" inputmode="numeric" maxlength="11" placeholder="{{ $known[1] ?? '' }}">
+                        </label>
                     </div>
                     @foreach ($drivers as $key => $driver)
                         <fieldset data-driver="{{ $key }}" @if ($carrier?->driver !== $key) hidden disabled @endif>

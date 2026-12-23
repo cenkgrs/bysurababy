@@ -25,6 +25,7 @@ return [
     'drivers' => [
         'trendyol' => [
             'label' => 'Trendyol',
+            'site' => 'https://www.trendyol.com',
             'class' => Drivers\Trendyol::class,
             'fields' => ['seller_id' => ['Satıcı ID (Cari ID)', false], 'api_key' => ['API Key', false], 'api_secret' => ['API Secret', true]],
             'help' => 'Trendyol Satıcı Paneli\'nde sağ üstten Hesap Bilgilerim, Entegrasyon Bilgileri bölümünü açın. Üç bilgi de orada yazar.',
@@ -34,6 +35,7 @@ return [
         ],
         'n11' => [
             'label' => 'N11',
+            'site' => 'https://www.n11.com',
             'class' => Drivers\N11::class,
             'fields' => ['app_key' => ['API Anahtarı (App Key)', false], 'app_secret' => ['API Şifresi (App Secret)', true]],
             'help' => 'N11 Mağaza Yönetimi\'nde Hesabım, API Hesapları bölümünden yeni hesap oluşturun.',

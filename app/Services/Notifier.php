@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\StoreMail;
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\Messages;
 use App\Models\ReturnRequests;
 use App\Services\Payments\BankTransferGateway;
@@ -51,6 +52,13 @@ class Notifier
         }
 
         $this->toCustomer($booking, 'Siparişiniz kargoda', $lines);
+    }
+
+    public function invoiceReady(Invoices $invoice): void
+    {
+        $this->toCustomer($invoice->booking, 'Faturanız hazır', [
+            $invoice->booking->order_no.' numaralı siparişinizin faturası '.($invoice->file ? 'ektedir' : 'hazır').'. Sipariş sayfanızdan da açabilirsiniz.',
+        ], invoice: $invoice);
     }
 
     /** Teslim edilemeyen veya geri dönen kargoyu mağaza takip etmelidir. */
@@ -104,14 +112,14 @@ class Notifier
         ], 'Yeni şifre belirle', $url));
     }
 
-    private function toCustomer(Bookings $booking, string $title, array $lines, bool $summary = false): void
+    private function toCustomer(Bookings $booking, string $title, array $lines, bool $summary = false, ?Invoices $invoice = null): void
     {
         // Pazaryeri müşterisine bildirimleri pazaryeri gönderir.
         if ($booking->marketplace_id) {
             return;
         }
 
-        $this->send($booking->contact->email, new StoreMail($title, array_filter($lines), 'Siparişi görüntüle', $booking->public_url, $summary ? $booking : null));
+        $this->send($booking->contact->email, new StoreMail($title, array_filter($lines), 'Siparişi görüntüle', $booking->public_url, $summary ? $booking : null, $invoice));
     }
 
     private function toStore(string $title, array $lines, string $button, string $url, ?Bookings $booking = null): void

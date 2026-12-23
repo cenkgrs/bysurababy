@@ -3,12 +3,14 @@
 namespace App\Services\Marketplaces\Drivers;
 
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\MarketplaceListings;
 use App\Services\Marketplaces\MarketplaceDriver;
 use App\Services\Marketplaces\RemoteClaim;
 use App\Services\Marketplaces\RemoteOrder;
 use Carbon\Carbon;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Storage;
 
 /** https://developers.trendyol.com */
 class Trendyol extends MarketplaceDriver
@@ -252,6 +254,15 @@ class Trendyol extends MarketplaceDriver
     private function lines(Bookings $booking): array
     {
         return $booking->booking_items->map(fn ($i) => ['lineId' => (int) $i->marketplace_line, 'quantity' => $i->quantity])->values()->all();
+    }
+
+    public function invoice(Invoices $invoice): void
+    {
+        $fields = ['shipmentPackageId' => $invoice->booking->marketplace_package, 'invoiceDateTime' => (string) $invoice->issued_at->getTimestampMs()] + array_filter(['invoiceNumber' => $invoice->number]);
+
+        // 409: bu pakete fatura daha önce yüklenmiş.
+        $this->request(fn ($http) => $http->attach('file', Storage::disk('local')->get($invoice->file), $invoice->file_name, ['Content-Type' => 'application/pdf'])
+            ->post(self::URL.'/sellers/'.rawurlencode($this->credential('seller_id')).'/seller-invoice-file', $fields), [409]);
     }
 
     public function claims(Carbon $from): array

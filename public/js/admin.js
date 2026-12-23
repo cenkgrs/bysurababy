@@ -11,9 +11,11 @@ jQuery(function ($) {
 
     // Onay isteyen form ve düğmeler; çift tıklama aynı işlemi iki kez göndermez.
     $(document).on('submit', 'form', function (e) {
-        const text = $(e.originalEvent && e.originalEvent.submitter).data('confirm') || $(this).data('confirm');
+        const button = e.originalEvent && e.originalEvent.submitter;
+        const text = $(button).data('confirm') || $(this).data('confirm');
         if (text && !window.confirm(text)) return false;
-        if (this.method === 'post') setTimeout(() => $(this).find('button').prop('disabled', true));
+        // Yeni sekmede açılan önizlemede bu sayfa yerinde kalır.
+        if (this.method === 'post' && !(button && button.formTarget === '_blank')) setTimeout(() => $(this).find('button').prop('disabled', true));
     });
     $(window).on('pageshow', e => { if (e.originalEvent.persisted) $('button').prop('disabled', false); });
 
@@ -80,7 +82,7 @@ jQuery(function ($) {
     });
 
     /* Pazaryeri: toplu seçim ve özellik kaynağı */
-    $('[data-check-all]').on('change', function () { $(this).closest('form').find('input[name="products[]"]').prop('checked', this.checked); });
+    $('[data-check-all]').on('change', function () { $(this).closest('form').find('tbody input[type="checkbox"]').prop('checked', this.checked); });
     $('[data-attribute] select').on('change', function () {
         $(this).closest('[data-attribute]').find('[data-source]').each((i, el) => { el.hidden = el.dataset.source !== this.value; });
     });

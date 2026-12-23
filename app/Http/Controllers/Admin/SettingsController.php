@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\Invoices\InvoiceException;
+use App\Services\Invoices\InvoiceService;
 use App\Services\Notifier;
 use App\Services\Payments\IyzicoGateway;
 use App\Support\Settings;
@@ -40,7 +42,7 @@ class SettingsController extends Controller
                 'url' => 'nullable|url:http,https|max:300',
                 'color' => 'required|regex:/^#[0-9a-fA-F]{6}$/',
                 'image' => 'nullable|'.Uploads::RULES,
-                'select' => ['required', Rule::in(array_keys($field['options'] ?? []))],
+                'select' => ['required', Rule::in(array_keys(Settings::options($field)))],
                 'icon' => ['required', Rule::in(array_keys(config('store.icons')))],
                 'textarea' => 'nullable|string|max:5000',
                 'code' => 'nullable|string|max:20000',
@@ -94,6 +96,13 @@ class SettingsController extends Controller
             $to = Auth::guard('admin')->user()->email;
             $error = setting('smtp_host') ? Notifier::test($to) : 'Önce SMTP bilgilerini girip kaydedin.';
             [$ok, $message] = [$error === null, $error ?? "Deneme e-postası $to adresine gönderildi."];
+        } elseif ($service === 'fatura') {
+            try {
+                $company = app(InvoiceService::class)->driver()->company(true);
+                [$ok, $message] = [true, "Bağlantı çalışıyor. Faturalar şu firma adına kesilir: $company[name] ($company[tax_no])."];
+            } catch (InvoiceException $e) {
+                [$ok, $message] = [false, $e->getMessage()];
+            }
         } else {
             abort(404);
         }

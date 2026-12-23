@@ -286,6 +286,9 @@ summary { cursor: pointer; }
 .market-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: #fafbfc; }
 .bulk .check { margin: 0; }
+.invoice-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.invoice-problem { max-width: 340px; white-space: normal; }
+.panel-body > details:not(.fold) > summary { color: var(--p); font-weight: 600; cursor: pointer; }
 .market-table td.wrap { max-width: 340px; }
 .market-table td.wrap small { display: block; margin-top: .2rem; }
 .barcode-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }

@@ -155,6 +155,7 @@
                     </dd>
                 </dl>
             </x-panel>
+            @include('admin.invoices.panel')
             <x-panel title="Ödeme">
                 @foreach ($booking->payments as $payment)
                     <p>

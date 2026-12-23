@@ -3,6 +3,7 @@
 namespace App\Services\Marketplaces\Drivers;
 
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\MarketplaceListings;
 use App\Services\Marketplaces\MarketplaceDriver;
 use App\Services\Marketplaces\MarketplaceException;
@@ -191,6 +192,13 @@ class Demo extends MarketplaceDriver
     {
         $this->change(function (array &$data) use ($booking) {
             $data['orders'][$booking->marketplace_package]['cancelled'] = true;
+        });
+    }
+
+    public function invoice(Invoices $invoice): void
+    {
+        $this->change(function (array &$data) use ($invoice) {
+            $data['orders'][$invoice->booking->marketplace_package]['invoice'] = $invoice->number;
         });
     }
 

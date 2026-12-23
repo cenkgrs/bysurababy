@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\Messages;
 use App\Models\Products;
 use App\Models\Refunds;
@@ -11,6 +12,7 @@ use App\Models\ReturnRequests;
 use App\Models\Reviews;
 use App\Services\Analytics;
 use App\Services\Cargo\CargoTracker;
+use App\Services\Invoices\InvoiceService;
 use App\Services\Notifier;
 use App\Services\OrderService;
 use App\Services\Payments\IyzicoGateway;
@@ -35,6 +37,8 @@ class DashboardController extends Controller
                 ['Havale bekleyen sipariş', Bookings::where('status', Bookings::AWAITING_PAYMENT)->where('payment_method', 'bank')->count(), route('admin.reports.sales', ['status' => Bookings::AWAITING_PAYMENT]), 'mdi-bank'],
                 ['İade talebi', ReturnRequests::whereIn('status', ['waiting', 'approved'])->count(), route('admin.returns'), 'mdi-keyboard-return'],
                 ['Yapılacak para iadesi', Refunds::whereIn('status', ['manual', 'failed', 'processing'])->count(), route('admin.returns'), 'mdi-cash-refund'],
+                ['Kesilecek fatura', InvoiceService::driverKey() ? Bookings::uninvoiced()->whereIn('status', [Bookings::SHIPPED, Bookings::DELIVERED])->count() : 0, route('admin.invoices'), 'mdi-receipt'],
+                ['Sorunlu fatura', Invoices::problems()->count(), route('admin.invoices', ['tab' => 'sorunlu']), 'mdi-receipt'],
                 ['Onay bekleyen yorum', Reviews::where('st_waiting', 1)->count(), route('admin.reviews'), 'mdi-comment-outline'],
                 ['Okunmamış mesaj', Messages::whereNull('read_at')->count(), route('admin.messages'), 'mdi-email-outline'],
                 ['Stoğu biten ürün', Products::where('status', 1)->where('stock', '<=', 0)->count(), route('admin.products', ['stock' => 'out']), 'mdi-alert-outline'],

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Bookings;
+use App\Models\Invoices;
 use App\Models\Messages;
 use App\Models\Refunds;
 use App\Models\ReturnRequests;
@@ -22,6 +23,7 @@ class PanelMenu
                 ['Siparişler', 'mdi-cart-outline', route('admin.reports.sales'), 'admin.reports.*', Bookings::where('status', Bookings::RECEIVED)->count()],
                 ['İadeler', 'mdi-keyboard-return', route('admin.returns'), 'admin.returns',
                     ReturnRequests::whereIn('status', ['waiting', 'approved'])->count() + Refunds::whereIn('status', ['manual', 'failed', 'processing'])->count()],
+                ['Faturalar', 'mdi-receipt', route('admin.invoices'), 'admin.invoices*', Invoices::problems()->count()],
                 ['Pazaryerleri', 'mdi-storefront-outline', route('admin.marketplaces'), 'admin.marketplaces*', 0],
                 ['Kargo Firmaları', 'mdi-truck-outline', route('admin.carriers'), 'admin.carriers', 0],
             ],

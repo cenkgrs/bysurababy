@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    private const WITH = ['booking_items.product.category', 'billing', 'contact', 'cargo.carrier', 'returns.items.item', 'refunds', 'payments'];
+    private const WITH = ['booking_items.product.category', 'billing', 'contact', 'cargo.carrier', 'returns.items.item', 'refunds', 'payments', 'invoices'];
 
     public function __construct(private OrderService $orders) {}
 
@@ -68,6 +68,14 @@ class OrderController extends Controller
             'title' => __('Sipariş Detayı'),
             'breadcrumbs' => $this->breadcrumbs($list + [$booking->order_no => $booking->public_url]),
         ]);
+    }
+
+    public function invoice(string $request_id, string $token)
+    {
+        $invoice = $this->find($request_id, $token)->invoice;
+        abort_unless($invoice?->state === 'issued', 404);
+
+        return $invoice->response();
     }
 
     /** Sipariş sayfası açıkken kargo durumunu tazeler; değiştiyse sayfa yenilenir. */

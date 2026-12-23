@@ -80,6 +80,7 @@ Route::post('/siparis/{request_id}/{token}/iptal', [OrderController::class, 'can
 Route::post('/siparis/{request_id}/{token}/kargo', [OrderController::class, 'cargo'])->middleware('throttle:20,1,siparis-kargo')->name('order.cargo');
 Route::get('/siparis/{request_id}/{token}/iade', [OrderController::class, 'returnForm'])->name('order.return');
 Route::post('/siparis/{request_id}/{token}/iade', [OrderController::class, 'returnStore'])->middleware('throttle:10,1,iade')->name('order.return.store');
+Route::get('/siparis/{request_id}/{token}/fatura.pdf', [OrderController::class, 'invoice'])->name('order.invoice');
 Route::get('/siparis-takip', [OrderController::class, 'trackForm'])->name('order.track');
 Route::post('/siparis-takip', [OrderController::class, 'track'])->middleware('throttle:10,1,siparis-takip')->name('order.track.find');
 
@@ -159,6 +160,10 @@ Route::prefix('panel')->name('admin.')->middleware('checkAdmin')->group(function
     Route::get('/reports/sales.csv', [Admin\ReportsController::class, 'export'])->name('reports.export');
     Route::get('/reports/sale/{request_id}', [Admin\ReportsController::class, 'sale'])->name('reports.sale');
     Route::post('/reports/sale/{request_id}', [Admin\ReportsController::class, 'operate'])->name('reports.sale.operate');
+    Route::post('/reports/sale/{request_id}/fatura', [Admin\InvoiceController::class, 'operate'])->middleware('throttle:60,1,fatura')->name('invoices.operate');
+    Route::get('/faturalar', [Admin\InvoiceController::class, 'index'])->name('invoices');
+    Route::post('/faturalar', [Admin\InvoiceController::class, 'bulk'])->middleware('throttle:20,1,fatura-toplu')->name('invoices.bulk');
+    Route::get('/faturalar/{id}/belge', [Admin\InvoiceController::class, 'document'])->name('invoices.document');
     Route::post('/refunds/{id}', [Admin\ReportsController::class, 'refund'])->name('refunds.operate');
 
     Route::get('/returns', [Admin\ReturnsController::class, 'index'])->name('returns');

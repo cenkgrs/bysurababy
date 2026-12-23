@@ -42,6 +42,9 @@
                     @endif
                     <button class="btn btn-outline-primary btn-sm" form="test-iyzico">Kayıtlı anahtarları sına</button>
                 @endif
+                @if ($section === 'Nilvera')
+                    <button class="btn btn-outline-primary btn-sm" form="test-fatura">Kayıtlı anahtarı sına</button>
+                @endif
                 @if ($key === 'eposta')
                     <button class="btn btn-outline-primary btn-sm" form="test-eposta">Kayıtlı ayarla deneme e-postası gönder</button>
                 @endif
@@ -52,7 +55,7 @@
     </form>
     </div>
 
-    @foreach (['iyzico', 'eposta'] as $service)
+    @foreach (['iyzico', 'eposta', 'fatura'] as $service)
         <form method="post" action="{{ route('admin.settings.test', $service) }}" id="test-{{ $service }}">@csrf</form>
     @endforeach
 @endsection
