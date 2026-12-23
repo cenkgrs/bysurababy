@@ -47,6 +47,12 @@ jQuery(function ($) {
 
     $('.filter-toggle').on('click', function () { $(this).attr('aria-expanded', $('.filter').toggleClass('open').hasClass('open')); });
 
+    // Telefonda yana kayan menüde açık sayfa görünür kalsın.
+    $('.side-nav').each(function () {
+        const active = this.querySelector('.active');
+        if (active) this.scrollLeft = active.offsetLeft - this.offsetLeft - 40;
+    });
+
     /* Hareketler: işletim sisteminde "hareketi azalt" açıksa hiçbiri çalışmaz. */
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

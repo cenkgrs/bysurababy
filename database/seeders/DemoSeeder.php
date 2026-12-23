@@ -8,6 +8,7 @@ use App\Models\Prices;
 use App\Models\Products;
 use App\Models\SalesWith;
 use App\Models\SubCategories;
+use App\Support\Settings;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -67,6 +68,9 @@ class DemoSeeder extends Seeder
         SalesWith::create(['product_id' => $ids[7], 'relative_id' => $ids[0], 'rating' => 1]);
 
         $this->call(DemoBannerSeeder::class);
+
+        // Örnek mağazada sipariş akışı hiçbir bilgi girilmeden denenebilsin.
+        app(Settings::class)->set(['cod_enabled' => '1']);
 
         $text = '<p>Bu bir örnek yazıdır. Panelden düzenleyebilir, silebilir veya yenisini ekleyebilirsiniz.</p><p>Ürünlerinizi anlatan yazılar, arama motorlarında daha kolay bulunmanızı sağlar.</p>';
         foreach (['Kombin Önerileri' => 'Birkaç temel parçayla kolayca yapabileceğiniz kombinler.', 'Deri Çanta Bakımı' => 'Çantanızın uzun süre yeni görünmesi için pratik bilgiler.', 'Doğru Beden Nasıl Seçilir?' => 'Alışverişten önce ölçü almanın kolay yolu.'] as $title => $description) {

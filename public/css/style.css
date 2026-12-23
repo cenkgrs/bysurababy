@@ -489,14 +489,6 @@
   padding: 10px 10px;
 }
 
-.payment-address textarea {
-  width: 100%;
-  height: 10vh;
-  border-radius: 5px;
-  box-shadow: 0 0 3px #d5d5d5;
-  border: none !important;
-}
-
 .footer-fixed {
   position: fixed !important;
 }
@@ -20271,10 +20263,10 @@ h5, .form-panel h5 {
 }
 
 .cart-payment-sticky {
-  top: 100px;
+  top: 130px;
 }
 
-.payment-address textarea {
+.checkout-card textarea {
   height: 96px;
   border: 1px solid #d3d2d8 !important;
   padding: 0.6rem 0.75rem !important;
@@ -21005,6 +20997,107 @@ h5, .form-panel h5 {
   visibility: visible;
 }
 
+/* Bilgi sayfaları: kart içinde gruplu menü ve belge */
+.side-nav-card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.side-nav-card b {
+  padding: 0.25rem 0.75rem 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.side-nav-card a + b {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.side-nav-card a {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.4;
+}
+.side-nav-card a i {
+  margin: 0;
+  line-height: 1.2;
+  vertical-align: 0;
+}
+
+.info-page .info-doc {
+  max-width: none;
+  padding: 2.25rem 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.info-page .info-doc > * {
+  max-width: 760px;
+}
+.info-page .info-doc > :first-child {
+  margin-top: 0;
+}
+.info-page .info-doc > :last-child {
+  margin-bottom: 0;
+}
+.info-page .info-doc > p:only-child {
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+.info-page .info-doc:not(.faq) > :is(h2, h3, h4, h5, h6) {
+  margin: 2rem 0 0.6rem;
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--primary);
+  font-size: 1.2rem;
+}
+.info-page .info-doc:not(.faq) > :is(h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+.info-page .info-doc.faq > * {
+  max-width: none;
+}
+
+.facts {
+  max-width: none !important;
+  display: grid;
+  grid-template-columns: minmax(130px, 220px) minmax(0, 1fr);
+  margin: 1rem 0 0;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.facts dt, .facts dd {
+  margin: 0;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid #fff;
+}
+.facts dt {
+  color: var(--muted);
+  font-weight: 400;
+}
+.facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin-note {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 8px;
+  background: #fff4dc;
+  color: #5c4300;
+}
+.admin-note a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.admin-note i {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
 /* İki sütun: solda renkli bilgi, sağda form */
 .split {
   display: grid;
@@ -21154,6 +21247,185 @@ h5, .form-panel h5 {
   max-width: 200px;
   width: auto;
   margin: 0;
+}
+
+/* Ödeme formu */
+.checkout-cards {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.checkout-card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.checkout-card > header {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.checkout-card > header > span {
+  flex: 0 0 34px;
+  height: 34px;
+  line-height: 34px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--primary);
+  font-weight: 700;
+  text-align: center;
+}
+.checkout-card > header > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.checkout-card > header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.checkout-card > header small {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.checkout-card label .form-control {
+  margin-top: 0.35rem;
+}
+.checkout-card .row {
+  row-gap: 1rem;
+}
+.checkout-card .row > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+.checkout-card .row + .row {
+  margin-top: 1rem !important;
+}
+.checkout-card > select + .new-address {
+  margin-top: 1.25rem;
+}
+.checkout-card .payment-method {
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+  align-items: center;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.checkout-card .payment-method > span {
+  flex: 1;
+}
+.checkout-card .payment-method > i {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--primary);
+}
+.checkout-card .payment-method input {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.checkout-card .payment-method:hover {
+  border-color: var(--primary);
+}
+.checkout-card .payment-method:has(input:checked) {
+  background: var(--tint);
+}
+
+.checkout-extra {
+  margin: 0 0 1.25rem;
+}
+.check-row + .checkout-extra {
+  margin: 1.25rem 0 0;
+}
+
+.segmented {
+  display: flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+}
+.segmented span {
+  display: block;
+  padding: 0.4rem 1.1rem;
+  border-radius: 7px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.segmented input:checked + span {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.check-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.check-row input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+}
+
+.cart-payment-footer .check-row {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.no-payment {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.25rem;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.no-payment > i {
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--primary);
+}
+.no-payment p {
+  margin: 0.25rem 0 1rem;
+}
+
+.summary-product {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.summary-product img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+.summary-product > div {
+  flex: 1;
+  min-width: 0;
+}
+.summary-product small {
+  display: block;
+  color: var(--muted);
+}
+.summary-product > span {
+  white-space: nowrap;
+  font-weight: 600;
 }
 
 /* Alışveriş adımları */
@@ -21509,6 +21781,13 @@ article .page-title {
     border-radius: 20px;
     padding: 0.45rem 1rem;
   }
+  .side-nav.side-nav-card {
+    padding: 0;
+    border: 0;
+  }
+  .side-nav.side-nav-card b {
+    display: none;
+  }
 
   .split {
     grid-template-columns: minmax(0, 1fr);
@@ -21589,6 +21868,31 @@ article .page-title {
 
   .form-panel {
     padding: 1rem 1.25rem;
+  }
+
+  .info-page .info-doc {
+    padding: 1.25rem;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .facts dt, .facts dd {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .checkout-card {
+    padding: 1.1rem;
+  }
+  .checkout-card > header:has(.segmented) {
+    flex-wrap: wrap;
+  }
+  .checkout-card > header:has(.segmented) .segmented {
+    width: 100%;
+  }
+  .checkout-card > header:has(.segmented) .segmented label {
+    flex: 1;
+    text-align: center;
   }
 
   .checkout-steps li {

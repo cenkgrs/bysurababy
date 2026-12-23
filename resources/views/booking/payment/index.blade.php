@@ -7,8 +7,8 @@
         @csrf
         <input type="hidden" name="cart_total" value="{{ $cart->total() }}">
 
-        <div class="row mt2">
-            <div class="col-lg-8">
+        <div class="row">
+            <div class="col-lg-8 checkout-cards">
 
                 @include('booking.payment.partials.contact')
 

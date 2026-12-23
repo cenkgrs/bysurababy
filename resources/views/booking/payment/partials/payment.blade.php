@@ -7,12 +7,16 @@
     <div class="cart-payment-details">
         <ul>
             @foreach ($lines as $line)
-                <li>{{ $line['product']->name }}@if ($line['product']->variant_text) ({{ $line['product']->variant_text }})@endif
-                    <span>{{ money($line['price']) }} ₺ x {{ $line['quantity'] }}</span>
+                <li class="summary-product">
+                    <img src="{{ $line['product']->image_url }}" alt="">
+                    <div>{{ $line['product']->name }}
+                        <small>{{ $line['product']->variant_text }}{{ $line['product']->variant_text ? ' · ' : '' }}{{ $line['quantity'] }} {{ __('adet') }}</small>
+                    </div>
+                    <span>{{ money($line['price'] * $line['quantity']) }} ₺</span>
                 </li>
             @endforeach
 
-            <li class="mt2">{{ __("Kargo") }}
+            <li>{{ __("Kargo") }}
                 <span>{{ $cart->freeCargo() ? __("Bedava") : money($cart->cargoPrice()).' ₺' }}</span>
             </li>
             <li id="fee-line" hidden>{{ __("Hizmet bedeli") }}
@@ -22,10 +26,10 @@
     </div>
 
     <div class="cart-payment-footer">
-        <label class="font-small mb-3">
+        <label class="check-row">
             <input type="checkbox" name="contract" value="1" required @checked(old('contract'))>
-            <a class="contract-link" href="{{ route('seo', 'on-bilgilendirme-formu') }}" target="_blank">{{ __('Ön Bilgilendirme Formu') }}</a> {{ __('ve') }}
-            <a class="contract-link" href="{{ route('seo', 'mesafeli-satis-sozlesmesi') }}" target="_blank">{{ __('Mesafeli Satış Sözleşmesi') }}</a>{{ __("'ni okudum, onaylıyorum.") }}
+            <span><a class="contract-link" href="{{ route('seo', 'on-bilgilendirme-formu') }}" target="_blank">{{ __('Ön Bilgilendirme Formu') }}</a> {{ __('ve') }}
+            <a class="contract-link" href="{{ route('seo', 'mesafeli-satis-sozlesmesi') }}" target="_blank">{{ __('Mesafeli Satış Sözleşmesi') }}</a>{{ __("'ni okudum, onaylıyorum.") }}</span>
         </label>
         <button type="submit" class="btn primary-button w-100" @disabled(! $gateways)>{{ __("Siparişi Tamamla") }}</button>
     </div>

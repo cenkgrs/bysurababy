@@ -88,6 +88,16 @@ class StoreTest extends TestCase
         $this->get('/products?gender[]=x&sort[]=y&price-min[]=1')->assertOk();
     }
 
+    public function test_empty_store_details_are_hidden_from_customers_and_shown_to_the_admin(): void
+    {
+        $this->set(['company_title' => 'Örnek <Ticaret>', 'contact_phone' => '0212 000 00 00', 'company_kep' => '', 'contact_address' => '']);
+        $this->get('/seo/on-bilgilendirme-formu')->assertOk()->assertSee('<dt>Unvan</dt><dd>Örnek &lt;Ticaret&gt;</dd>', false)->assertSee('<dt>Telefon</dt>', false)
+            ->assertDontSee('<dt>KEP</dt>', false)->assertDontSee('admin-note', false);
+        $this->get('/seo/gizlilik-ve-kvkk')->assertSee('Örnek <Ticaret> tarafından');
+        $this->actingAs($this->admin(), 'admin');
+        $this->get('/seo/on-bilgilendirme-formu')->assertSee('admin-note', false)->assertSee('Adres, ')->assertSee('KEP, ');
+    }
+
     public function test_marquee_is_managed_from_the_panel(): void
     {
         $this->actingAs($this->admin(), 'admin');

@@ -13,12 +13,13 @@ class PagesController extends Controller
     public function page(string $slug)
     {
         $page = SeoPages::where('slug', $slug)->firstOrFail();
+        [$contracts, $others] = SeoPages::where('slug', '!=', 'contact')->orderBy('id')->get(['slug', 'title'])
+            ->partition(fn ($p) => in_array($p->slug, SeoPages::CONTRACTS));
 
         return view('pages.seo.index', [
             'title' => $page->title,
-            'text' => $page->rendered_text,
-            'slug' => $slug,
-            'pages' => SeoPages::where('slug', '!=', 'contact')->orderBy('id')->get(['slug', 'title']),
+            'page' => $page,
+            'groups' => [__('Kurumsal') => $others, __('Sözleşmeler') => $contracts],
             'meta_description' => $page->description,
             'breadcrumbs' => $this->breadcrumbs([$page->title => url()->current()]),
         ]);
