@@ -14,7 +14,7 @@ class SampleBrand extends Command
     protected $description = 'Mağazaya örnek ad, logo ve sekme simgesi koyar';
 
     private const BRAND = [
-        'store_name' => 'Mirvane', 'logo' => 'demo/marka/logo.png', 'favicon' => 'demo/marka/simge.png',
+        'store_name' => 'Velora', 'logo' => 'demo/marka/logo.png', 'favicon' => 'demo/marka/simge.png',
         'store_slogan' => 'Her güne yakışan parçalar',
         'store_description' => 'Günlük giyim, ayakkabı ve aksesuarda sade ve rahat tasarımlar.',
     ];
