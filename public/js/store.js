@@ -174,6 +174,8 @@ jQuery(function ($) {
         if (e.originalEvent.pointerType === 'mouse') showPhoto(this, 0);
     });
 
+    $('.show-reviews').on('click', function () { $('.review-item').prop('hidden', false); this.remove(); });
+
     $('.auto-submit').on('change', function () { this.form.requestSubmit(); });
 
     $('.product-thumbs button').on('click', function () {

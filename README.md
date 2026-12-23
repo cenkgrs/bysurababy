@@ -14,6 +14,7 @@ Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağaz
    ```bash
    composer install --no-dev -o
    php artisan store:package        # dist/magaza-TARİH.zip
+   php artisan store:sample-reviews # yalnızca yerelde: örnek değerlendirme ekler, --delete ile siler
    ```
 2. Zip'i müşterinin sunucusunda açın, alan adını `public` klasörüne yönlendirin, boş bir veritabanı oluşturun.
 3. `storage`, `bootstrap/cache`, `public/uploads` klasörlerine ve proje köküne (`.env` için) yazma izni verin.

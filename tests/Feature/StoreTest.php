@@ -169,4 +169,24 @@ class StoreTest extends TestCase
         $this->assertSame([$product->id, $variants[0]->id, $variants[3]->id], $product->refresh()->color_photos->pluck('id')->all());
         $this->get('/products')->assertOk()->assertSee('data-url="'.route('product', $variants[3]->id).'"', false)->assertDontSee('uploads/c.jpg');
     }
+
+    public function test_sample_reviews_are_added_only_on_a_local_address(): void
+    {
+        Products::where('photo', 'like', 'demo/%')->update(['photo' => null]);
+        $product = $this->product();
+        $product->update(['photo' => 'demo/a.jpg']);
+        $before = User::count();
+        config(['app.url' => 'https://magaza.example.com']);
+        $this->artisan('store:sample-reviews')->assertFailed();
+        $this->assertDatabaseCount('reviews', 0);
+
+        config(['app.url' => 'http://localhost']);
+        $this->artisan('store:sample-reviews')->assertSuccessful();
+        $this->artisan('store:sample-reviews')->assertSuccessful();
+        $this->assertDatabaseCount('reviews', 8);
+        $this->get(route('product', $product->id))->assertOk()->assertSee('7 değerlendirme')->assertSee('review-item', false);
+        $this->artisan('store:sample-reviews', ['--delete' => true])->assertSuccessful();
+        $this->assertDatabaseCount('reviews', 0);
+        $this->assertDatabaseCount('users', $before);
+    }
 }

@@ -21842,6 +21842,146 @@ h5, .form-panel h5 {
     transition: none;
   }
 }
+/* Ürün değerlendirmeleri */
+.stars {
+  display: inline-block;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #e8a317 var(--rate), #d5d9e2 var(--rate));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.product-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+.product-rating span:last-child {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.review-summary-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--tint);
+  text-align: center;
+}
+.review-summary-card > b {
+  display: block;
+  font-size: 3rem;
+  line-height: 1;
+}
+.review-summary-card > .stars {
+  margin: 0.5rem 0 0.15rem;
+  font-size: 1.4rem;
+}
+.review-summary-card > small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.review-summary-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
+  margin: 1.25rem 0 0;
+}
+.review-summary-card dt {
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.review-summary-card dt span {
+  color: #e8a317;
+}
+.review-summary-card dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.review-summary-card dd:has(i) {
+  height: 7px;
+  border-radius: 9px;
+  background: #fff;
+  overflow: hidden;
+}
+.review-summary-card i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #e8a317;
+}
+
+.review-item {
+  max-width: none;
+  margin: 0;
+  display: flex;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.review-item[hidden] {
+  display: none;
+}
+.review-item:first-child {
+  padding-top: 0;
+}
+.review-item > div {
+  flex: 1;
+  min-width: 0;
+}
+.review-item header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+.review-item time {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.review-item p {
+  margin: 0.4rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.review-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.show-reviews {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 991px) {
+  .reviews-layout {
+    grid-template-columns: 1fr;
+  }
+}
 /* Alışveriş adımları */
 .checkout-steps {
   display: flex;

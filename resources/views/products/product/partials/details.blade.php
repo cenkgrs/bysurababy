@@ -8,6 +8,9 @@
     <div>
         <small>{{ $product->sub_category?->name ?? $product->category?->name }}</small>
         <h1 class="product-title">{{ $product->name }}</h1>
+        @if ($reviews->isNotEmpty())
+            <a class="product-rating" href="#degerlendirmeler">@include('partials.stars', ['rating' => $reviews->avg('rating')]) {{ number_format($reviews->avg('rating'), 1, ',') }} <span>({{ $reviews->count() }} {{ __('değerlendirme') }})</span></a>
+        @endif
     </div>
     @if ($favorite)
         <i class="mdi mdi-heart remove-favorite favorite-icon color-primary" role="button" aria-label="{{ __('Favorilerden kaldır') }}" data-id="{{ $favorite->id }}" data-product="{{ $main->id }}"></i>

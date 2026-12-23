@@ -538,6 +538,49 @@ $desktop: 992px;
 }
 @media (prefers-reduced-motion: reduce){.card-visual{transition: none}}
 
+/* Ürün değerlendirmeleri */
+.stars{
+    display: inline-block;
+    line-height: 1.2;
+    letter-spacing: .08em;
+    background: linear-gradient(90deg, #e8a317 var(--rate), #d5d9e2 var(--rate));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.product-rating{display: inline-flex; align-items: center; gap: .45rem; margin-top: .5rem; color: var(--ink); font-weight: 700; span:last-child{color: var(--muted); font-weight: 400}}
+.reviews-layout{display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 2rem; align-items: start}
+.review-summary-card{
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: var(--tint);
+    text-align: center;
+    > b{display: block; font-size: 3rem; line-height: 1}
+    > .stars{margin: .5rem 0 .15rem; font-size: 1.4rem}
+    > small{display: block; color: var(--muted); font-size: .95rem}
+    dl{display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .45rem .7rem; margin: 1.25rem 0 0}
+    dt{font-weight: 600; font-size: .9rem; white-space: nowrap; span{color: #e8a317}}
+    dd{margin: 0; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; &:has(i){height: 7px; border-radius: 9px; background: #fff; overflow: hidden}}
+    i{display: block; height: 100%; border-radius: 9px; background: #e8a317}
+}
+.review-item{
+    max-width: none;
+    margin: 0;
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+    &[hidden]{display: none}
+    &:first-child{padding-top: 0}
+    > div{flex: 1; min-width: 0}
+    header{display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem}
+    time{color: var(--muted); font-size: .9rem}
+    p{margin: .4rem 0 0; overflow-wrap: anywhere}
+}
+.review-avatar{flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tint); color: var(--primary); font-weight: 700; font-size: 1.1rem}
+.show-reviews{margin-top: 1.25rem}
+@media (max-width: 991px){.reviews-layout{grid-template-columns: 1fr}}
+
 /* Alışveriş adımları */
 .checkout-steps{
     display: flex;
