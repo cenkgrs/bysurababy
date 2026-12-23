@@ -76,6 +76,18 @@ class StoreTest extends TestCase
         $this->assertEmpty(setting('iyzico_secret_key'));
     }
 
+    public function test_product_filters_keep_each_other_and_can_be_removed(): void
+    {
+        $category = Categories::where('slug', 'giyim')->first();
+        $page = $this->get("/products?category=$category->id&price-min=100&gender=female&sort=price-asc&price-max=")->assertOk()->assertSee('100 ₺ ve üzeri');
+        $active = $page->viewData('active');
+        $this->assertCount(3, $active);
+        $this->assertSame(route('products', ['price-min' => '100', 'gender' => 'female', 'sort' => 'price-asc']), $active[$category->name]);
+        $this->assertTrue($page->viewData('products')->every(fn ($p) => $p->category_id === $category->id && $p->gender === 'female'));
+        $this->get('/products?gender=x&sort=y&price-min=abc')->assertOk()->assertDontSee('active-filters');
+        $this->get('/products?gender[]=x&sort[]=y&price-min[]=1')->assertOk();
+    }
+
     public function test_marquee_is_managed_from_the_panel(): void
     {
         $this->actingAs($this->admin(), 'admin');

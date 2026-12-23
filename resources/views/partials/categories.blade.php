@@ -3,9 +3,9 @@
     <nav class="navbar-categories" aria-label="{{ __('Kategoriler') }}">
         <div class="container">
             <ul>
-                <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products') ? 'active' : '' }}">{{ __('Tüm Ürünler') }}</a></li>
+                <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products') && empty($category) ? 'active' : '' }}">{{ __('Tüm Ürünler') }}</a></li>
                 @foreach ($menu as $item)
-                    <li><a href="{{ route('category', $item->slug) }}" class="{{ url()->current() === route('category', $item->slug) ? 'active' : '' }}">{{ $item->name }}</a></li>
+                    <li><a href="{{ route('category', $item->slug) }}" class="{{ isset($category) && $category?->is($item) ? 'active' : '' }}">{{ $item->name }}</a></li>
                 @endforeach
             </ul>
         </div>

@@ -55,9 +55,22 @@ class ProductsController extends Controller
 
         $title = $sub?->name ?? $category?->name ?? ($search !== '' ? '"'.$search.'" '.__('için sonuçlar') : __('Ürünler'));
 
+        // Kategori değişince korunan seçimler.
+        $keep = array_filter([
+            'q' => $search,
+            'price-min' => $min === null ? '' : request_text('price-min'),
+            'price-max' => $max === null ? '' : request_text('price-max'),
+            'gender' => request_text('gender'),
+            'sort' => isset(self::SORTS[request_text('sort')]) ? request_text('sort') : '',
+        ], fn ($v) => $v !== '');
+        $place = $sub ? ['sub_category' => $sub->id] : ($category ? ['category' => $category->id] : []);
+
         return view('products.index', [
             'products' => $products->paginate(30)->withQueryString(),
             'categories' => Categories::listed(),
+            'keep' => $keep,
+            'place' => $place,
+            'active' => $this->activeFilters($keep, $place, $category, $sub),
             'category' => $category,
             'sub_category' => $sub,
             'sorts' => self::SORTS,
@@ -65,6 +78,32 @@ class ProductsController extends Controller
             'head_image' => $category?->image_url,
             'breadcrumbs' => $this->breadcrumbs($crumbs),
         ]);
+    }
+
+    /** Listenin üstündeki kaldırılabilir seçimler: yazı => o seçim olmadan açılan adres. */
+    private function activeFilters(array $keep, array $place, ?Categories $category, ?SubCategories $sub): array
+    {
+        $url = fn (string ...$without) => route('products', array_diff_key($keep, array_flip($without)) + $place);
+        $active = [];
+
+        if (isset($keep['q'])) {
+            $active['"'.$keep['q'].'"'] = $url('q');
+        }
+        if ($category) {
+            $active[$sub?->name ?? $category->name] = $sub ? route('products', $keep + ['category' => $category->id]) : route('products', $keep);
+        }
+        if (isset($keep['price-min']) || isset($keep['price-max'])) {
+            $active[match (true) {
+                ! isset($keep['price-max']) => $keep['price-min'].' ₺ '.__('ve üzeri'),
+                ! isset($keep['price-min']) => $keep['price-max'].' ₺ '.__('ve altı'),
+                default => $keep['price-min'].' - '.$keep['price-max'].' ₺',
+            }] = $url('price-min', 'price-max');
+        }
+        if ($label = Products::genders()[$keep['gender'] ?? ''] ?? null) {
+            $active[$label] = $url('gender');
+        }
+
+        return $active;
     }
 
     /** Arama kutusundaki öneriler. */

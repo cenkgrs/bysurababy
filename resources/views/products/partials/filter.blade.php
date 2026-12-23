@@ -1,88 +1,42 @@
-<form action="{{ route('products') }}" method="get">
-    @if (is_string(request('q')) && request('q') !== '')
-        <input type="hidden" name="q" value="{{ request('q') }}">
+<aside class="filter" id="filters">
+    <section>
+        <h2>{{ __('Kategori') }}</h2>
+        <ul class="filter-links">
+            <li><a class="{{ $category ? '' : 'active' }}" href="{{ route('products', $keep) }}">{{ __('Tüm Ürünler') }}</a></li>
+            @foreach ($categories as $cat)
+                <li>
+                    <a class="{{ $category?->id === $cat->id && ! $sub_category ? 'active' : '' }}" href="{{ route('category', ['slug' => $cat->slug] + $keep) }}">{{ $cat->name }} <span>{{ $cat->products_count }}</span></a>
+                    @if ($category?->id === $cat->id && $cat->subCategories->isNotEmpty())
+                        <ul>
+                            @foreach ($cat->subCategories as $sub_cat)
+                                <li><a class="{{ $sub_category?->id === $sub_cat->id ? 'active' : '' }}" href="{{ route('products', $keep + ['sub_category' => $sub_cat->id]) }}">{{ $sub_cat->name }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </section>
+
+    <section>
+        <h2>{{ __('Fiyat Aralığı') }}</h2>
+        <div class="filter-price">
+            <input type="text" inputmode="decimal" name="price-min" class="form-control" aria-label="{{ __('En az fiyat') }}" placeholder="{{ __('En Az') }}" value="{{ $keep['price-min'] ?? '' }}">
+            <span aria-hidden="true">-</span>
+            <input type="text" inputmode="decimal" name="price-max" class="form-control" aria-label="{{ __('En çok fiyat') }}" placeholder="{{ __('En Çok') }}" value="{{ $keep['price-max'] ?? '' }}">
+        </div>
+    </section>
+
+    @if (setting('show_gender'))
+        <section>
+            <h2>{{ __('Cinsiyet') }}</h2>
+            <div class="filter-pills">
+                @foreach (['' => __('Hepsi')] + \App\Models\Products::genders() as $key => $label)
+                    <label><input type="radio" class="auto-submit" name="gender" value="{{ $key }}" @checked(($keep['gender'] ?? '') === (string) $key)><span>{{ $label }}</span></label>
+                @endforeach
+            </div>
+        </section>
     @endif
 
-    <div class="filter">
-        <div class="row">
-            <h5 class="color-primary filter-toggle" role="button">{{ __('Filtreler') }} <i class="fa fa-chevron-down d-lg-none"></i></h5>
-
-            <div class="col-lg-12 filter-body">
-
-                <div class="filter-category">
-                    <h6>{{ __('Kategori') }}</h6>
-                    <div class="row mt1">
-                        <div class="col-lg-12">
-                            <ul>
-                                {{-- Kategori seçiliyken yalnızca o kategori ve alt kategorileri listelenir. --}}
-                                @foreach ($category ? [$category] : $categories as $cat)
-                                    <li>
-                                        <label>{{ $cat->name }}
-                                            <input type="checkbox" class="category-checkbox" name="category" value="{{ $cat->id }}" @checked($category?->id === $cat->id)>
-                                        </label>
-                                        <ul>
-                                            @foreach ($cat->subCategories as $sub_cat)
-                                                <li>
-                                                    <label>{{ $sub_cat->name }}
-                                                        <input type="checkbox" class="sub-category-checkbox" name="sub_category" value="{{ $sub_cat->id }}" @checked($sub_category?->id === $sub_cat->id)>
-                                                    </label>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="filter-price">
-                    <h6>{{ __("Fiyat Aralığı") }}</h6>
-                    <div class="row mt1">
-                        <div class="col-lg-6 col-6">
-                            <input type="text" inputmode="decimal" name="price-min" class="form-control" aria-label="{{ __('En az fiyat') }}" placeholder="{{ __("En Az") }}" value="{{ is_string(request('price-min')) ? request('price-min') : '' }}">
-                        </div>
-                        <div class="col-lg-6 col-6">
-                            <input type="text" inputmode="decimal" name="price-max" class="form-control" aria-label="{{ __('En çok fiyat') }}" placeholder="{{ __("En Çok") }}" value="{{ is_string(request('price-max')) ? request('price-max') : '' }}">
-                        </div>
-                    </div>
-                </div>
-
-                @if (setting('show_gender'))
-                    <div class="filter-gender">
-                        <h6>{{ __('Cinsiyet') }}</h6>
-                        <div class="row mt1">
-                            <div class="col-lg-12">
-                                <ul>
-                                    @foreach (\App\Models\Products::genders() as $key => $label)
-                                        <li>
-                                            <label>{{ $label }}
-                                                <input type="checkbox" class="gender-checkbox" name="gender" value="{{ $key }}" @checked(request('gender') === $key)>
-                                            </label>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                @endif
-
-                <div class="filter-price mb-3">
-                    <h6>{{ __('Sıralama') }}</h6>
-                    <select name="sort" class="form-control mt1" aria-label="{{ __('Sıralama') }}">
-                        @foreach ($sorts as $key => $label)
-                            <option value="{{ $key }}" @selected(request('sort') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <button class="btn primary-button" type="submit">{{ __("Uygula") }}</button>
-                @if (request()->query())
-                    <a class="btn secondary-button w-100 mt-2" href="{{ route('products') }}">{{ __('Temizle') }}</a>
-                @endif
-
-            </div>
-        </div>
-    </div>
-
-</form>
+    <button class="btn primary-button w-100" type="submit">{{ __('Uygula') }}</button>
+</aside>

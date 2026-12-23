@@ -21,6 +21,7 @@
                     <div>
                         @include('partials.breadcrumbs')
                         <h1 class="page-title">{{ $title }}</h1>
+                        @yield('head')
                     </div>
                     @isset($head_image)
                         <img src="{{ $head_image }}" alt="">

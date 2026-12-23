@@ -230,7 +230,7 @@ h5, .form-panel h5{font-size: 1.1rem}
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: none;
-    &:hover{box-shadow: 0 8px 24px #0000001a}
+    &:hover{box-shadow: 0 6px 16px #00000014}
     .product-image{
         position: relative;
         height: auto;
@@ -266,18 +266,6 @@ h5, .form-panel h5{font-size: 1.1rem}
     &.muted{background: #55555c; color: #fff}
 }
 .color-circle{width: 20px; height: 20px; padding: 0; margin: 0; border-radius: 50%; border-color: #c9c8ce}
-
-/* Ürün listesi */
-.filter{
-    font-size: .98rem !important;
-    h5{font-size: 1.15rem}
-    h6{font-size: .98rem; margin: 0}
-    ul{margin-bottom: 0}
-    label{display: inline-block; padding: 3px 0; cursor: pointer}
-    .filter-category, .filter-price, .filter-gender{border-top: 1px solid var(--line); padding-top: 1rem}
-    .side-link a{color: var(--ink)}
-    .side-link a:hover, .side-link i{color: var(--primary)}
-}
 
 /* Ürün sayfası */
 .product-main{--bs-gutter-x: 3.5rem}
@@ -462,7 +450,6 @@ h5, .form-panel h5{font-size: 1.1rem}
     .text-logo{font-size: 1.35rem}
     .navbar-categories ul{gap: 1.5rem}
     .product-main{--bs-gutter-x: 1.5rem; > div + div{margin-top: 1.5rem}}
-    .filter{margin-bottom: 1.5rem; .filter-toggle{margin: 0; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 8px; width: auto; flex: 1; i{float: right; line-height: inherit; font-size: .9rem}} > .row{margin: 0} .filter-body{padding: 0; margin-top: 1rem}}
     .cart-payment{margin-top: 1rem}
     .cart-products .cart-product-count{display: flex; justify-content: space-between; align-items: center; margin-top: 1rem !important; .removeProduct{margin-top: 0 !important}}
 }

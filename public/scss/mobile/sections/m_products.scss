@@ -1,7 +1,6 @@
 $small: 900px;
 $desktop: 1500px;
 $shadow-color: #d5d5d5;
-$filter-font-size: 2vh;
 $title-font-size: 1.3vh;
 
 @media screen and (max-width: $small) {
@@ -32,10 +31,6 @@ $title-font-size: 1.3vh;
 
     .product .product-price{
         font-size: $title-font-size + .70vh !important;
-    }
-
-    .filter{
-        font-size: $filter-font-size !important;
     }
 
 }

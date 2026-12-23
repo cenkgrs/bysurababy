@@ -30,6 +30,6 @@ class Categories extends Model
     /** İçinde satışta ürün olan kategoriler. */
     public static function listed()
     {
-        return static::with('subCategories')->whereHas('products')->orderBy('rating')->orderBy('id')->get();
+        return static::with('subCategories')->withCount(['products' => fn ($q) => $q->whereNotNull('price_id')])->whereHas('products')->orderBy('rating')->orderBy('id')->get();
     }
 }

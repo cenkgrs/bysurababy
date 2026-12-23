@@ -45,7 +45,7 @@ jQuery(function ($) {
     });
     $(window).on('pageshow', e => { if (e.originalEvent.persisted) $('button[type="submit"]').prop('disabled', false); });
 
-    $('.filter-toggle').on('click', () => $('.filter-body').toggleClass('open'));
+    $('.filter-toggle').on('click', function () { $(this).attr('aria-expanded', $('.filter').toggleClass('open').hasClass('open')); });
 
     /* Hareketler: işletim sisteminde "hareketi azalt" açıksa hiçbiri çalışmaz. */
 
@@ -126,9 +126,7 @@ jQuery(function ($) {
         if (!$(e.target).closest('.add-product-button-card, .remove-favorite, a').length) window.location.href = $(this).data('href');
     });
 
-    $('.category-checkbox, .sub-category-checkbox, .gender-checkbox').on('change', function () {
-        if (this.checked) $('input[name="' + this.name + '"]').not(this).prop('checked', false);
-    });
+    $('.auto-submit').on('change', function () { this.form.requestSubmit(); });
 
     $('.product-thumbs button').on('click', function () {
         $('#product-photo').attr('src', $(this).data('photo'));
