@@ -1,8 +1,7 @@
-$primary-color: #cd5b7c;
-$primary-color-hover: #cd5b7c;
-$secondary-color: #21e5c7e0;
+$primary-color: var(--primary);
+$primary-color-hover: var(--primary);
+$secondary-color: var(--secondary);
 $shadow-color: #d5d5d5;
-$filter-font-size: 1.6vh;
 body{
 }
 .product{
@@ -75,7 +74,7 @@ body{
 
 .product .product-summary .sale-button{
     background-color: $primary-color;
-    color: white;
+    color: var(--on-primary);
     font-weight: 500;
     /* display: none; */
     text-align: center;
@@ -91,55 +90,3 @@ body{
 }
 
 /* FILTERS */
-
-.filter{
-    font-size: $filter-font-size;
-}
-
-.filter .primary-button{
-    width: 100%;
-}
-
-.filter-category{
-    margin-top: 1rem;
-}
-
-.filter-category ul:first-child {
-    padding-left: 0;
-}
-
-.filter-category ul {
-    list-style-type: none;
-}
-
-.filter-category ul li input {
-    margin-right: 1rem;
-    float: left;
-    margin-top: .3rem;
-}
-
-.filter-price{
-    margin-top: 1rem;
-}
-
-.filter-gender{
-    margin-top: 1rem;
-}
-.filter-gender ul {
-    list-style-type: none;
-    padding-left: 0;
-}
-
-.filter-gender ul li input{
-    margin-right: 1rem;
-    float: left;
-    margin-top: .3rem;
-}
-
-.filter .side-link{
-    font-weight: 500;
-}
-
-.filter .side-link a{
-    color: $primary-color;
-}

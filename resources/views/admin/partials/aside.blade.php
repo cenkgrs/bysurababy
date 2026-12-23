@@ -1,99 +1,34 @@
-<aside class="aside is-placed-left is-expanded">
-    <div class="aside-tools">
-      <div>
-        bySura<b class="font-black">Baby</b>
-      </div>
-    </div>
-    <div class="menu is-menu-main">
-        <p class="menu-label">Ürünler</p>
-        <ul class="menu-list">
-            <li class="--set-active-tables-html">
-                <a href="{{ route('admin.products') }}">
-                    <span class="icon"><i class="mdi mdi-table"></i></span>
-                    <span class="menu-item-label">Ürünler</span>
-                </a>
-            </li>
-            <li class="--set-active-forms-html">
-                <a href="{{ route('admin.products.addProduct') }}">
-                    <span class="icon"><i class="mdi mdi-square-edit-outline"></i></span>
-                    <span class="menu-item-label">Ürün Ekle</span>
-                </a>
-            </li>
-            <li class="--set-active-forms-html">
-              <a href="{{ route('admin.mainCategories') }}">
-                  <span class="icon"><i class="mdi mdi-table"></i></span>
-                  <span class="menu-item-label">Kategoriler</span>
-              </a>
-            </li>
-            <li class="--set-active-forms-html">
-              <a href="{{ route('admin.subCategories') }}">
-                  <span class="icon"><i class="mdi mdi-table"></i></span>
-                  <span class="menu-item-label">Alt Kategoriler</span>
-              </a>
-            </li>
-        </ul>
-
-        <p class="menu-label">Raporlar</p>
-        <ul class="menu-list">
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.reports.sales') }}">
-                  <span class="icon"><i class="mdi mdi-cart-outline"></i></span>
-                  <span class="menu-item-label">Satışlar</span>
-              </a>
-            </li>
-        </ul>
-
-        <p class="menu-label">Blog</p>
-        <ul class="menu-list">
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.blogs') }}">
-                  <span class="icon"><i class="mdi mdi-text-box-multiple"></i></span>
-                  <span class="menu-item-label">Liste</span>
-              </a>
-              <a href="{{ route('admin.blogs.addBlogGet') }}">
-                <span class="icon"><i class="mdi mdi-text-box-plus"></i></span>
-                <span class="menu-item-label">Blog Ekle</span>
-            </a>
-            </li>
-        </ul>
-
-        <p class="menu-label">Kullanıcılar</p>
-        <ul class="menu-list">
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.users') }}">
-                  <span class="icon"><i class="mdi mdi-account"></i></span>
-                  <span class="menu-item-label">Üyeler</span>
-              </a>
-            </li>
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.panelUsers') }}">
-                  <span class="icon"><i class="mdi mdi-account"></i></span>
-                  <span class="menu-item-label">Panel Kullanıcıları</span>
-              </a>
-            </li>
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.logout') }}">
-                  <span class="icon"><i class="mdi mdi-account"></i></span>
-                  <span class="menu-item-label">Çıkış Yap</span>
-              </a>
-            </li>
-        </ul>
-
-        <p class="menu-label">SEO</p>
-        <ul class="menu-list">
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.seo.texts') }}">
-                  <span class="icon"><i class="mdi mdi-text-box-multiple"></i></span>
-                  <span class="menu-item-label">Seo Yazıları</span>
-              </a>
-            </li>
-            <li class="--set-active-tables-html">
-              <a href="{{ route('admin.seo.addSeoText') }}">
-                  <span class="icon"><i class="mdi mdi-text-box-plus"></i></span>
-                  <span class="menu-item-label">Seo Yazısı Ekle</span>
-              </a>
-            </li>
-        </ul>
-
-    </div>
+<aside class="aside">
+    <a class="aside-brand" href="{{ route('admin.index') }}">
+        <img class="brand-icon" src="{{ \App\Support\Brand::icon() }}" alt="">
+        <span>{{ setting('store_name') }}<small>Yönetim Paneli</small></span>
+    </a>
+    <nav aria-label="Panel menüsü">
+        @foreach (\App\Support\PanelMenu::items() as $label => $items)
+            @if ($label)<p>{{ $label }}</p>@endif
+            <ul>
+                @foreach ($items as [$text, $icon, $url, $match, $count])
+                    @php($active = request()->routeIs($match))
+                    <li>
+                        <a href="{{ $url }}" class="{{ $active ? 'active' : '' }}" @if ($active) aria-current="page" @endif>
+                            <i class="mdi {{ $icon }}" aria-hidden="true"></i>{{ $text }}
+                            @if ($count)<b>{{ $count }}<span class="sr-only"> bekleyen</span></b>@endif
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endforeach
+    </nav>
 </aside>
+<script>
+    // Menü sayfa değişince kaldığı yerde durur; açık sayfa görünmüyorsa ona kayar. Çizimden önce çalıştığı için zıplamaz.
+    (() => {
+        const nav = document.querySelector('.aside nav'), active = nav.querySelector('.active');
+        try { nav.scrollTop = sessionStorage.getItem('panel-menu') || 0; } catch (e) { /* gizli sekme */ }
+        if (active) {
+            const box = nav.getBoundingClientRect(), item = active.getBoundingClientRect();
+            if (item.top < box.top || item.bottom > box.bottom) nav.scrollTop += item.top - box.top - box.height / 2;
+        }
+        addEventListener('pagehide', () => { try { sessionStorage.setItem('panel-menu', nav.scrollTop); } catch (e) { /* gizli sekme */ } });
+    })();
+</script>

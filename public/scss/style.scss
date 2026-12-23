@@ -18,7 +18,6 @@
 
 @use 'sections/footer';
 
-@use 'sections/soon';
 
 @use 'sections/common';
 @use 'mobile/sections/m_common';
@@ -26,7 +25,6 @@
 @use 'sections/login';
 @use 'mobile/sections/m_login';
 
-@use 'sections/orders';
 
 @use 'sections/blogs';
 
@@ -44,4 +42,7 @@
 @use 'components/message-modal';
 @use 'components/tabs';
 @use 'components/star-rating';
-
+@use 'components/platform';
+@use 'components/theme';
+@use 'components/pages';
+@use 'components/motion';

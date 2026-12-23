@@ -1,7 +1,11 @@
-<div class="blog-header mt2 mb-4">
-    <h5>{{ $blog->title }}</h3>
-</div>
-<div class="blog-body">
-    <div class="blog-description">{!! $blog->text !!}</div>
-
-</div>
+<article>
+    <div class="blog-title">
+        <h1 class="page-title">{{ $blog->title }}</h1>
+    </div>
+    <div class="blog-body rich-text">
+        @if ($blog->image_url)
+            <img class="blog-cover" src="{{ $blog->image_url }}" alt="">
+        @endif
+        {!! $blog->text !!}
+    </div>
+</article>

@@ -1,63 +1,114 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# E-ticaret mağazası
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağazalı e-ticaret sitesi. Mağaza adı, logo, renkler, bannerlar, ödeme, kargo, e-posta ve analitik ayarları yönetim panelinden girilir; kod değiştirmek gerekmez.
 
-## About Laravel
+## Gereksinimler
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.2 veya üstü (pdo_mysql, curl, mbstring, fileinfo, gd, openssl, zip, xmlreader)
+- MySQL 8 / MariaDB 10.4 veya üstü
+- Apache (mod_rewrite) ya da Nginx; site kökü `public` klasörüdür
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Müşteriye teslim
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Paketi hazırlayın:
+   ```bash
+   composer install --no-dev -o
+   php artisan store:package        # dist/magaza-TARİH.zip
+   php artisan store:sample-reviews # yalnızca yerelde: örnek değerlendirme ekler, --delete ile siler
+   php artisan store:sample-brand   # yalnızca yerelde: örnek ad ve logo koyar, --delete ile kaldırır
+   ```
+2. Zip'i müşterinin sunucusunda açın, alan adını `public` klasörüne yönlendirin, boş bir veritabanı oluşturun.
+3. `storage`, `bootstrap/cache`, `public/uploads` klasörlerine ve proje köküne (`.env` için) yazma izni verin.
+4. Tarayıcıdan siteyi açın. `/kurulum` sihirbazı veritabanı, mağaza adı ve yönetici hesabını sorar; bitince kendini kapatır.
+5. Panelden (`/panel/login`) bilgileri girin:
 
-## Learning Laravel
+| Panel bölümü | Girilecekler |
+|---|---|
+| Ayarlar > Genel | Mağaza adı, iletişim, firma bilgileri, sosyal medya |
+| Ayarlar > Görünüm | Renk paleti, logo, simge |
+| Bannerlar | Ana sayfadaki üst (kaydırmalı), ikili, üçlü ve geniş bannerların görseli, yazısı, düğmesi ve bağlantısı |
+| Ayarlar > Ödeme | iyzico anahtarları, banka hesapları, kapıda ödeme |
+| Ayarlar > Kargo | Ücret, ücretsiz kargo sınırı, iade süresi |
+| Ayarlar > Fatura | Entegratör API anahtarı, KDV oranları, faturanın ne zaman kesileceği |
+| Ayarlar > E-posta | SMTP bilgileri (bildirimler için gerekli) |
+| Ayarlar > Analitik | GA4, Tag Manager, Meta Pixel |
+| Kategoriler, Ürünler | Mağazanın içeriği |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Sözleşme, KVKK, iade ve çerez metinleri hazır şablondur. Firma bilgileri otomatik yerleşir; yayına çıkmadan önce metinleri bir hukukçu kontrol etmelidir.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Zamanlanmış görev
 
-## Laravel Sponsors
+Pazaryerlerini eşitlemek, fatura sonuçlarını almak, kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+```
+* * * * * php /site/yolu/artisan schedule:run >/dev/null 2>&1
+```
 
-### Premium Partners
+Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça kapatılır.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[CMS Max](https://www.cmsmax.com/)**
+### Kargo takibi
 
-## Contributing
+**Kargo Firmaları** sayfasında firmanın web servis bilgilerini girin. Bilgileri tam olan firmayla gönderilen siparişlerde kargo hareketleri müşteriye ve panele kendiliğinden gelir, firma teslim edildi bildirince sipariş de teslim edilir (Ayarlar > Kargo ve İade'den kapatılabilir). Hareketler zamanlanmış görevle, görev yoksa sipariş ve panel sayfaları açıldıkça yenilenir. Yurtiçi, Aras, Sürat, PTT, DHL eCommerce (MNG) ve HepsiJet hazırdır; yenisi `config/cargo.php` ile eklenir.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Hesap olmadan denemek için yerel bilgisayarda bir firmanın servisini "Deneme" seçin.
 
-## Code of Conduct
+### Pazaryerleri
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Pazaryerleri** sayfasında Trendyol veya N11 satıcı panelinden alınan API bilgileri girilir. Sonrasında:
 
-## Security Vulnerabilities
+1. **Kategoriler** sekmesinde mağaza kategorilerinin karşılığı bir kez seçilir.
+2. **Ürünler** sekmesinde satılacak ürünler açılır. Pazaryerinde zaten olan ürün barkodundan (N11'de stok kodundan) eşleşir, olmayan oluşturulur.
+3. Stok, fiyat ve açık/kapalı durumu mağazadan gider; siparişler panele gelir, stoktan düşer. Hazırlama, iptal (Trendyol) ve iade onayı (Trendyol) panelden bildirilir.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Eşitleme zamanlanmış görevle beş dakikada bir, görev yoksa panel sayfaları açıldıkça çalışır; mağazadaki satış ve ürün değişikliği beklemeden iletilir. Fotoğrafları pazaryeri siteden indirdiği için ürün oluşturmada sitenin https ile yayında olması gerekir. Yayındaki ürünün adı, açıklaması ve fotoğrafı, kargo etiketi ve N11 iade/iptali pazaryerinin kendi panelinden yönetilir. "Deneme Pazaryeri" yalnızca yerelde görünür, hesap istemeden bütün akışı gösterir. Yeni pazaryeri `config/marketplaces.php` ile eklenir.
 
-## License
+### Fatura
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Ayarlar > Fatura**'da Nilvera seçilip API anahtarı girilir (Nilvera Portal > API Tanımları > Yeni Anahtar), **Kayıtlı anahtarı sına** ile denenir. Fatura sipariş sayfasından, **Faturalar** sayfasından toplu olarak veya sipariş kargoya verilince kendiliğinden kesilir.
+
+- Alıcı e-Fatura kullanıyorsa e-Fatura, değilse e-Arşiv kesilir. Bireysel müşteriden kimlik numarası istenmez, faturaya 11111111111 yazılır.
+- Fiyatlar KDV dahildir. Oranı yazılmamış ürün için ayarlardaki varsayılan kullanılır; KDV'den istisna ürün buradan faturalanmaz.
+- e-Arşiv faturada taşıyıcının unvanı ve vergi numarası yer alır. Bilinen firmalar `config/invoices.php` içindedir, Kargo Firmaları sayfasından değiştirilebilir.
+- Müşteri faturasını sipariş sayfasında görür, e-posta ile de alır. Trendyol'a PDF, N11'e bağlantı olarak iletilir (N11 için site https ile yayında olmalı).
+- Kargoya verilmeden iptal edilen siparişin e-Arşiv faturası iptal edilir. Şirkete kesilen fatura ve e-Fatura mağazaya bırakılır, **Sorunlu** sekmesinde görünür. İade edilen üründe fatura iptal edilmez.
+- Entegratör yoksa başka yerde kesilen fatura sipariş sayfasından PDF olarak yüklenir.
+
+Yerel bilgisayarda "Deneme" seçilince hesap olmadan bütün akış görülür; belgenin üzerinde geçersiz olduğu yazar. Yayındaki sitede bu seçenek yoktur. KDV oranları ve fatura düzeni yayından önce mali müşavire onaylatılmalıdır. Yeni entegratör `config/invoices.php` ile eklenir.
+
+### Excel ile ürün
+
+**Ürünler > Excel ile Yükle / İndir**: stok ve fiyat listesi, bütün ürünler veya boş şablon indirilir, düzenlenip geri yüklenir. Değişiklikler kaydedilmeden önce gösterilir. Boş hücreye ve dosyada olmayan ürüne dokunulmaz.
+
+### iyzico
+
+Panelde anahtarları girip **Kayıtlı anahtarları sına** kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
+
+Anahtar girilmemişken yerel bilgisayarda (`localhost`, `*.test`) kart ödemesi deneme modunda açılır: örnek kart formu ve 3D ekranı gösterilir, para çekilmez. Forma istediğiniz rakamları yazabilirsiniz; kart bilgisi tarayıcıda kalır, sunucuya gitmez. Yetersiz bakiyeyi denemek için `4111 1111 1111 1129` yazın. Yayındaki sitede deneme modu kapalıdır ve anahtar yoksa kart seçeneği görünmez. Yayındaki bir tanıtım sitesinde açmak için `.env` dosyasına `DEMO_PAYMENT=true` yazın; gerçek mağazada kullanmayın.
+
+## Yerelde çalıştırma (XAMPP)
+
+```apache
+<VirtualHost *:80>
+    ServerName ecommerce.test
+    DocumentRoot "/Users/KULLANICI/Projects/ecommerce/public"
+    <Directory "/Users/KULLANICI/Projects/ecommerce/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+`/etc/hosts` dosyasına `127.0.0.1 ecommerce.test` ekleyin, Apache'yi yeniden başlatın ve `http://ecommerce.test` adresini açın. Komut satırından kurulum için `php artisan store:install`.
+
+## Geliştirme
+
+```bash
+composer install && npm install
+npm run build                    # scss ve public/vendor
+php artisan test
+```
+
+- Ayar alanları: `config/store.php`. Buraya eklenen alan panelde kendiliğinden görünür, kodda `setting('anahtar')` ile okunur.
+- Ödeme yöntemleri: `app/Services/Payments`
+- Fatura: `app/Services/Invoices`
+- Sipariş, stok, iptal ve iade kuralları: `app/Services/OrderService.php`

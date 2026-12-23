@@ -1,25 +1,26 @@
-@extends('admin.index')
+@extends('admin.index', ['title' => 'Sayfalar'])
+
+@section('page-actions')<a class="btn btn-primary" href="{{ route('admin.seo.add') }}">Sayfa Ekle</a>@endsection
 
 @section('content')
-
-    @if(session()->has('success_message'))
-        <div class="alert alert-success">
-            {{ session()->get('success_message') }}
-        </div>
-    @endif
-
-    @if(session()->has('error_message'))
-        <div class="alert alert-danger">
-            {{ session()->get('error_message') }}
-        </div>
-    @endif
-
-    <div class="row">
-        <div class="col-lg-12 mb-3">
-            <a class="btn btn-success" target="_blank" style="font-weight: 500" href="{{ route('admin.seo.addSeoText')}}">Metin Ekle</a>
-        </div>
-    </div>
-
-    @include('admin.seo.partials.list')
-
+    <x-panel table>
+        <table>
+            <thead><tr><th>Başlık</th><th>Adres</th><th>Son Güncelleme</th><th></th></tr></thead>
+            <tbody>
+                @foreach ($seo_pages as $page)
+                    <tr>
+                        <td data-label="Başlık"><b>{{ $page->title }}</b></td>
+                        <td data-label="Adres"><a href="{{ $page->slug === 'contact' ? route('contact') : route('seo', $page->slug) }}" target="_blank">{{ $page->slug }}</a></td>
+                        <td data-label="Son Güncelleme">{{ $page->updated_at?->format('d.m.Y') }}</td>
+                        <td class="row-actions">
+                            <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.seo.edit', $page->id) }}">Düzenle</a>
+                            @unless (in_array($page->slug, $fixed))
+                                <form method="post" action="{{ route('admin.seo.delete', $page->id) }}" data-confirm="Sayfa silinsin mi?">@csrf<button class="btn btn-sm btn-outline-danger">Sil</button></form>
+                            @endunless
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </x-panel>
 @endsection

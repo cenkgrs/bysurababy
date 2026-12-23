@@ -4,73 +4,53 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Blogs;
-use DateTime;
+use App\Support\Uploads;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class BlogController extends Controller
 {
-    
-    public function index(Request $request)
+    public function index()
     {
-        $data["blogs"] = Blogs::where('status', 1)->get();
-
-        return view('admin.blogs.index', $data);
-
+        return view('admin.blogs.index', ['blogs' => Blogs::latest('id')->get()]);
     }
 
-    public function updateBlogGet($blog_id)
+    public function form(?int $id = null)
     {
-        $blog = Blogs::where('id', $blog_id)->first();
+        return view('admin.blogs.form', ['blog' => $id ? Blogs::findOrFail($id) : new Blogs(['status' => 1])]);
+    }
 
-        if (!$blog) {
-            return view('admin.blogs')->with('error_message', 'Aranan blog bulunamadı');
+    public function save(Request $request)
+    {
+        $blog = $request->filled('id') ? Blogs::findOrFail($request->integer('id')) : new Blogs;
+        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('title', ''), language: 'tr')]);
+        $input = $request->validate([
+            'title' => 'required|string|max:191',
+            'slug' => ['required', 'max:191', Rule::unique('blogs')->ignore($blog->id)],
+            'description' => 'nullable|string|max:500',
+            'text' => 'nullable|string|max:200000',
+            'status' => 'required|boolean',
+            'image' => 'nullable|'.Uploads::RULES,
+        ], ['slug.unique' => 'Bu adres başka bir yazıda kullanılıyor.']);
+
+        unset($input['image']);
+        $blog->fill($input);
+        if ($file = $request->file('image')) {
+            Uploads::delete($blog->banner);
+            $blog->banner = Uploads::store($file, 'blogs');
         }
+        $blog->save();
 
-        $data = [
-            "blog" => $blog,
-        ];
-
-        return view('admin.blogs.update.index', $data);
+        return redirect()->route('admin.blogs')->with('success_message', 'Blog yazısı kaydedildi');
     }
 
-    public function updateBlogPost(Request $request)
+    public function destroy(int $id)
     {
-        $input = $request->all();
+        $blog = Blogs::findOrFail($id);
+        Uploads::delete($blog->banner);
+        $blog->delete();
 
-        // Update Blog
-        Blogs::where('id', $input["blog_id"])->update([
-            "title" => $input["title"],
-            "description" => $input["description"],
-            "text" => $input["text"],
-            "slug" => $input["slug"],
-            "status" => $input["status"],
-            "updated_at" => new DateTime,
-        ]);
-
-        return redirect()->back()->with('success_message', "Blog Güncellendi");
-
+        return back()->with('success_message', 'Blog yazısı silindi');
     }
-
-    public function addBlogGet()
-    {
-        return view('admin.blogs.add.index');
-    }
-
-    public function addBlogPost(Request $request)
-    {
-        $input = $request->all();
-
-        $blog_id = Blogs::insertGetId([
-            "title" => $input["title"],
-            "description" => $input["description"],
-            "text" => $input["text"],
-            "slug" => $input["slug"],
-            "status" => true,
-            "created_at" => new DateTime,
-            "updated_at" => new DateTime,
-        ]);
-
-        return redirect()->route('admin.blogs')->with('success_message', "Blog Eklendi");
-    }
-
 }

@@ -4,42 +4,33 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Hash;
-use Session;
-use App\Models\Admin;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
+    public function form()
+    {
+        return Auth::guard('admin')->check() ? redirect()->route('admin.index') : view('admin.auth.login');
+    }
 
     public function login(Request $request)
     {
-        /*if (Auth::guard('admin')->check()) {
-            return redirect()->route("admin.index");
-        }*/
+        $credentials = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
 
-        if (!$request->isMethod('post')) {
-            return view('admin.auth.login');
+        if (! Auth::guard('admin')->attempt($credentials)) {
+            return back()->withInput($request->only('email'))->with('error_message', 'E-posta adresi veya şifre hatalı');
         }
 
-        $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-        ]);
+        $request->session()->regenerate();
 
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::guard('admin')->attempt($credentials)) {
-            return redirect()->intended('panel')->withSuccess('Signed in');
-        }
-
-        return view('admin.auth.login')->with('error_message', 'Kullanıcı adı veya şifre hatalı');
+        return redirect()->intended(route('admin.index'));
     }
 
-    public function signOut() {
-        Session::flush();
+    public function signOut(Request $request)
+    {
         Auth::guard('admin')->logout();
+        $request->session()->regenerate(true);
 
-        return Redirect('index');
+        return redirect()->route('admin.login');
     }
 }

@@ -4,163 +4,106 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\BookingItems;
-use App\Models\Products;
-use App\Models\User\Reviews;
+use App\Models\Bookings;
+use App\Models\Reviews;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 
 class ReviewController extends Controller
 {
-
-    /* FIX THIS => Multiple review and booking item could have the same request id */
-    public function index(Request $request)
+    public function index()
     {
-        $data = [
-            'reviews' => [
-                'products' => $this->getNonReviewedProducts(),
-                'verified' => $this->getVerifiedReviews(),
-                'waiting' => $this->getWaitingReviews(),
-                'denied' => $this->getDeniedReviews(),
-            ]
-        ];
+        $reviews = Reviews::with('product')->where('user_id', Auth::id())->whereHas('product')->latest('id')->get();
 
-        if ($request->isMethod('get')) {
-            return view('user.reviews.index', $data);
-        }
-
+        return view('user.reviews.index', ['title' => __('Değerlendirmelerim'), 'reviews' => [
+            'products' => $this->reviewable(),
+            'verified' => $reviews->where('st_verified', 1),
+            'waiting' => $reviews->where('st_waiting', 1),
+            'denied' => $reviews->where('st_denied', 1),
+        ]]);
     }
 
-    public function addReviewGet(Request $request)
+    /** Teslim alınmış ve henüz değerlendirilmemiş ürünler; ana ürün kimliği => ['product', 'request_id']. */
+    private function reviewable(): array
     {
-        $request_id = $request->input('request_id');
+        $reviewed = Reviews::where('user_id', Auth::id())->pluck('product_id')->all();
+        $items = BookingItems::with('product.parent')->whereHas('product')
+            ->whereIn('request_id', Bookings::where('user_id', Auth::id())->whereNotNull('delivered_at')->select('request_id'))->get();
+        $list = [];
 
-        $booking_item = BookingItems::getItem($request_id);
-
-        if (!$booking_item) {
-            return redirect()->route('reviews');
-        }
-
-        // Multiple item booking - get precise one for our review
-        if ($booking_item->count() > 1) {
-
-            foreach ($booking_item as $item) {
-
-                $this->checkBookingItemOwnerShip($item);
-
-                if ($item->product_id == $request->input('product_id')) {
-                    $booking_item = $item;
-
-                    break;
-                }
+        foreach ($items as $item) {
+            $product = $item->product->parent ?? $item->product;
+            if (! in_array($product->id, $reviewed)) {
+                $list[$product->id] = ['product' => $product, 'request_id' => $item->request_id];
             }
         }
 
-        $product = Products::getProduct($booking_item->product_id);
-
-        $data = [
-            'booking_item' => $booking_item,
-            'product' => $product
-        ];
-
-        return view('user.reviews.insert.index', $data);
+        return $list;
     }
 
-    public function addReviewPost(Request $request)
+    public function create(int $product_id)
     {
-        $input = $request->all();
-        
-        $validator = Validator::make([], []);
+        $entry = $this->reviewable()[$product_id] ?? null;
 
-        if ($validator->fails()) {
-            // The given data did not pass validation
-            return redirect()->route('addReview')->withErrors($validator)->withInput();
-        }
-
-        // Validation passed
-        Reviews::insertReview($input);
-
-        return redirect()->route('reviews')->with('success_message', __('Değerlendirmeniz alındı. Kısa süre içerisinde onaylandıktan sonra ürün sayfasında yayınlanacaktır'));
-    }
-
-    public function editReviewGet(Request $request)
-    {
-        $review = Reviews::getReview($request->input('id'));
-
-        if (Auth::id() !== $review->user_id) {
+        if (! $entry) {
             return redirect()->route('reviews');
         }
 
-        $product = Products::getProduct($review->product_id);
-
-        $data = [
-            'product' => $product,
-            'review' => $review
-        ];
-
-        return view('user.reviews.insert.index', $data);
+        return view('user.reviews.form', ['product' => $entry['product'], 'review' => null, 'action' => route('addReviewPost', $product_id)]);
     }
 
-    public function editReviewPost(Request $request)
+    public function store(Request $request, int $product_id)
     {
-        $input = $request->all();
+        $entry = $this->reviewable()[$product_id] ?? null;
+        abort_unless((bool) $entry, 404);
 
-        $validator = Validator::make([], []);
+        Reviews::create($this->validated($request) + [
+            'user_id' => Auth::id(), 'product_id' => $product_id, 'request_id' => $entry['request_id'],
+            'status' => 1, 'st_waiting' => 1, 'st_verified' => 0, 'st_denied' => 0,
+        ]);
 
-        // The given data did not pass validation
-        if ($validator->fails()) {
-            return redirect()->route('editReview')->withErrors($validator)->withInput();
-        }
-
-        // Validation passed
-        Reviews::updateReview($input);
-
-        return redirect()->route('reviews')->with('success_message', __('Değerlendirmeniz alındı. Kısa süre içerisinde onaylandıktan sonra ürün sayfasında yayınlanacaktır'));
+        return $this->thanks();
     }
 
-    public function deleteReview(Request $request)
+    public function edit(int $id)
     {
-        $input = $request->all();
+        $review = $this->find($id);
 
-        $review = Reviews::getReview($input['id']);
+        return view('user.reviews.form', ['product' => $review->product, 'review' => $review, 'action' => route('editReviewPost', $id)]);
+    }
 
-        if (!$review) {
-            return redirect()->route('reviews');
-        }
+    public function update(Request $request, int $id)
+    {
+        $review = $this->find($id);
+        $review->update($this->validated($request));
+        // Değişen yorum yeniden onaya düşer.
+        $review->setState('waiting');
 
-        if (Auth::id() !== $review->id) {
-            return redirect()->route('reviews');
-        }
+        return $this->thanks();
+    }
 
-        Reviews::deleteReview($input['id']);
+    public function destroy(int $id)
+    {
+        $this->find($id)->delete();
 
         return redirect()->route('reviews')->with('success_message', __('Değerlendirmeniz kaldırıldı.'));
     }
 
-    public function getNonReviewedProducts()
+    private function find(int $id): Reviews
     {
-        return BookingItems::getNonReviewedProducts(Auth::id());
+        return Reviews::with('product')->where('user_id', Auth::id())->findOrFail($id);
     }
 
-    public function getVerifiedReviews()
+    private function validated(Request $request): array
     {
-        return Reviews::getVerifiedReviews();
+        return $request->validate([
+            'rating' => 'required|integer|between:1,5',
+            'comment' => 'required|string|min:3|max:1000',
+        ], ['rating.required' => __('Lütfen puan verin.')]);
     }
 
-    public function getWaitingReviews()
+    private function thanks()
     {
-        return Reviews::getWaitingReviews();
-    }
-
-    public function getDeniedReviews()
-    {
-        return Reviews::getDeniedReviews();
-    }
-
-    private function checkBookingItemOwnerShip($booking_item)
-    {
-        if (Auth::id() !== $booking_item->bookings->user_id) {
-            return redirect()->route('reviews');
-        }
+        return redirect()->route('reviews')->with('success_message', __('Değerlendirmeniz alındı. Kısa süre içerisinde onaylandıktan sonra ürün sayfasında yayınlanacaktır'));
     }
 }

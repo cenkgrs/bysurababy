@@ -1,53 +1,29 @@
-@extends('admin.index')
+@extends('admin.index', ['title' => 'Üyeler'])
+
+@section('page-actions')
+    <form method="get" class="inline-form">
+        <input class="form-control" type="search" name="q" value="{{ request('q') }}" placeholder="İsim veya e-posta" aria-label="Üye ara">
+        <button class="btn btn-light">Ara</button>
+    </form>
+@endsection
 
 @section('content')
-
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card has-table">
-                <header class="card-header">
-                    <p class="card-header-title">
-                    <span class="icon"><i class="mdi mdi-account"></i></span>
-                        Üyeler
-                    </p>
-                    <a href="#" class="card-header-icon">
-                    <span class="icon"><i class="mdi mdi-reload"></i></span>
-                    </a>
-                </header>
-                <div class="card-content">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>İsim Soyisim</th>
-                                <th>Email</th>
-                                <th>Tel No</th>
-                                <th>Üyelik Tarihi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($users as $user)
-                                <tr>
-                                    <td class="text-gray-500">{{ $user->id }}</td>
-                                    <td class="text-gray-500">{{ $user->name }}</td>
-                                    <td class="text-gray-500">{{ $user->email }}</td>
-                                    <td class="text-gray-500">{{ $user->email }}</td>
-                                    <td>{{ $user->created_at }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-
-                    <div class="table-pagination">
-                        <div class="flex items-center justify-between">
-                            <div class="buttons">
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <x-panel table>
+        <table>
+            <thead><tr><th>İsim</th><th>E-posta</th><th>Telefon</th><th>Üyelik Tarihi</th></tr></thead>
+            <tbody>
+                @forelse ($users as $user)
+                    <tr>
+                        <td data-label="İsim"><div class="item"><span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span><b>{{ $user->name }}</b></div></td>
+                        <td data-label="E-posta">{{ $user->email }}</td>
+                        <td data-label="Telefon">{{ $user->phone }}</td>
+                        <td data-label="Üyelik Tarihi">{{ $user->created_at?->format('d.m.Y') }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="empty">Üye bulunamadı.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        {{ $users->links() }}
+    </x-panel>
 @endsection

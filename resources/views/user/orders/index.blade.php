@@ -1,20 +1,14 @@
-@extends('index')
+@extends('user.layout')
 
-@section('content')
-
-    <div class="row mt2">
-        <div class="col-lg-2">
-            @include('user.partials.user_management')                
+@section('account')
+    @if ($orders->isEmpty())
+        <div class="empty-state">
+            <i class="mdi mdi-package-variant" aria-hidden="true"></i>
+            <p>{{ __('Herhangi bir siparişiniz bulunmamaktadır') }}</p>
+            <a class="btn primary-button" href="{{ route('products') }}">{{ __('Alışverişe Başla') }}</a>
         </div>
-        @if (!$orders)
-            <div class="col-lg-10 col-10">
-                <h4 class="color-primary">{{ __('Herhangi bir siparişiniz bulunmamaktadır') }}</h4>
-            </div>
-        @else
-            <div class="col-lg-10">
-                @include('user.orders.partials.list')
-            </div>
-        @endif
-    </div>
-
+    @else
+        @include('user.orders.partials.list')
+        <div class="mt2">{{ $orders->links() }}</div>
+    @endif
 @endsection

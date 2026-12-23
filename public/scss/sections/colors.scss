@@ -3,10 +3,10 @@ $beige: beige;
 $orange: #e39a71;
 $gray: gray;
 $white: white;
-$turqouise: #1ef7de;
-$dark-turqouise: #0bd3bc;
+$turqouise: var(--secondary);
+$dark-turqouise: var(--accent);
 $black: black;
-$primary-color: #cd5b7c;
+$primary-color: var(--primary);
 $red: #e91414;
 $green: green;
 $indigo: indigo;
@@ -43,12 +43,12 @@ $purple: purple;
 .background-dark-turqouise{background-color: $dark-turqouise}
 .color-turqouise{color: $turqouise}
 
-.background-black{background-color: $black}
-.color-black{color: $black}
+.background-black{background-color: var(--dark)}
+.color-black{color: var(--dark)}
 
 .background-primary{background-color: $primary-color}
 
-.color-black{color: $black}
+.color-black{color: var(--dark)}
 
 .color-white{color: $white !important}
 

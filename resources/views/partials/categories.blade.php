@@ -1,14 +1,13 @@
-@if (isset($categories) && $categories)
-    <div class="navbar-categories">
+@php($menu = \App\Models\Categories::listed())
+@if ($menu->isNotEmpty())
+    <nav class="navbar-categories" aria-label="{{ __('Kategoriler') }}">
         <div class="container">
             <ul>
-                @foreach ($categories as $key => $category)
-                    <li>
-                        <a href="/products?category={{ $category->id }}">{{ $category->name }}</a>
-                    </li>
+                <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products') && empty($category) ? 'active' : '' }}">{{ __('Tüm Ürünler') }}</a></li>
+                @foreach ($menu as $item)
+                    <li><a href="{{ route('category', $item->slug) }}" class="{{ isset($category) && $category?->is($item) ? 'active' : '' }}">{{ $item->name }}</a></li>
                 @endforeach
             </ul>
         </div>
-
-    </div>
+    </nav>
 @endif

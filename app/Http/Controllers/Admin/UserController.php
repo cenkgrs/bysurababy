@@ -7,62 +7,51 @@ use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Hash;
 
 class UserController extends Controller
 {
-    public function users()
+    public function users(Request $request)
     {
-        $data['users'] = User::get();
+        $users = User::when($request->filled('q'), function ($q) {
+            $like = '%'.addcslashes(request_text('q'), '%_\\').'%';
+            $q->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like));
+        })->latest('id')->paginate(30)->withQueryString();
 
-        return view('admin.users.site-users.index', $data);
+        return view('admin.users.site-users.index', ['users' => $users]);
     }
 
     public function panelUsers()
     {
-        $data['panel_users'] = Admin::get();
-
-        return view('admin.users.panel-users.index', $data);
-    }
-
-    public function deletePanelUser($user_id)
-    {
-        Admin::where('id', $user_id)->delete();
-
-        return redirect()->route('admin.panelUsers')->with('success_message', 'Kullanıcı kaldırıldı');
+        return view('admin.users.panel-users.index', ['panel_users' => Admin::get()]);
     }
 
     public function addPanelUser(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email|unique:admins',
-            'password' => 'required|min:6',
-        ],[
-            'password.min' => __('Şifreniz en az 6 haneli olmalıdır'),
-            'email.unique' => __('Bu e-posta adresi kullanılmaktadır')
-        ]);
+        Admin::create($request->validate([
+            'name' => 'required|string|max:50',
+            'email' => 'required|email|max:150|unique:admins',
+            'password' => 'required|string|min:8',
+        ]));
 
-        $data = $request->all();
-
-        $check = $this->create($data);
-
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::guard('admin')->attempt($credentials)) {
-            return redirect()->route('admin.panelUsers')->with('success_message', 'Başarılı bir şekilde kullanıcı oluşturuldu');
-        }
-
-        return redirect()->route('admin.panelUsers')->with('error_message', 'Kullanıcı oluşturulamadı');
-
+        return back()->with('success_message', 'Kullanıcı oluşturuldu');
     }
 
-    public function create(array $data)
+    public function changePassword(Request $request)
     {
-        return Admin::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'password' => Hash::make($data['password'])
-        ]);
+        $input = $request->validate(['current_password' => 'required|current_password:admin', 'password' => 'required|string|min:8|confirmed']);
+        Auth::guard('admin')->user()->update(['password' => $input['password']]);
+
+        return back()->with('success_message', 'Şifreniz değiştirildi');
+    }
+
+    public function deletePanelUser(int $id)
+    {
+        if ($id === Auth::guard('admin')->id()) {
+            return back()->with('error_message', 'Kendi hesabınızı silemezsiniz');
+        }
+
+        Admin::findOrFail($id)->delete();
+
+        return back()->with('success_message', 'Kullanıcı kaldırıldı');
     }
 }

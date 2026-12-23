@@ -1,68 +1,54 @@
-@extends('admin.index')
+@extends('admin.index', ['title' => 'Özet'])
+
+@section('page-intro', 'Son 30 gün')
 
 @section('content')
-    <section class="section main-section">
-        <div class="grid gap-6 grid-cols-1 md:grid-cols-3 mb-6">
-
-            <div class="card">
-                <div class="card-content">
-                <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                    <h3>
-                        Satış Sayısı
-                    </h3>
-                    <h1>
-                        {{ $bookings['sale_count'] }}
-                    </h1>
-                    </div>
-                    <span class="icon widget-icon text-red-500"><i class="mdi mdi-finance mdi-48px"></i></span>
-                </div>
-                </div>
+    @if ($open = collect($setup)->reject(fn ($s) => $s[1])->count())
+        <x-panel class="setup">
+            <div>
+                <b>Mağazayı yayına hazırlayın</b>
+                <small>{{ count($setup) - $open }} / {{ count($setup) }} adım tamam</small>
             </div>
+            <ul>
+                @foreach ($setup as [$label, $done, $url])
+                    <li class="{{ $done ? 'done' : '' }}">
+                        <a href="{{ $url }}"><i class="mdi {{ $done ? 'mdi-check-circle' : 'mdi-circle-outline' }}" aria-hidden="true"></i>{{ $label }}</a>
+                        @if ($done)<span class="sr-only">(tamamlandı)</span>@endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-panel>
+    @endif
 
-            <div class="card">
-                <div class="card-content">
-                <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                    <h3>
-                        Satış
-                    </h3>
-                    <h1>
-                        {{ number_format($bookings['total_sale'], 2) }} TRY
-                    </h1>
-                    </div>
-                    <span class="icon widget-icon text-blue-500"><i class="mdi mdi-cart-outline mdi-48px"></i></span>
-                </div>
-                </div>
-            </div>
+    @php($change = fn ($key) => $previous[$key] > 0 ? (int) round(($report[$key] / $previous[$key] - 1) * 100) : null)
+    @include('admin.partials.kpis', ['kpis' => [
+        ['Satış', money($report['total']).' ₺', $report['refunded'] > 0 ? money($report['refunded']).' ₺ iade edildi' : null, 'mdi-currency-try', $change('total')],
+        ['Sipariş', $report['orders'], null, 'mdi-cart-outline', $change('orders')],
+        ['Kazanç', money($report['earning']).' ₺', $change('earning') === null ? 'Satış ile alış fiyatı farkı' : null, 'mdi-chart-line', $change('earning')],
+        ['Ziyaretçi', number_format($report['visitors'], 0, ',', '.'), null, 'mdi-account-outline', $change('visitors')],
+    ]])
 
-            <div class="card">
-                <div class="card-content">
-                <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                    <h3>
-                        Toplam Kazanç
-                    </h3>
-                    <h1>
-                        {{ number_format($sales['earning'], 2) }} TRY
-                    </h1>
-                    </div>
-                    <span class="icon widget-icon text-green-500"><i class="mdi mdi-currency-try mdi-48px"></i></span>
-                </div>
-                </div>
-            </div>
+    <div class="cols-2-1">
+        <div>
+            @include('admin.partials.chart', ['key' => 'total', 'label' => 'Günlük ciro (₺)', 'type' => 'bar'])
+            <x-panel title="Son siparişler" table>
+                <x-slot:actions><a href="{{ route('admin.reports.sales') }}">Tümünü gör</a></x-slot:actions>
+                @include('admin.reports.sales.table', ['sales' => $latest, 'compact' => true])
+            </x-panel>
         </div>
-
-        <div class="notification blue">
-            <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0">
-                <div>
-                <span class="icon"><i class="mdi mdi-buffer"></i></span>
-                <b>Responsive table</b>
-                </div>
-                <button type="button" class="button small textual --jb-notification-dismiss">Dismiss</button>
-            </div>
+        <div>
+            <x-panel title="Yapılacaklar">
+                @forelse ($todo as [$label, $count, $url, $icon])
+                    <a class="todo" href="{{ $url }}"><i class="mdi {{ $icon }}" aria-hidden="true"></i>{{ $label }}<b>{{ $count }}</b></a>
+                @empty
+                    <p class="empty"><i class="mdi mdi-check-circle" aria-hidden="true"></i>Bekleyen iş yok.</p>
+                @endforelse
+            </x-panel>
+            @include('admin.partials.chart', ['key' => 'visitors', 'label' => 'Günlük ziyaretçi', 'type' => 'line'])
+            <x-panel title="En çok satanlar">
+                <x-slot:actions><a href="{{ route('admin.analytics') }}">Analitik</a></x-slot:actions>
+                @include('admin.analytics.bars', ['rows' => $report['top_sold']->take(5)->pluck('value', 'name')])
+            </x-panel>
         </div>
-
-       
-    </section>
+    </div>
 @endsection

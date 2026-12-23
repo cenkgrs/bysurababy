@@ -1,29 +1,39 @@
-<h3 class="title-main text-center">{{ __('Değerlendirmeler') }}</h3>
+<h2 class="section-title" id="degerlendirmeler">{{ __('Değerlendirmeler') }}</h2>
 
-<div class="panel panel-default">
-    @if (isset($reviews) && $reviews)
-        <div class="row">
-            <div class="col-lg-12">
-                @foreach ($reviews as $review)
-                    <div class="review">
-                        <div class="review-person">
-                            {{ $review->person }}
-                        </div>
-                        <div class="review-content">
-                            {{ $review->comment }}
-                        </div>
-                        <div class="review-star">
-                            {{ $review->rating }}
-                        </div>
-                    </div>
+@if ($reviews->isEmpty())
+    <p class="text-muted">{{ __('Henüz değerlendirme bulunmuyor') }}</p>
+@else
+    <div class="reviews-layout">
+        <aside class="review-summary-card">
+            <b>{{ number_format($reviews->avg('rating'), 1, ',') }}</b>
+            @include('partials.stars', ['rating' => $reviews->avg('rating')])
+            <small>{{ $reviews->count() }} {{ __('değerlendirme') }}</small>
+            <dl>
+                @foreach ([5, 4, 3, 2, 1] as $star)
+                    @php($n = $reviews->where('rating', $star)->count())
+                    <dt>{{ $star }} <span aria-hidden="true">★</span><span class="sr-only">{{ __('yıldız') }}</span></dt>
+                    <dd><i style="width: {{ round($n / $reviews->count() * 100) }}%"></i></dd>
+                    <dd>{{ $n }}</dd>
                 @endforeach
-            </div>
+            </dl>
+        </aside>
+        <div>
+            @foreach ($reviews as $review)
+                <article class="review-item" @if ($loop->index >= 5) hidden @endif>
+                    <span class="review-avatar" aria-hidden="true">{{ mb_substr($review->person, 0, 1) }}</span>
+                    <div>
+                        <header>
+                            <strong>{{ $review->person }}</strong>
+                            <time datetime="{{ $review->created_at?->toDateString() }}">{{ $review->created_at?->translatedFormat('d F Y') }}</time>
+                        </header>
+                        @include('partials.stars', ['rating' => $review->rating])
+                        <p>{{ $review->comment }}</p>
+                    </div>
+                </article>
+            @endforeach
+            @if ($reviews->count() > 5)
+                <button type="button" class="btn secondary-button show-reviews">{{ __('Bütün değerlendirmeleri göster') }} ({{ $reviews->count() }})</button>
+            @endif
         </div>
-    @else
-        <div class="row">
-            <div class="col-lg-12 text-center">
-                {{ __('Henüz değerlendirme bulunmuyor') }}
-            </div>
-        </div>
-    @endif
-</div>
+    </div>
+@endif

@@ -1,5 +1,5 @@
-$primary-color: #cd5b7c;
-$seconday-color: #5df1de;
+$primary-color: var(--primary);
+$seconday-color: var(--secondary);
 
 .alert-bar{
     position: fixed;

@@ -87,7 +87,7 @@ $red: #e91414;
 }
 
 .modal-confirm .success {
-	background: #cd5b7c !important;
+	background: var(--primary) !important;
 }
 
 .modal-confirm .error {

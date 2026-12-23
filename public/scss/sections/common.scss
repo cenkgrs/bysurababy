@@ -1,4 +1,4 @@
-$primary-color: #cd5b7c;
+$primary-color: var(--primary);
 $shadow-color: #d5d5d5;
 
 html,body{
@@ -74,7 +74,7 @@ h4,h5,h6{
 
 .btn{
     background-color: $primary-color;
-    color: white;
+    color: var(--on-primary);
 }
 
 input:active{
@@ -95,7 +95,7 @@ textarea{
 
 .primary-button{
     background-color: $primary-color !important;
-    color: white !important;;
+    color: var(--on-primary) !important;
     font-weight: 500 !important;
     font-size: 1.6vh !important;
     font-size: 1rem !important;
@@ -114,9 +114,6 @@ textarea{
     color: $primary-color !important;
 }
 
-::-webkit-scrollbar {
-    display: none;
-}
 
 .bolded{font-weight: bold !important}
 

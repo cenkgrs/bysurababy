@@ -2,21 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SubCategories extends Model
 {
-    use HasFactory;
-
     protected $table = 'sub_categories';
 
-    public function category(){
-        return $this->belongsTo('App\Models\Categories', 'category_id');
-    }
+    protected $guarded = ['id'];
 
-    public function scopeRemoveCategory($query, $id)
+    public function category(): BelongsTo
     {
-        return $query->where('id', $id)->delete();
+        return $this->belongsTo(Categories::class, 'category_id');
     }
 }

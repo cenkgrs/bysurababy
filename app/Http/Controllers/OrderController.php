@@ -3,166 +3,147 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bookings;
-use App\Models\Products;
-
-use App\Helpers\Helper;
-
+use App\Services\Cargo\CargoTracker;
+use App\Services\Cart;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public function index(Request $request)
+    private const WITH = ['booking_items.product.category', 'billing', 'contact', 'cargo.carrier', 'returns.items.item', 'refunds', 'payments', 'invoices'];
+
+    public function __construct(private OrderService $orders) {}
+
+    public function index()
     {
-        if (!Auth::check()) {
-            return redirect()->route("products");
-        }
-
-        $bookings = Bookings::with('booking_items', 'billing', 'cargo')->where('user_id', Auth::id())->get();
-
-        if ($request->isMethod('post')) {
-            $input = $request->all();
-
-            $booking = Bookings::where('request_id', $input['request_id'])->first();
-            
-            if (isset($input['cancel'])) {
-                $booking->status = 5;
-                $booking->save();
-            } elseif (isset($input['refund'])) {
-                $booking->status = 6;
-                $booking->save();
-            }
-        }
-
-        foreach ($bookings as $booking) {
-            
-            $items = [];
-            $product_count = 0;
-
-            foreach ($booking->booking_items as $item) {
-                $product_count += $item->quantity;
-
-                $product = Products::where('id', $item->product_id)->first();
-
-                $items[] = [
-                    "name" => $product->name,
-                    "quantity" => $product->quantity,
-                    "photo" => $product->photo,
-                ];
-            }
-
-            $orders[] = [
-                "request_id" => $booking->request_id,
-                "products" => $items,
-                "total_price" => $booking->total_price,
-                "owner" => $booking->contact->name . ' ' . $booking->contact->surname,
-                "product_count" => $product_count,
-                "order_status" => Helper::getBookingStatus($booking->status),
-                "operation" => Helper::getBookingOperation($booking->status),
-                "humanized_date" => Helper::getHumanizedDate($booking->created_at),
-                "cancel_date" => $booking->cancel_date,
-                "created_at" => Helper::getHumanizedDate($booking->created_at, true),
-                "status_code" => $booking->status,
-                "cargo" => [
-                    "created_at" => !$booking->cargo ? null : $booking->cargo->cargo_date,
-                    "delivery_date" => !$booking->cargo ? null : $booking->cargo->delivery_date,
-                ]
-            ];
-
-        }
-
-        $data = [
-            "orders" => $orders ?? null,
-            "title" => __("Siparişlerim"),
-        ];
-
-        return view('user.orders.index', $data);
+        return view('user.orders.index', [
+            'orders' => Bookings::real()->with(self::WITH)->where('user_id', Auth::id())->latest('id')->paginate(10),
+            'title' => __('Siparişlerim'),
+        ]);
     }
 
-    public function order($request_id)
+    public function order(string $request_id)
     {
-        if (!Auth::check()) {
-            return redirect()->route("products");
+        $booking = Bookings::with(self::WITH)->where('request_id', $request_id)->where('user_id', Auth::id())->firstOrFail();
+
+        return $this->detail($booking);
+    }
+
+    /** Üyeliksiz erişim: bağlantıdaki anahtar doğru değilse sipariş yokmuş gibi davranılır. */
+    public function show(Request $request, Cart $cart, string $request_id, string $token)
+    {
+        $booking = $this->find($request_id, $token);
+        $completed = session('order_completed') === $request_id;
+
+        if (session('pending_order') === $request_id) {
+            if ($booking->status === Bookings::INCOMPLETE) {
+                session()->forget('pending_order');
+
+                return redirect()->route('booking')->with('error_message', __('Ödeme tamamlanamadı').': '.($booking->payments->last()?->error ?: __('işlem onaylanmadı')).' '.__('Sepetiniz duruyor, tekrar deneyebilirsiniz.'));
+            }
+
+            if ($booking->status !== Bookings::AWAITING_PAYMENT) {
+                session()->forget('pending_order');
+                $cart->clear();
+                $completed = true;
+            }
         }
 
-        $booking = Bookings::with('booking_items', 'billing', 'address')->where('request_id', $request_id)->first();
+        return $completed ? $this->finalize($booking) : $this->detail($booking);
+    }
 
-        $items = [];
-        $products = [];
+    private function finalize(Bookings $booking)
+    {
+        return view('booking.finalize.index', ['booking' => $booking, 'title' => __('Siparişiniz Alındı')]);
+    }
 
-        $product_count = 0;
+    private function detail(Bookings $booking)
+    {
+        $list = Auth::check() ? [__('Siparişlerim') => route('orders')] : [__('Sipariş Takip') => route('order.track')];
 
-        foreach ($booking->booking_items as $item) {
-            $product_count += $item->quantity;
+        return view('user.order_detail.index', [
+            'booking' => $booking,
+            'title' => __('Sipariş Detayı'),
+            'breadcrumbs' => $this->breadcrumbs($list + [$booking->order_no => $booking->public_url]),
+        ]);
+    }
 
-            $product = Products::where('id', $item->product_id)->first();
+    public function invoice(string $request_id, string $token)
+    {
+        $invoice = $this->find($request_id, $token)->invoice;
+        abort_unless($invoice?->state === 'issued', 404);
 
-            $items[] = [
-                "name" => $product->name,
-                "quantity" => $product->quantity,
-                "photo" => $product->id . ".jpg",
-            ];
+        return $invoice->response();
+    }
 
-            $products[] = [
-                "id" => $product->id,
-                "name" => $product->name,//ucwords(strtolower($product->name)),
-                "category" => $product->category->name,
-                "sub_category" => $product->sub_category->name,
-                "price" => $product->price->sale_price,
-                "quantity" => $product_count
-            ];
+    /** Sipariş sayfası açıkken kargo durumunu tazeler; değiştiyse sayfa yenilenir. */
+    public function cargo(CargoTracker $tracker, string $request_id, string $token)
+    {
+        $booking = $this->find($request_id, $token);
+        $tracker->refresh($booking);
+
+        return ['stamp' => $booking->refresh()->stamp];
+    }
+
+    public function cancel(string $request_id, string $token)
+    {
+        $booking = $this->find($request_id, $token);
+        $this->orders->cancel($booking, 'Müşteri');
+
+        return redirect()->to($booking->public_url)->with('success_message', $booking->refresh()->paid_at
+            ? __('Siparişiniz iptal edildi. Ödemeniz iade edilecek.')
+            : __('Siparişiniz iptal edildi.'));
+    }
+
+    public function returnForm(string $request_id, string $token)
+    {
+        $booking = $this->find($request_id, $token);
+
+        if (! $booking->canReturn()) {
+            return redirect()->to($booking->public_url)->with('error_message', __('Bu sipariş için iade talebi oluşturulamaz.'));
         }
 
-        $order = [
-            "request_id" => $booking->request_id,
-            "order_no" => $booking->order_no,
-            "products" => $products,
-            "total_price" => $booking->total_price,
-            "owner" => $booking->contact->name . ' ' . $booking->contact->surname,
-            "product_count" => $product_count,
-            "order_status" => Helper::getBookingStatus($booking->status),
-            "operation" => Helper::getBookingOperation($booking->status),
-            "humanized_date" => Helper::getHumanizedDate($booking->created_at),
-            "cancel_date" => Helper::getHumanizedDate($booking->cancel_date),
-            "created_at" => Helper::getHumanizedDate($booking->created_at, true),
-            "status_code" => $booking->status,
-            "delivery" => [
-                "address_name" => $booking->address ? $booking->address->address_name : null,
-                "address" => $booking->address ? $booking->address->address : null,
-                "name" => $booking->address ? $booking->address->name : null,
-                "city" => $booking->address ? $booking->address->city : null,
-                "district" => $booking->address ? $booking->address->district : null,
-            ],
-            "payment" => [
-                "total_price" => $booking->total_price,
-                "cargo_price" => $booking->cargo_price,
-                "free_cargo" => $booking->total_price > config('price.cargo.limit') ? __('%s TL ve Üzeri Kargo Bedava', config('price.cargo.limit')) : false
-            ],
-            "cargo" => [
-                "order_taken" => [
-                    "text" => __("Siparişiniz Alındı"),
-                    "status" => true
-                ],
-                "order_prepared" => [
-                    "text" => __("Siparişiniz Hazırlanıyor"),
-                    "status" => $booking->status >= 2 ? true : false
-                ],
-                "cargo_sent" => [
-                    "text" => __("Kargoya Verildi"),
-                    "status" => $booking->cargo ? true : false
-                ],
-                "finished" => [
-                    "text" => __("Teslim Edildi"),
-                    "status" => $booking->status == 4 ? true : false
-                ]
-            ]
-        ];
+        return view('user.order_return.index', ['booking' => $booking, 'title' => __('İade Talebi')]);
+    }
 
-        $data = [
-            "order" => $order,
-            "title" => __("Siparişlerim"),
-        ];
+    public function returnStore(Request $request, string $request_id, string $token)
+    {
+        $booking = $this->find($request_id, $token);
+        $input = $request->validate([
+            'quantity' => 'required|array',
+            'quantity.*' => 'nullable|integer|min:0',
+            'reason' => ['required', Rule::in(config('store.return_reasons'))],
+            'description' => 'nullable|string|max:1000',
+        ]);
 
-        return view('user.order_detail.index', $data);
+        $this->orders->requestReturn($booking, $input['quantity'], $input['reason'], $input['description'] ?? null);
+
+        return redirect()->to($booking->public_url)->with('success_message', __('İade talebiniz alındı. Sonucu e-posta ile bildireceğiz.'));
+    }
+
+    public function trackForm()
+    {
+        return view('user.order_track.index', ['title' => __('Sipariş Takip')]);
+    }
+
+    public function track(Request $request)
+    {
+        $input = $request->validate(['order_no' => 'required|string|max:20', 'email' => 'required|email']);
+        $booking = Bookings::real()->where('order_no', mb_strtoupper(trim($input['order_no']), 'UTF-8'))
+            ->whereHas('contact', fn ($q) => $q->where('email', $input['email']))->first();
+
+        return $booking
+            ? redirect()->to($booking->public_url)
+            : back()->withInput()->with('error_message', __('Bu bilgilerle eşleşen bir sipariş bulunamadı.'));
+    }
+
+    private function find(string $request_id, string $token): Bookings
+    {
+        $booking = Bookings::with(self::WITH)->where('request_id', $request_id)->first();
+        abort_unless($booking && $booking->public_token && hash_equals($booking->public_token, $token), 404);
+
+        return $booking;
     }
 }

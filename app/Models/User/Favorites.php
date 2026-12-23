@@ -2,47 +2,18 @@
 
 namespace App\Models\User;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Products;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Favorites extends Model
 {
-    use HasFactory;
-
     protected $table = 'favorites';
 
-    protected $fillable = ['product_id', 'user_id'];
+    protected $guarded = ['id'];
 
-    public function product() : \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function product(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Products', 'product_id', 'id');
+        return $this->belongsTo(Products::class, 'product_id');
     }
-
-    public static function getFavorites()
-    {
-        return static::with('product.colors', 'product.price')->where('user_id', Auth::id())->get();
-    }
-
-    public function scopeGetFavorite($query, $id)
-    {
-        return $query->where('id', $id)->first() ?? null;
-    }
-
-    public function scopeCheckFavorite($query, $id)
-    {
-        return $query->where('product_id', $id)->where('user_id', Auth::id())->first() ?? null;
-    }
-
-    public function scopeAddFavorite($query, $id)
-    {
-        return $query->create(['product_id' => $id, 'user_id' => Auth::id()]);
-    }
-
-    public function scopeRemoveFavorite($query, $id)
-    {
-        return $query->where('id', $id)->delete();
-    }
-
-
 }
