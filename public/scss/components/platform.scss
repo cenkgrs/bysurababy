@@ -2,6 +2,8 @@
 $shadow-color: #d5d5d5;
 $mobile: 1000px;
 
+/* Bootstrap'in hazır bağlantı mavisi yerine paletin rengi */
+a, a:hover{color: var(--primary)}
 .btn:hover{color: var(--on-primary)}
 .btn.primary-button:hover{filter: brightness(.93)}
 .btn.primary-button.disabled, .btn.primary-button:disabled{opacity: .55}

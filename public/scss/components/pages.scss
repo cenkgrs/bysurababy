@@ -100,7 +100,7 @@ $desktop: 992px;
     gap: .75rem;
     margin-bottom: 1.25rem;
     select{width: auto; min-width: 190px}
-    .filter-toggle{display: none; min-height: 44px; border: 1px solid #d3d2d8; background: #fff}
+    .filter-toggle{display: none; min-height: 44px; border: 1px solid #d3d2d8; background: #fff; &:hover{color: var(--ink)}}
 }
 .active-filters{
     display: flex;

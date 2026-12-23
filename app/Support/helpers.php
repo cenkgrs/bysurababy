@@ -21,7 +21,12 @@ if (! function_exists('money')) {
 if (! function_exists('upload_url')) {
     function upload_url(?string $path): ?string
     {
-        return $path ? asset('uploads/'.$path) : null;
+        if (! $path) {
+            return null;
+        }
+
+        // Örnek görsellerin adı değişmeden içeriği yenilenebilir; tarayıcı eskisini göstermesin.
+        return asset('uploads/'.$path).(str_starts_with($path, 'demo/') ? '?v='.@filemtime(public_path('uploads/'.$path)) : '');
     }
 }
 

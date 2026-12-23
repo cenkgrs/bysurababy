@@ -18833,6 +18833,11 @@ readers do not read off random characters that represent icons */
 }
 
 /* Platform sürümünde eklenen parçalar. Renkler panelde seçilen paletten gelir. */
+/* Bootstrap'in hazır bağlantı mavisi yerine paletin rengi */
+a, a:hover {
+  color: var(--primary);
+}
+
 .btn:hover {
   color: var(--on-primary);
 }
@@ -19606,6 +19611,8 @@ h5, .form-panel h5 {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--tint);
+}
+.banner, .banner:hover {
   color: var(--ink);
 }
 .banner img {
@@ -19616,7 +19623,7 @@ h5, .form-panel h5 {
   transition: transform 0.4s;
 }
 
-.banner-light {
+.banner-light, .banner-light:hover {
   color: #fff;
 }
 .banner-light .banner-text {
@@ -20211,6 +20218,9 @@ h5, .form-panel h5 {
   overflow: hidden;
   color: var(--ink);
 }
+.blog:hover {
+  color: var(--ink);
+}
 .blog .blog-image {
   border-radius: 0;
   margin: 0;
@@ -20755,6 +20765,9 @@ h5, .form-panel h5 {
   min-height: 44px;
   border: 1px solid #d3d2d8;
   background: #fff;
+}
+.list-bar .filter-toggle:hover {
+  color: var(--ink);
 }
 
 .active-filters {
