@@ -21428,6 +21428,143 @@ h5, .form-panel h5 {
   font-weight: 600;
 }
 
+/* iyzico anahtarı yokken açılan örnek kart ve 3D ekranı */
+.demo-payment {
+  min-height: 100vh;
+  background: var(--tint);
+}
+.demo-payment main {
+  padding: 2rem 1rem 3rem;
+}
+
+.demo-note {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: #fff4dc;
+  color: #5c4300;
+  text-align: center;
+  font-weight: 600;
+}
+
+.demo-card {
+  display: grid;
+  gap: 1rem;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 10px 30px #14233a1a;
+}
+.demo-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.demo-card header img {
+  max-height: 40px;
+  max-width: 160px;
+}
+.demo-card header strong {
+  font-size: 1.15rem;
+}
+.demo-card header strong i {
+  color: var(--primary);
+}
+.demo-card header span:has(b) {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.demo-card header b {
+  display: block;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.demo-card legend {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.demo-card .form-control {
+  margin-top: 0.3rem;
+}
+.demo-card .form-control[readonly] {
+  background: #f6f7f9;
+}
+.demo-card .facts {
+  margin: 0;
+}
+.demo-card > a, .demo-card .link-button {
+  justify-self: center;
+  color: var(--muted);
+  text-decoration: underline;
+}
+.demo-card p {
+  margin: 0;
+}
+.demo-card .demo-code {
+  text-align: center;
+  font-size: 1.5rem;
+  letter-spacing: 0.4em;
+  font-weight: 700;
+}
+
+.card-visual {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.7;
+  width: 100%;
+  max-width: 320px;
+  margin: 0.25rem auto;
+  padding: 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--dark), color-mix(in srgb, var(--primary) 60%, var(--dark)));
+  color: var(--on-dark);
+}
+.card-visual i {
+  font-size: 2rem;
+  line-height: 1;
+}
+.card-visual b {
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.card-visual span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+.card-visual small {
+  font-size: 0.9rem;
+}
+
+.demo-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.demo-secure {
+  text-align: center;
+  color: var(--muted);
+}
+.demo-secure i {
+  color: #1f8a4c;
+}
+
+.demo-hint {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: #fff4dc;
+  color: #5c4300;
+}
+
 /* Alışveriş adımları */
 .checkout-steps {
   display: flex;
@@ -21510,6 +21647,10 @@ h5, .form-panel h5 {
 }
 .order-success p {
   font-size: 1.1rem;
+}
+
+.order-success ~ .row {
+  margin-top: 2rem !important;
 }
 
 /* Hesabım */

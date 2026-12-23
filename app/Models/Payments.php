@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Payments\IyzicoSimulator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,6 +18,11 @@ class Payments extends Model
         'amount' => 'float',
         'paid_amount' => 'float',
     ];
+
+    public function getIsDemoAttribute(): bool
+    {
+        return str_starts_with((string) $this->token, IyzicoSimulator::PREFIX);
+    }
 
     public function booking(): BelongsTo
     {

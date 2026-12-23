@@ -35,6 +35,9 @@
                 @endif
                 @if (str_starts_with($section, 'iyzico'))
                     <p class="text-muted mb-2">iyzico panelindeki bildirim (webhook) ayarına yazılacak adres: <code>{{ route('payment.iyzico.webhook') }}</code><br>Zorunlu değildir; müşteri ödeme sonrası tarayıcıyı kapatırsa siparişin daha hızlı onaylanmasını sağlar.</p>
+                    @if (app(\App\Services\Payments\IyzicoGateway::class)->demo())
+                        <p class="alert alert-info">Anahtar girilmediği için kart ödemesi deneme modunda: müşteri örnek kart formunu ve 3D ekranını görür, para çekilmez. Anahtarları kaydettiğinizde gerçek iyzico ödemesi başlar.</p>
+                    @endif
                     <button class="btn btn-outline-primary btn-sm" form="test-iyzico">Kayıtlı anahtarları sına</button>
                 @endif
                 @if ($key === 'eposta')

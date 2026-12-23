@@ -12,6 +12,7 @@ use App\Models\Reviews;
 use App\Services\Analytics;
 use App\Services\Notifier;
 use App\Services\OrderService;
+use App\Services\Payments\IyzicoGateway;
 use App\Services\Payments\PaymentManager;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class DashboardController extends Controller
             'setup' => [
                 ['Logo ve renkleri seçin', (bool) setting('logo'), route('admin.settings', 'gorunum')],
                 ['Şirket ve iletişim bilgilerini girin', setting('company_title') && setting('contact_address') && setting('contact_phone'), route('admin.settings', 'genel')],
-                ['Ödeme yöntemini tanımlayın', (bool) $payments->available(100), route('admin.settings', 'odeme')],
+                ['Ödeme yöntemini tanımlayın', (bool) array_filter($payments->available(100), fn ($g) => ! ($g instanceof IyzicoGateway && $g->demo())), route('admin.settings', 'odeme')],
                 ['E-posta hesabını bağlayın', Notifier::configured(), route('admin.settings', 'eposta')],
                 ['Kendi ürünlerinizi ekleyin', Products::where('photo', 'not like', 'demo/%')->exists(), route('admin.products.addProduct')],
             ],

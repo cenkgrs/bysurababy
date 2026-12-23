@@ -226,6 +226,9 @@ return [
     // Kart ödemesi bu süre içinde tamamlanmazsa ayrılan stok serbest kalır (dakika).
     'payment_timeout' => 45,
 
+    // iyzico anahtarı yokken örnek kart ve 3D ekranı. Boşsa yalnızca yerel bilgisayarda açılır; yayındaki tanıtım sitesi için true yapılabilir.
+    'demo_payment' => env('DEMO_PAYMENT'),
+
     'iyzico' => [
         'live' => 'https://api.iyzipay.com',
         'sandbox' => 'https://sandbox-api.iyzipay.com',

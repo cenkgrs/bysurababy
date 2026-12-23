@@ -47,6 +47,8 @@ Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça ka
 
 Panelde anahtarları girip **Kayıtlı anahtarları sına** kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
 
+Anahtar girilmemişken yerel bilgisayarda (`localhost`, `*.test`) kart ödemesi deneme modunda açılır: örnek kart formu ve 3D ekranı gösterilir, para çekilmez, kart bilgisi alınmaz. Yayındaki sitede deneme modu kapalıdır ve anahtar yoksa kart seçeneği görünmez. Yayındaki bir tanıtım sitesinde açmak için `.env` dosyasına `DEMO_PAYMENT=true` yazın; gerçek mağazada kullanmayın.
+
 ## Yerelde çalıştırma (XAMPP)
 
 ```apache

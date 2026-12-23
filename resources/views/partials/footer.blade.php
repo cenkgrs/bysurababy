@@ -50,7 +50,7 @@
                         <a href="{{ route('seo', 'gizlilik-ve-kvkk') }}">{{ __('Gizlilik ve KVKK') }}</a>
                         <a href="{{ route('seo', 'cerez-politikasi') }}">{{ __('Çerez Politikası') }}</a>
                     </p>
-                    @if (isset(app(\App\Services\Payments\PaymentManager::class)->available(1)['iyzico']))
+                    @if (setting('iyzico_enabled') && setting('iyzico_api_key') && setting('iyzico_secret_key'))
                         <p class="footer-cards"><i class="fa fa-cc-visa" title="Visa"></i> <i class="fa fa-cc-mastercard" title="Mastercard"></i> <small>{{ __('iyzico ile güvenli ödeme') }}</small></p>
                     @endif
                     <p class="copyright">{{ setting('store_name') }} © {{ date('Y') }}</p>

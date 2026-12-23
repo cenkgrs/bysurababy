@@ -7,6 +7,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DemoPaymentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\OrderController;
@@ -65,6 +66,13 @@ Route::middleware('throttle:5,1,mesaj')->group(function () {
 // Ödeme
 Route::get('/booking', [BookingController::class, 'form'])->name('booking');
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:15,1,odeme')->name('booking.store');
+
+// iyzico anahtarı yokken örnek kart ve 3D ekranı (bkz. IyzicoSimulator::allowed)
+Route::middleware('throttle:60,1,deneme-odeme')->group(function () {
+    Route::get('/odeme/deneme/{token}', [DemoPaymentController::class, 'card'])->name('payment.demo');
+    Route::post('/odeme/deneme/{token}', [DemoPaymentController::class, 'secure'])->name('payment.demo.secure');
+    Route::post('/odeme/deneme/{token}/sonuc', [DemoPaymentController::class, 'finish'])->name('payment.demo.finish');
+});
 
 // Siparişe üyeliksiz erişim: bağlantıdaki anahtar siparişe özeldir.
 Route::get('/siparis/{request_id}/{token}', [OrderController::class, 'show'])->name('order.public');

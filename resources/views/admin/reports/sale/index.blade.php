@@ -106,6 +106,7 @@
                     <p>
                         <b>{{ $label($payment->method) }}</b>: {{ ['paid' => 'Ödendi', 'pending' => 'Bekliyor', 'failed' => 'Başarısız'][$payment->status] ?? $payment->status }},
                         {{ money($payment->paid_amount ?? $payment->amount) }} ₺
+                        @if ($payment->is_demo) <span class="badge bg-warning text-dark">Deneme, para çekilmedi</span> @endif
                         @if ($payment->installment > 1) ({{ $payment->installment }} taksit) @endif
                         @if ($payment->card)<br><small class="text-muted">{{ $payment->card }}</small>@endif
                         @if ($payment->payment_id)<br><small class="text-muted">iyzico ödeme no: {{ $payment->payment_id }}</small>@endif

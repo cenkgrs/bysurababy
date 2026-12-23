@@ -20,12 +20,25 @@ class IyzicoGateway implements PaymentGateway
 
     public function description(): string
     {
-        return 'iyzico güvenli ödeme sayfasında 3D Secure ile ödeyin.';
+        return $this->demo()
+            ? 'Deneme modu: örnek kart formu ve 3D ekranı açılır, para çekilmez.'
+            : 'iyzico güvenli ödeme sayfasında 3D Secure ile ödeyin.';
     }
 
     public function available(float $total): bool
     {
-        return setting('iyzico_enabled') && setting('iyzico_api_key') && setting('iyzico_secret_key') && $total > 0;
+        return setting('iyzico_enabled') && ($this->configured() || $this->demo()) && $total > 0;
+    }
+
+    private function configured(): bool
+    {
+        return setting('iyzico_api_key') && setting('iyzico_secret_key');
+    }
+
+    /** Anahtarlar girildiği anda deneme modu kapanır. */
+    public function demo(): bool
+    {
+        return ! setting('iyzico_api_key') && ! setting('iyzico_secret_key') && IyzicoSimulator::allowed();
     }
 
     public function fee(): float
@@ -38,8 +51,13 @@ class IyzicoGateway implements PaymentGateway
         return true;
     }
 
-    public function client(): IyzicoClient
+    /** Deneme ödemesi, sonradan anahtar girilse bile gerçek iyzico'ya sorulmaz; gerçek ödeme de deneme servisine. */
+    public function client(?Payments $payment = null): IyzicoClient
     {
+        if ($payment ? $payment->is_demo : $this->demo()) {
+            return new IyzicoSimulator;
+        }
+
         $mode = setting('iyzico_mode') === 'sandbox' ? 'sandbox' : 'live';
 
         return new IyzicoClient((string) setting('iyzico_api_key'), (string) setting('iyzico_secret_key'), config("store.iyzico.$mode"));
@@ -70,7 +88,11 @@ class IyzicoGateway implements PaymentGateway
      */
     public function result(Payments $payment): array
     {
-        $client = $this->client();
+        if ($payment->is_demo && ! IyzicoSimulator::allowed()) {
+            return ['state' => 'failed', 'error' => 'Deneme modu kapalı.', 'data' => []];
+        }
+
+        $client = $this->client($payment);
         $r = $client->post('/payment/iyzipos/checkoutform/auth/ecom/detail/', [
             'locale' => 'tr',
             'conversationId' => $payment->request_id,
@@ -122,7 +144,7 @@ class IyzicoGateway implements PaymentGateway
             return new RefundResult('manual', $amount, note: 'Kart ödemesi kaydı bulunamadı; iyzico panelinden iade edin.');
         }
 
-        $client = $this->client();
+        $client = $this->client($payment);
         $transactions = $payment->transactions ?? [];
         $untouched = ! collect($transactions)->contains(fn ($t) => ($t['refunded'] ?? 0) > 0);
 
