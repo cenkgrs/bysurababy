@@ -1,21 +1,23 @@
 @extends('admin.index', ['title' => 'Kargo Firmaları'])
 
+@section('page-intro', 'Firmadan aldığınız web servis bilgilerini girince kargo hareketleri siparişlerde kendiliğinden görünür. Bilgisi girilmeyen firmada müşteri yalnızca takip bağlantısını görür.')
+
 @section('content')
-    <p class="text-muted mb-3">Firmadan aldığınız web servis bilgilerini girince kargo hareketleri siparişlerde kendiliğinden görünür. Bilgisi girilmeyen firmada müşteri yalnızca takip bağlantısını görür.</p>
-    <x-panel title="Kargo Firmaları" icon="mdi-truck-outline">
         @foreach ($carriers->concat([null]) as $carrier)
             @php($mine = old('id') == $carrier?->id && old('name') !== null)
-            <details class="carrier" @if ($mine || session('carrier') === $carrier?->id && $carrier) open @endif>
+            <details class="fold carrier" @if ($mine || session('carrier') === $carrier?->id && $carrier) open @endif>
                 <summary>
-                    {{ $carrier?->name ?? 'Yeni firma ekle' }}
+                    <span class="fold-icon">@if ($carrier){{ mb_strtoupper(mb_substr($carrier->name, 0, 1)) }}@else<i class="mdi mdi-plus" aria-hidden="true"></i>@endif</span>
+                    <b>{{ $carrier?->name ?? 'Yeni firma ekle' }}</b>
                     @if ($carrier)
-                        <span class="badge {{ $carrier->connected ? 'badge-success' : 'badge-secondary' }}">{{ ! $carrier->status ? 'Kapalı' : ($carrier->connected ? 'Takip bağlı' : ($carrier->driver ? 'Bilgi girilmedi' : 'Yalnızca bağlantı')) }}</span>
+                        <span class="badge {{ $carrier->status && $carrier->connected ? 'badge-success' : 'badge-secondary' }}">{{ ! $carrier->status ? 'Kapalı' : ($carrier->connected ? 'Takip bağlı' : ($carrier->driver ? 'Bilgi girilmedi' : 'Yalnızca bağlantı')) }}</span>
                     @endif
+                    <i class="mdi mdi-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <form method="post" action="{{ route('admin.carriers.save') }}">
                     @csrf
                     @if ($carrier)<input type="hidden" name="id" value="{{ $carrier->id }}">@endif
-                    <div class="row g-3">
+                    <div class="row">
                         <label class="col-md-4">Firma adı
                             <input class="form-control" name="name" value="{{ $mine ? old('name') : $carrier?->name }}" maxlength="100" required>
                         </label>
@@ -34,7 +36,7 @@
                     @foreach ($drivers as $key => $driver)
                         <fieldset data-driver="{{ $key }}" @if ($carrier?->driver !== $key) hidden disabled @endif>
                             <p class="text-muted">{{ $driver['help'] }}</p>
-                            <div class="row g-3 mt-0">
+                            <div class="row">
                                 @foreach ($driver['fields'] as $field => [$label, $secret])
                                     @php($saved = $carrier?->driver === $key ? ($carrier->secrets[$field] ?? '') : '')
                                     <label class="col-md-4">{{ $label }}
@@ -46,7 +48,7 @@
                     @endforeach
                     <div class="carrier-save">
                         <button class="btn btn-primary">{{ $carrier ? 'Kaydet' : 'Ekle' }}</button>
-                        <label class="mb-0"><input type="checkbox" name="status" value="1" @checked($carrier?->status ?? true)> Aktif</label>
+                        <label class="check"><input type="checkbox" name="status" value="1" @checked($carrier?->status ?? true)> Aktif</label>
                     </div>
                 </form>
                 @if ($carrier?->connected)
@@ -58,5 +60,4 @@
                 @endif
             </details>
         @endforeach
-    </x-panel>
 @endsection

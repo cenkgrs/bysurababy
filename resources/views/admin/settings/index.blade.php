@@ -1,8 +1,10 @@
 @extends('admin.index', ['title' => $group['title']])
 
-@section('content')
-    <p class="text-muted intro">{{ $group['intro'] }}</p>
+@section('page-intro', $group['intro'])
 
+@section('content')
+    <div class="with-tabs">
+    @include('admin.partials.settings_nav')
     <form method="post" action="{{ route('admin.settings.save', $key) }}" enctype="multipart/form-data" id="settings-form">
         @csrf
 
@@ -46,8 +48,9 @@
             </x-panel>
         @endforeach
 
-        <button class="btn btn-primary mb-4">Kaydet</button>
+        <div class="save-bar"><button class="btn btn-primary">Kaydet</button></div>
     </form>
+    </div>
 
     @foreach (['iyzico', 'eposta'] as $service)
         <form method="post" action="{{ route('admin.settings.test', $service) }}" id="test-{{ $service }}">@csrf</form>

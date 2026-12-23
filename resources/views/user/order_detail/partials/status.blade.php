@@ -57,8 +57,21 @@
         </ol>
     @endif
 
-    @if ($booking->cargo?->tracking_no && ! $booking->cargo->movements)
-        <p class="order-cargo"><i class="mdi mdi-truck-outline" aria-hidden="true"></i> {{ $booking->cargo->carrier?->name }} {{ __('takip no') }}: <b>{{ $booking->cargo->tracking_no }}</b></p>
+    @if (in_array($s, [Bookings::SHIPPED, Bookings::DELIVERED]) && $booking->cargo?->status_text)
+        <div class="order-cargo">
+            <i class="mdi mdi-truck-outline" aria-hidden="true"></i>
+            <div>
+                <small>{{ __('Kargo Durumu') }}</small>
+                <b>{{ __($booking->cargo->status_text) }}</b>
+                <span>{{ $booking->cargo->status_detail }}@if ($booking->cargo->tracking_no) · {{ __('takip no') }}: {{ $booking->cargo->tracking_no }}@endif</span>
+            </div>
+            @if ($booking->cargo->movements)
+                <span class="tag {{ $booking->cargo->tone }}">{{ __(config("cargo.states.{$booking->cargo->state}")) }}</span>
+                <a href="#kargo-hareketleri">{{ __('Bütün hareketler') }}</a>
+            @endif
+        </div>
+    @elseif ($booking->cargo?->tracking_no)
+        <p class="order-cargo"><i class="mdi mdi-truck-outline" aria-hidden="true"></i> <span>{{ $booking->cargo->carrier?->name }} {{ __('takip no') }}: <b>{{ $booking->cargo->tracking_no }}</b></span></p>
     @endif
 
     <dl class="order-meta">

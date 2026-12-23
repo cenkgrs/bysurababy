@@ -1,29 +1,29 @@
 @extends('admin.index', ['title' => 'Üyeler'])
 
+@section('page-actions')
+    <form method="get" class="inline-form">
+        <input class="form-control" type="search" name="q" value="{{ request('q') }}" placeholder="İsim veya e-posta" aria-label="Üye ara">
+        <button class="btn btn-light">Ara</button>
+    </form>
+@endsection
+
 @section('content')
-    <x-panel title="Üyeler" icon="mdi-account" table>
-        <x-slot:actions>
-            <form method="get" class="d-flex">
-                <input class="form-control form-control-sm mr-2" type="search" name="q" value="{{ request('q') }}" placeholder="İsim veya e-posta" aria-label="Üye ara">
-                <button class="btn btn-sm btn-primary">Ara</button>
-            </form>
-        </x-slot:actions>
+    <x-panel table>
         <table>
-            <thead><tr><th>ID</th><th>İsim</th><th>E-posta</th><th>Telefon</th><th>Üyelik Tarihi</th></tr></thead>
+            <thead><tr><th>İsim</th><th>E-posta</th><th>Telefon</th><th>Üyelik Tarihi</th></tr></thead>
             <tbody>
                 @forelse ($users as $user)
                     <tr>
-                        <td data-label="ID">{{ $user->id }}</td>
-                        <td data-label="İsim">{{ $user->name }}</td>
+                        <td data-label="İsim"><div class="item"><span class="avatar">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span><b>{{ $user->name }}</b></div></td>
                         <td data-label="E-posta">{{ $user->email }}</td>
                         <td data-label="Telefon">{{ $user->phone }}</td>
                         <td data-label="Üyelik Tarihi">{{ $user->created_at?->format('d.m.Y') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5">Üye bulunamadı.</td></tr>
+                    <tr><td colspan="4" class="empty">Üye bulunamadı.</td></tr>
                 @endforelse
             </tbody>
         </table>
-        <div class="p-3">{{ $users->links() }}</div>
+        {{ $users->links() }}
     </x-panel>
 @endsection

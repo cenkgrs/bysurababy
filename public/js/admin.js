@@ -4,10 +4,10 @@ jQuery(function ($) {
     const token = $('meta[name="csrf-token"]').attr('content');
 
     $('.menu-toggle').on('click', e => { e.stopPropagation(); $('body').toggleClass('menu-open'); });
-    $('.main-section').on('click', () => $('body').removeClass('menu-open'));
-
-    const active = document.querySelector('.menu-list .active');
-    if (active) active.scrollIntoView({ block: 'nearest' });
+    $(document).on('click', e => {
+        if (!$(e.target).closest('.aside').length) $('body').removeClass('menu-open');
+        if (!$(e.target).closest('.user-menu').length) $('.user-menu').prop('open', false);
+    });
 
     // Onay isteyen form ve düğmeler; çift tıklama aynı işlemi iki kez göndermez.
     $(document).on('submit', 'form', function (e) {
@@ -76,7 +76,7 @@ jQuery(function ($) {
 
     /* Grafikler */
     if (window.Chart) {
-        const INK = '#52514e', GRID = '#e8e7e4', SERIES = '#257de0';
+        const INK = '#52514e', GRID = '#e8e7e4', SERIES = '#2456d3';
         const shortDay = d => d.slice(8) + '.' + d.slice(5, 7);
         $('canvas[data-chart]').each(function () {
             const $c = $(this), type = $c.data('chart'), days = $c.data('days'), isMoney = !!$c.data('money');
@@ -85,7 +85,7 @@ jQuery(function ($) {
                 type,
                 data: { labels: days, datasets: [{
                     label: $c.data('label'), data: $c.data('values'), borderColor: SERIES, borderWidth: type === 'line' ? 2 : 0,
-                    backgroundColor: type === 'line' ? 'rgba(37,125,224,.1)' : SERIES, fill: true, borderJoinStyle: 'round', borderCapStyle: 'round',
+                    backgroundColor: type === 'line' ? 'rgba(36,86,211,.1)' : SERIES, fill: true, borderJoinStyle: 'round', borderCapStyle: 'round',
                     maxBarThickness: 24, borderRadius: { topLeft: 4, topRight: 4 }, categoryPercentage: .9, barPercentage: .85,
                     pointRadius: days.length > 1 ? 0 : 4, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBackgroundColor: SERIES, pointBackgroundColor: SERIES,
                 }] },

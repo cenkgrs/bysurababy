@@ -29,6 +29,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard.index', [
             'report' => $analytics->report($today->subDays(29), $today),
+            'previous' => $analytics->report($today->subDays(59), $today->subDays(30)),
             'todo' => array_filter([
                 ['Hazırlanacak sipariş', Bookings::where('status', Bookings::RECEIVED)->count(), route('admin.reports.sales', ['status' => Bookings::RECEIVED]), 'mdi-package-variant'],
                 ['Havale bekleyen sipariş', Bookings::where('status', Bookings::AWAITING_PAYMENT)->where('payment_method', 'bank')->count(), route('admin.reports.sales', ['status' => Bookings::AWAITING_PAYMENT]), 'mdi-bank'],
@@ -45,7 +46,7 @@ class DashboardController extends Controller
                 ['E-posta hesabını bağlayın', Notifier::configured(), route('admin.settings', 'eposta')],
                 ['Kendi ürünlerinizi ekleyin', Products::where('photo', 'not like', 'demo/%')->exists(), route('admin.products.addProduct')],
             ],
-            'latest' => Bookings::real()->with('contact')->latest('id')->take(6)->get(),
+            'latest' => Bookings::real()->with('contact', 'booking_items', 'cargo.carrier')->latest('id')->take(6)->get(),
         ]);
     }
 

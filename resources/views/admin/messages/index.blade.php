@@ -1,9 +1,10 @@
 @extends('admin.index', ['title' => 'Mesajlar'])
 
 @section('content')
-    <x-panel title="Mesajlar" icon="mdi-email-outline">
+    <x-panel>
         @forelse ($messages as $message)
-            <article class="return d-flex justify-content-between">
+            <article class="entry">
+                <span class="avatar">{{ mb_strtoupper(mb_substr($message->name, 0, 1)) }}</span>
                 <div>
                     <b>{{ $message->name }}</b>
                     @unless ($message->read_at)<span class="badge badge-primary">Yeni</span>@endunless
@@ -17,7 +18,7 @@
                 </form>
             </article>
         @empty
-            <p class="mb-0">Henüz mesaj yok.</p>
+            <p class="empty">Henüz mesaj yok.</p>
         @endforelse
         {{ $messages->links() }}
     </x-panel>

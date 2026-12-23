@@ -170,7 +170,7 @@ class IyzicoTest extends TestCase
     {
         $product = $this->product(33.33, 5);
         $booking = $this->pay([$product->id => 3]);
-        $this->operate($booking, 'ship');
+        $this->operate($booking, 'ship', ['carrier_id' => 'none']);
         $this->operate($booking, 'deliver');
         $item = $booking->booking_items->first();
         $url = route('order.return.store', [$booking->request_id, $booking->public_token]);

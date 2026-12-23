@@ -1,9 +1,9 @@
 @php($cargo = $booking->cargo)
 @if ($cargo?->movements)
-    <section class="order-card">
+    <section class="order-card" id="kargo-hareketleri">
         <h3>
             <i class="mdi mdi-truck-outline" aria-hidden="true"></i> {{ __('Kargo Hareketleri') }}
-            <span class="tag {{ ['delivered' => 'good', 'failed' => 'wait', 'returned' => 'wait', 'cancelled' => 'bad'][$cargo->state] ?? '' }}">{{ __(config("cargo.states.$cargo->state")) }}</span>
+            <span class="tag {{ $cargo->tone }}">{{ __(config("cargo.states.$cargo->state")) }}</span>
         </h3>
         <p class="cargo-no">{{ $cargo->carrier?->name }} @if ($cargo->tracking_no)· {{ __('takip no') }}: <b>{{ $cargo->tracking_no }}</b>@endif</p>
         <ol class="cargo-moves">
@@ -16,6 +16,6 @@
         </ol>
     </section>
 @endif
-@if ($booking->status === \App\Models\Bookings::SHIPPED && $cargo?->carrier?->connected)
-    <div hidden data-cargo="{{ route('order.cargo', [$booking->request_id, $booking->public_token]) }}"></div>
+@if (in_array($booking->status, [\App\Models\Bookings::RECEIVED, \App\Models\Bookings::PREPARING, \App\Models\Bookings::SHIPPED]))
+    <div hidden data-stamp="{{ $booking->stamp }}" data-cargo="{{ route('order.cargo', [$booking->request_id, $booking->public_token]) }}"></div>
 @endif

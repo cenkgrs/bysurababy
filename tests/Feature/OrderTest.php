@@ -31,7 +31,7 @@ class OrderTest extends TestCase
         $this->operate($booking, 'paid')->assertSessionHas('error_message');
         $this->operate($booking, 'prepare');
         $this->operate($booking, 'deliver')->assertSessionHas('error_message');
-        $this->operate($booking, 'ship', ['tracking_no' => '123']);
+        $this->operate($booking, 'ship', ['carrier_id' => 'none', 'tracking_no' => '123']);
         $this->operate($booking, 'cancel')->assertSessionHas('error_message');
         $this->operate($booking, 'deliver');
         $this->assertSame(Bookings::DELIVERED, $booking->refresh()->status);
@@ -53,7 +53,7 @@ class OrderTest extends TestCase
         $this->checkout([$this->product()->id => 1]);
         $booking = $this->lastOrder();
         foreach (['paid', 'ship', 'deliver'] as $operation) {
-            $this->operate($booking, $operation);
+            $this->operate($booking, $operation, ['carrier_id' => 'none']);
         }
         $this->assertTrue($booking->fresh()->canReturn());
         $this->travel(15)->days();
@@ -125,7 +125,7 @@ class OrderTest extends TestCase
 
         $this->checkout([$product->id => 1], ['payment_method' => 'cod']);
         $booking = $this->lastOrder();
-        $this->operate($booking, 'ship');
+        $this->operate($booking, 'ship', ['carrier_id' => 'none']);
         $this->operate($booking, 'deliver');
         $this->actingAs($user)->post(route('addReviewPost', $product->id), ['rating' => 5, 'comment' => 'Çok beğendim']);
         $this->assertDatabaseCount('reviews', 1);

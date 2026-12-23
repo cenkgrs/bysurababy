@@ -21,7 +21,7 @@ class ReportsController extends Controller
     {
         $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d']);
 
-        return Bookings::with('booking_items', 'contact', 'user')
+        return Bookings::with('booking_items', 'contact', 'user', 'cargo.carrier')
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->integer('status')), fn ($q) => $q->real())
             ->when($request->filled('method'), fn ($q) => $q->where('payment_method', $request->input('method')))
             ->when($request->filled('from'), fn ($q) => $q->where('created_at', '>=', $request->input('from').' 00:00:00'))
@@ -84,10 +84,10 @@ class ReportsController extends Controller
                 break;
             case 'ship':
                 $input = $request->validate([
-                    'carrier_id' => ['nullable', Rule::exists('carriers', 'id')],
+                    'carrier_id' => $request->input('carrier_id') === 'none' ? 'required' : ['required', Rule::exists('carriers', 'id')],
                     'tracking_no' => 'nullable|string|max:100',
-                ]);
-                $this->orders->ship($booking, $input['carrier_id'] ?? null, $input['tracking_no'] ?? null, $actor);
+                ], ['carrier_id.required' => 'Kargo firmasını seçin.']);
+                $this->orders->ship($booking, $input['carrier_id'] === 'none' ? null : (int) $input['carrier_id'], $input['tracking_no'] ?? null, $actor);
                 break;
             case 'cargo':
                 $changed = app(CargoTracker::class)->refresh($booking, true);

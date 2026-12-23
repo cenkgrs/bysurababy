@@ -2,7 +2,7 @@
 
 @section('content')
     @if ($refunds->isNotEmpty())
-        <x-panel title="Bekleyen para iadeleri" icon="mdi-cash-refund">
+        <x-panel title="Bekleyen para iadeleri">
             @foreach ($refunds as $refund)
                 <a href="{{ route('admin.reports.sale', $refund->request_id) }}">Siparişi aç</a>
                 @include('admin.returns.refund')
@@ -10,7 +10,7 @@
         </x-panel>
     @endif
 
-    <x-panel title="İade talepleri" icon="mdi-keyboard-return">
+    <x-panel title="İade talepleri">
         @forelse ($returns as $return)
             <article class="return">
                 <div class="row">
@@ -39,18 +39,18 @@
                             </form>
                             <form class="mt-3" method="post" action="{{ route('admin.returns.operate', $return->id) }}" data-confirm="Ürün elinize ulaştı ve kontrol edildi mi? Para iadesi başlatılır.">
                                 @csrf
-                                <label class="mr-3"><input type="checkbox" name="restock" value="1" checked> Stoğa geri ekle</label>
+                                <label class="check mr-3"><input type="checkbox" name="restock" value="1" checked> Stoğa geri ekle</label>
                                 @if ($return->booking->cargo_price + $return->booking->payment_fee > 0)
-                                    <label class="mr-3"><input type="checkbox" name="refund_cargo" value="1"> Kargo ve hizmet bedelini de iade et ({{ money($return->booking->cargo_price + $return->booking->payment_fee) }} ₺)</label>
+                                    <label class="check mr-3"><input type="checkbox" name="refund_cargo" value="1"> Kargo ve hizmet bedelini de iade et ({{ money($return->booking->cargo_price + $return->booking->payment_fee) }} ₺)</label>
                                 @endif
-                                <br><button class="btn btn-success btn-sm" name="operation" value="complete">Ürün Geldi, Parayı İade Et</button>
+                                <div><button class="btn btn-success btn-sm" name="operation" value="complete">Ürün Geldi, Parayı İade Et</button></div>
                             </form>
                         </div>
                     @endif
                 </div>
             </article>
         @empty
-            <p class="mb-0">İade talebi yok.</p>
+            <p class="empty">İade talebi yok.</p>
         @endforelse
         {{ $returns->links() }}
     </x-panel>

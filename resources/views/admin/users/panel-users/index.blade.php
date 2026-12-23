@@ -1,7 +1,10 @@
 @extends('admin.index', ['title' => 'Panel Kullanıcıları'])
 
 @section('content')
-    <x-panel title="Panel Kullanıcıları" icon="mdi-account-key-outline" table>
+    <div class="with-tabs">
+    @include('admin.partials.settings_nav')
+    <div>
+    <x-panel title="Panel Kullanıcıları" table>
         <table>
             <thead><tr><th>İsim</th><th>E-posta</th><th></th></tr></thead>
             <tbody>
@@ -24,7 +27,7 @@
 
     <div class="row">
         <div class="col-lg-6">
-            <x-panel title="Kullanıcı Ekle" icon="mdi-account-plus-outline">
+            <x-panel title="Kullanıcı Ekle">
                 <form method="post" action="{{ route('admin.panelUsers.add') }}">
                     @csrf
                     <x-field name="name" label="İsim" required />
@@ -35,7 +38,7 @@
             </x-panel>
         </div>
         <div class="col-lg-6">
-            <x-panel title="Şifremi Değiştir" icon="mdi-lock-outline">
+            <x-panel title="Şifremi Değiştir">
                 <form method="post" action="{{ route('admin.panelUsers.password') }}">
                     @csrf
                     <x-field name="current_password" label="Mevcut şifre" type="password" autocomplete="current-password" required />
@@ -45,5 +48,7 @@
                 </form>
             </x-panel>
         </div>
+    </div>
+    </div>
     </div>
 @endsection

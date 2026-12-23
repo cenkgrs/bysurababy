@@ -1,15 +1,15 @@
 @extends('admin.index', ['title' => 'Blog'])
 
+@section('page-actions')<a class="btn btn-primary" href="{{ route('admin.blogs.add') }}">Yazı Ekle</a>@endsection
+
 @section('content')
-    <x-panel title="Blog Yazıları" icon="mdi-text-box-multiple" table>
-        <x-slot:actions><a class="btn btn-primary btn-sm" href="{{ route('admin.blogs.add') }}">Yazı Ekle</a></x-slot:actions>
+    <x-panel table>
         <table>
-            <thead><tr><th></th><th>Başlık</th><th>Adres</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+            <thead><tr><th>Başlık</th><th>Adres</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
             <tbody>
                 @forelse ($blogs as $blog)
                     <tr>
-                        <td>@if ($blog->image_url)<img class="thumb" src="{{ $blog->image_url }}" alt="">@endif</td>
-                        <td data-label="Başlık">{{ $blog->title }}</td>
+                        <td data-label="Başlık"><div class="item">@if ($blog->image_url)<img class="thumb" src="{{ $blog->image_url }}" alt="">@endif<b>{{ $blog->title }}</b></div></td>
                         <td data-label="Adres">{{ $blog->slug }}</td>
                         <td data-label="Tarih">{{ $blog->created_at?->format('d.m.Y') }}</td>
                         <td data-label="Durum"><span class="badge badge-{{ $blog->status ? 'success' : 'secondary' }}">{{ $blog->status ? 'Yayında' : 'Taslak' }}</span></td>
@@ -19,7 +19,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">Henüz yazı yok.</td></tr>
+                    <tr><td colspan="6" class="empty">Henüz yazı yok.</td></tr>
                 @endforelse
             </tbody>
         </table>

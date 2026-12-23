@@ -1,73 +1,76 @@
-@extends('admin.index', ['title' => $product->exists ? $product->name : 'Ürün Ekle'])
+@extends('admin.index', ['title' => $product->exists ? $product->name : 'Ürün Ekle', 'back' => ['Ürünler', route('admin.products')]])
 @include('admin.partials.editor')
 @php($colors = collect(config('store.colors'))->map(fn ($c) => $c[0])->all())
 @php($size = setting('size_label'))
 
+@if ($product->exists)
+    @section('page-tag')<span class="badge badge-{{ $product->status ? 'success' : 'secondary' }}">{{ $product->status ? 'Aktif' : 'Pasif' }}</span>@endsection
+    @section('page-actions')<a class="btn btn-light" href="{{ route('product', $product->id) }}" target="_blank"><i class="mdi mdi-open-in-new" aria-hidden="true"></i> Sitede gör</a>@endsection
+@endif
+
 @section('content')
     <form action="{{ $product->exists ? route('admin.products.update', $product->id) : route('admin.products.store') }}" method="post" enctype="multipart/form-data">
         @csrf
-        <x-panel title="Genel Bilgiler" icon="mdi-square-edit-outline">
-            @if ($product->exists)
-                <x-slot:actions><a href="{{ route('product', $product->id) }}" target="_blank">Sitede gör</a></x-slot:actions>
-            @endif
-            <div class="row">
-                <div class="col-lg-6"><x-field name="name" label="Ürün ismi" :value="$product->name" required /></div>
-                <div class="col-lg-3"><x-field name="code" label="Ürün kodu" :value="$product->code" required /></div>
-                <div class="col-lg-3"><x-field name="status" label="Durum" :value="$product->status" :options="[1 => 'Aktif', 0 => 'Pasif']" /></div>
-                <div class="col-lg-3"><x-field name="category" id="category" label="Kategori" :value="$product->category_id" :options="$categories->pluck('name', 'id')->all()" required><option value="">Seçin</option></x-field></div>
-                <div class="col-lg-3">
-                    <div class="form-group">
-                        <label for="sub_category">Alt kategori</label>
-                        <select class="form-control" name="sub_category" id="sub_category">
-                            <option value="">Yok</option>
-                            @foreach ($sub_categories as $sub)
-                                <option value="{{ $sub->id }}" data-category="{{ $sub->category_id }}" @selected(old('sub_category', $product->sub_category_id) == $sub->id)>{{ $sub->name }}</option>
-                            @endforeach
-                        </select>
+        <div class="cols-2-1">
+            <div>
+                <x-panel title="Genel Bilgiler">
+                    <div class="row">
+                        <div class="col-md-8"><x-field name="name" label="Ürün ismi" :value="$product->name" required /></div>
+                        <div class="col-md-4"><x-field name="code" label="Ürün kodu" :value="$product->code" required /></div>
                     </div>
-                </div>
-                <div class="col-lg-2"><x-field name="color" label="Renk" :value="$product->color" :options="['' => 'Yok'] + $colors" /></div>
-                <div class="col-lg-2"><x-field name="age" :label="$size" :value="$product->age" /></div>
-                @if (setting('show_gender'))
-                    <div class="col-lg-2"><x-field name="gender" label="Cinsiyet" :value="$product->gender" :options="['' => 'Yok'] + \App\Models\Products::genders()" /></div>
-                @elseif ($product->gender)
-                    <input type="hidden" name="gender" value="{{ $product->gender }}">
-                @endif
+                    <x-field name="short_description" label="Kısa açıklama" type="textarea" rows="2" maxlength="500" :value="$product->short_description" />
+                    <x-field name="description" label="Açıklama" type="textarea" class="form-control editor" rows="8" :value="$product->description" />
+                </x-panel>
             </div>
-            @if ($categories->isEmpty())
-                <div class="alert alert-warning">Önce <a href="{{ route('admin.mainCategories') }}">bir kategori ekleyin</a>.</div>
-            @endif
-        </x-panel>
-
-        <x-panel title="Fiyat ve Stok" icon="mdi-currency-try">
-            <div class="row">
-                <div class="col-lg-3"><x-field name="sale_price" label="Satış fiyatı (₺)" :value="$product->price?->sale_price" inputmode="decimal" required /></div>
-                <div class="col-lg-3"><x-field name="list_price" label="İndirimsiz fiyat (₺)" :value="$product->price?->list_price" inputmode="decimal" help="Doldurulursa üstü çizili gösterilir." /></div>
-                <div class="col-lg-3"><x-field name="purchase_price" label="Alış fiyatı (₺)" :value="$product->price?->purchase_price" inputmode="decimal" help="Kazanç hesabı için, müşteri görmez." /></div>
-                <div class="col-lg-3"><x-field name="stock" label="Stok adedi" type="number" min="0" :value="$product->stock" required /></div>
-            </div>
-        </x-panel>
-
-        <x-panel title="Fotoğraf ve Açıklama" icon="mdi-image-outline">
-            <div class="row">
-                <div class="col-lg-6">
+            <div>
+                <x-panel title="Fiyat ve Stok">
+                    <div class="row">
+                        <div class="col-6"><x-field name="sale_price" label="Satış fiyatı (₺)" :value="$product->price?->sale_price" inputmode="decimal" required /></div>
+                        <div class="col-6"><x-field name="stock" label="Stok adedi" type="number" min="0" :value="$product->stock" required /></div>
+                        <div class="col-6"><x-field name="list_price" label="İndirimsiz fiyat (₺)" :value="$product->price?->list_price" inputmode="decimal" help="Üstü çizili gösterilir." /></div>
+                        <div class="col-6"><x-field name="purchase_price" label="Alış fiyatı (₺)" :value="$product->price?->purchase_price" inputmode="decimal" help="Müşteri görmez." /></div>
+                    </div>
+                </x-panel>
+                <x-panel title="Sınıflandırma">
+                    @if ($categories->isEmpty())
+                        <div class="alert alert-warning">Önce <a href="{{ route('admin.mainCategories') }}">bir kategori ekleyin</a>.</div>
+                    @endif
+                    <div class="row">
+                        <div class="col-6"><x-field name="category" id="category" label="Kategori" :value="$product->category_id" :options="$categories->pluck('name', 'id')->all()" required><option value="">Seçin</option></x-field></div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="sub_category">Alt kategori</label>
+                                <select class="form-control" name="sub_category" id="sub_category">
+                                    <option value="">Yok</option>
+                                    @foreach ($sub_categories as $sub)
+                                        <option value="{{ $sub->id }}" data-category="{{ $sub->category_id }}" @selected(old('sub_category', $product->sub_category_id) == $sub->id)>{{ $sub->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6"><x-field name="color" label="Renk" :value="$product->color" :options="['' => 'Yok'] + $colors" /></div>
+                        <div class="col-6"><x-field name="age" :label="$size" :value="$product->age" /></div>
+                        @if (setting('show_gender'))
+                            <div class="col-6"><x-field name="gender" label="Cinsiyet" :value="$product->gender" :options="['' => 'Yok'] + \App\Models\Products::genders()" /></div>
+                        @elseif ($product->gender)
+                            <input type="hidden" name="gender" value="{{ $product->gender }}">
+                        @endif
+                        <div class="col-6"><x-field name="status" label="Durum" :value="$product->status" :options="[1 => 'Aktif', 0 => 'Pasif']" /></div>
+                    </div>
+                </x-panel>
+                <x-panel title="Fotoğraf">
                     @if ($product->photo)<img class="preview" src="{{ $product->image_url }}" alt="Ana fotoğraf">@endif
-                    <x-field name="image" label="Ana fotoğraf" type="file" help="Bütün ürünlerde aynı oran kullanın (ör. 1200x900). En çok 5 MB." />
-                </div>
-                <div class="col-lg-6">
+                    <x-field name="image" label="Ana fotoğraf" type="file" help="Bütün ürünlerde aynı oranı kullanın (ör. 1200x900). En çok 5 MB." />
                     <x-field name="images[]" label="Ek fotoğraflar" type="file" multiple help="Birden fazla seçebilirsiniz." />
-                </div>
+                </x-panel>
             </div>
-            <x-field name="short_description" label="Kısa açıklama" type="textarea" rows="2" maxlength="500" :value="$product->short_description" />
-            <x-field name="description" label="Açıklama" type="textarea" class="form-control editor" rows="8" :value="$product->description" />
-        </x-panel>
-
-        <button type="submit" class="btn btn-primary mb-4">Kaydet</button>
+        </div>
+        <div class="save-bar"><button type="submit" class="btn btn-primary">Kaydet</button></div>
     </form>
 
     @if ($product->exists)
         @if ($product->images->isNotEmpty())
-            <x-panel title="Ek fotoğraflar" icon="mdi-image-multiple-outline">
+            <x-panel title="Ek fotoğraflar">
                 <div class="d-flex flex-wrap">
                     @foreach ($product->images as $image)
                         <form class="mr-3 mb-3 text-center" method="post" action="{{ route('admin.products.image.delete', $image->id) }}" data-confirm="Fotoğraf silinsin mi?">
@@ -80,7 +83,7 @@
             </x-panel>
         @endif
 
-        <x-panel :title="'Renk ve '.$size.' Seçenekleri'" icon="mdi-palette-swatch-outline" id="variants">
+        <x-panel :title="'Renk ve '.$size.' Seçenekleri'" id="variants">
             <p class="text-muted">Yukarıdaki ürün ilk seçenektir. Her seçeneğin kendi stoğu ve fotoğrafı olur, fiyatı ortaktır.</p>
             @foreach ($product->variants->concat([null]) as $variant)
                 <form class="variant" method="post" action="{{ route('admin.products.variant', $product->id) }}" enctype="multipart/form-data">
@@ -109,7 +112,7 @@
         </x-panel>
 
         @if ($others->isNotEmpty())
-            <x-panel title="Birlikte alınabilecek ürünler" icon="mdi-cart-plus">
+            <x-panel title="Birlikte alınabilecek ürünler">
                 <form method="post" action="{{ route('admin.products.relatives', $product->id) }}">
                     @csrf
                     <p class="text-muted">Bu ürün sepetteyken önerilir. En çok 12 ürün seçin.</p>

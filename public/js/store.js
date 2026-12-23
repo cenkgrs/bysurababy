@@ -6,7 +6,7 @@ jQuery(function ($) {
     /* Kargodaki siparişin durumu sayfa açıkken tazelenir. */
     const cargo = document.querySelector('[data-cargo]');
     if (cargo) {
-        const refresh = () => document.hidden || $.post(cargo.dataset.cargo).done(r => r.changed && location.reload());
+        const refresh = () => document.hidden || $.post(cargo.dataset.cargo).done(r => r.stamp !== cargo.dataset.stamp && location.reload());
         setTimeout(refresh);
         setInterval(refresh, 60000);
     }

@@ -22211,13 +22211,47 @@ h5, .form-panel h5 {
 }
 
 .order-cargo {
-  margin: 1rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 1.25rem 0 0;
   padding: 0.75rem 1rem;
   border-radius: 8px;
   background: var(--tint);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
-.order-cargo i {
+.order-cargo > i {
+  color: var(--primary);
+  font-size: 1.5rem;
+}
+.order-cargo > span:not(.tag) {
+  flex: 1;
+  min-width: 0;
+}
+.order-cargo > div {
+  flex: 1;
+  min-width: 0;
+}
+.order-cargo > div small, .order-cargo > div b, .order-cargo > div span {
+  display: block;
+}
+.order-cargo > div small, .order-cargo > div span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.order-cargo > div b {
+  font-size: 1.1rem;
+}
+.order-cargo > .tag {
+  flex: none;
+}
+.order-cargo > a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.order-row-cargo i {
   color: var(--primary);
 }
 
@@ -22913,6 +22947,13 @@ article .page-title {
   .order-line img {
     width: 64px;
     height: 64px;
+  }
+
+  div.order-cargo {
+    flex-wrap: wrap;
+  }
+  div.order-cargo > div {
+    flex-basis: 70%;
   }
 
   .order-row {

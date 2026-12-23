@@ -43,6 +43,19 @@ class Bookings extends Model
         self::INCOMPLETE => 'Ödeme Tamamlanmadı',
     ];
 
+    /** Paneldeki kısa adlar; sırası sipariş listesindeki sekmelerin sırasıdır. */
+    public const SHORT_STATUSES = [
+        self::RECEIVED => 'Yeni',
+        self::PREPARING => 'Hazırlanıyor',
+        self::SHIPPED => 'Kargoda',
+        self::DELIVERED => 'Teslim edildi',
+        self::AWAITING_PAYMENT => 'Ödeme bekliyor',
+        self::RETURN_REQUESTED => 'İade talebi',
+        self::RETURNED => 'İade edildi',
+        self::CANCELLED => 'İptal',
+        self::INCOMPLETE => 'Yarım kaldı',
+    ];
+
     public const BADGES = [0 => 'warning', 1 => 'dark', 2 => 'primary', 3 => 'info', 4 => 'success', 5 => 'danger', 6 => 'warning', 7 => 'secondary', 8 => 'light'];
 
     protected $casts = [
@@ -122,6 +135,17 @@ class Bookings extends Model
     public function getStatusTextAttribute(): string
     {
         return self::STATUSES[$this->status];
+    }
+
+    public function getShortStatusAttribute(): string
+    {
+        return self::SHORT_STATUSES[$this->status];
+    }
+
+    /** Açık sipariş sayfası bu özet değişince yenilenir; değişikliği panel veya başka bir sayfa yapmış da olabilir. */
+    public function getStampAttribute(): string
+    {
+        return md5(json_encode([$this->status, $this->cargo?->carrier_id, $this->cargo?->state, $this->cargo?->movements]));
     }
 
     public function getBadgeAttribute(): string

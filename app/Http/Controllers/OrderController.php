@@ -73,7 +73,10 @@ class OrderController extends Controller
     /** Sipariş sayfası açıkken kargo durumunu tazeler; değiştiyse sayfa yenilenir. */
     public function cargo(CargoTracker $tracker, string $request_id, string $token)
     {
-        return ['changed' => $tracker->refresh($this->find($request_id, $token))];
+        $booking = $this->find($request_id, $token);
+        $tracker->refresh($booking);
+
+        return ['stamp' => $booking->refresh()->stamp];
     }
 
     public function cancel(string $request_id, string $token)

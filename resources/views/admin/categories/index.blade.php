@@ -1,26 +1,29 @@
 @php($name = $sub ? 'Alt Kategori' : 'Kategori')
-@extends('admin.index', ['title' => $name.'ler'])
+@extends('admin.index', ['title' => 'Kategoriler'])
 
 @section('content')
+    <nav class="tabs standalone" aria-label="Kategori türü">
+        <a href="{{ route('admin.mainCategories') }}" class="{{ $sub ? '' : 'active' }}">Ana Kategoriler</a>
+        <a href="{{ route('admin.subCategories') }}" class="{{ $sub ? 'active' : '' }}">Alt Kategoriler</a>
+    </nav>
+    <div class="cols-form">
     <x-panel :title="$edit ? $name.' Düzenle' : $name.' Ekle'">
         <form method="post" action="{{ route($sub ? 'admin.subCategories.save' : 'admin.mainCategories.save') }}" enctype="multipart/form-data">
             @csrf
             @if ($edit)<input type="hidden" name="id" value="{{ $edit->id }}">@endif
-            <div class="row">
-                <div class="col-lg-4"><x-field name="name" label="İsim" :value="$edit?->name" required /></div>
+            <x-field name="name" label="İsim" :value="$edit?->name" required />
                 @if ($sub)
-                    <div class="col-lg-4"><x-field name="main_category" label="Ana kategori" :value="$edit?->category_id" :options="$categories->pluck('name', 'id')->all()" required /></div>
+                    <x-field name="main_category" label="Ana kategori" :value="$edit?->category_id" :options="$categories->pluck('name', 'id')->all()" required />
                 @else
-                    <div class="col-lg-4"><x-field name="image" label="Görsel" type="file" help="Ana sayfadaki yuvarlakta görünür. Boşsa ilk ürünün fotoğrafı kullanılır." /></div>
+                    <x-field name="image" label="Görsel" type="file" help="Ana sayfadaki yuvarlakta görünür. Boşsa ilk ürünün fotoğrafı kullanılır." />
                 @endif
-                <div class="col-lg-2"><x-field name="rating" label="Sıra" type="number" :value="$edit?->rating ?? 0" help="Küçük olan önce" /></div>
-            </div>
+                <x-field name="rating" label="Sıra" type="number" :value="$edit?->rating ?? 0" help="Küçük olan önce" />
             <button class="btn btn-primary">Kaydet</button>
             @if ($edit)<a class="btn btn-light" href="{{ url()->current() }}">Vazgeç</a>@endif
         </form>
     </x-panel>
 
-    <x-panel :title="$name.'ler'" icon="mdi-table" table>
+    <x-panel table>
         <table>
             <thead><tr>@unless ($sub)<th></th>@endunless<th>İsim</th>@if ($sub)<th>Ana Kategori</th>@endif<th>Adres</th><th>Sıra</th><th></th></tr></thead>
             <tbody>
@@ -40,9 +43,10 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">Henüz kayıt yok.</td></tr>
+                    <tr><td colspan="6" class="empty">Henüz kayıt yok.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </x-panel>
+    </div>
 @endsection

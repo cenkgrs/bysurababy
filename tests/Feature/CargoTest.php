@@ -63,13 +63,16 @@ class CargoTest extends TestCase
         Http::fake(['ws.yurticikargo.com/*' => Http::sequence()->push(self::yurtici('IND'))->push(self::yurtici('DLV', $done))]);
 
         $this->post(route('order.cargo', [$booking->request_id, 'yanlis']))->assertNotFound();
-        $this->post($url)->assertExactJson(['changed' => true]);
-        $this->post($url)->assertExactJson(['changed' => false]);
+        $before = $booking->stamp;
+        $stamp = $this->post($url)->assertOk()->json('stamp');
+        $this->assertNotSame($before, $stamp);
+        $this->post($url)->assertExactJson(['stamp' => $stamp]);
         Http::assertSentCount(1);
         Http::assertSent(fn ($r) => str_contains($r->body(), '<wsPassword>gizli&amp;1</wsPassword>') && str_contains($r->body(), '<keys>TR123</keys><keys>'.$booking->order_no.'</keys>'));
 
-        $this->get($booking->public_url)->assertOk()->assertSeeInOrder(['Siparişiniz dağıtımda', 'SSWDocumentDetail', 'Kargo Hareketleri', 'Dağıtıma çıktı', 'BORNOVA / İZMİR', 'Yüklendi'])->assertDontSee('Sorun Yok');
+        $this->get($booking->public_url)->assertOk()->assertSeeInOrder(['Siparişiniz dağıtımda', 'SSWDocumentDetail', 'Kargo Durumu', 'Dağıtıma çıktı', 'Kargo Hareketleri', 'Dağıtıma çıktı', 'BORNOVA / İZMİR', 'Yüklendi'])->assertDontSee('Sorun Yok');
         $this->actingAs($this->admin(), 'admin')->get(route('admin.reports.sale', $booking->request_id))->assertOk()->assertSee('Şimdi Sorgula')->assertSee('Dağıtıma çıktı');
+        $this->get(route('admin.reports.sales'))->assertOk()->assertSeeInOrder(['Kargoda', 'Dağıtıma çıktı', 'BORNOVA / İZMİR']);
 
         $this->travel(31)->minutes();
         $this->assertSame(1, app(CargoTracker::class)->refreshDue(10));
@@ -91,6 +94,9 @@ class CargoTest extends TestCase
         $this->travel(1)->minutes();
         $this->operate($booking, 'cargo');
         $this->assertSame([Bookings::SHIPPED, 'delivered'], [$booking->refresh()->status, $booking->cargo->state]);
+
+        // Firma seçilmeden kargoya verilmez.
+        $this->operate($booking, 'ship', ['tracking_no' => 'TR8'])->assertSessionHasErrors('carrier_id');
 
         // Takip numarası değişince eski gönderinin hareketleri kalmaz.
         $this->operate($booking, 'ship', ['carrier_id' => $booking->cargo->carrier_id, 'tracking_no' => 'TR9']);

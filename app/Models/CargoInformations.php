@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -16,6 +17,28 @@ class CargoInformations extends Model
     public function carrier(): BelongsTo
     {
         return $this->belongsTo(Carriers::class, 'carrier_id');
+    }
+
+    /** Firmanın bildirdiği son durum, kendi sözleriyle; sipariş durumundan ayrı gösterilir. */
+    public function getStatusTextAttribute(): ?string
+    {
+        if ($this->state) {
+            return ($this->movements[0]['text'] ?? null) ?: $this->state_text ?: config("cargo.states.$this->state");
+        }
+
+        return $this->carrier?->connected ? 'Firmadan henüz bilgi gelmedi' : null;
+    }
+
+    public function getStatusDetailAttribute(): string
+    {
+        $last = $this->movements[0] ?? null;
+
+        return collect([$last && $last['at'] ? Carbon::parse($last['at'])->translatedFormat('d F, H:i') : null, $last['place'] ?? null, $this->carrier?->name])->filter()->implode(' · ');
+    }
+
+    public function getToneAttribute(): string
+    {
+        return ['delivered' => 'good', 'failed' => 'wait', 'returned' => 'wait', 'cancelled' => 'bad'][$this->state] ?? '';
     }
 
     /** Kargo firmasının takip sayfası; firma adresindeki {no} takip numarasıyla değişir. */

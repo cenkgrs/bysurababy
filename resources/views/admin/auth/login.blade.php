@@ -1,18 +1,23 @@
-@extends('auth.index', ['title' => 'Yönetim Paneli Girişi'])
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    @include('admin.partials.head', ['title' => 'Yönetim Paneli Girişi'])
+</head>
+<body class="login">
+    <main>
+        <span class="avatar">{{ mb_strtoupper(mb_substr(setting('store_name'), 0, 1)) }}</span>
+        <h1>{{ setting('store_name') }}</h1>
+        <p>Yönetim paneline giriş yapın</p>
 
-@section('content')
-    <form method="POST" action="{{ route('admin.login') }}">
-        @csrf
-        <div class="form-group mb-3">
-            <input type="email" placeholder="{{ __('E-Posta') }}" aria-label="{{ __('E-Posta') }}" id="email" class="form-control" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus>
-        </div>
+        @include('admin.partials.messages')
 
-        <div class="form-group mb-3">
-            <input type="password" placeholder="{{ __('Şifre') }}" aria-label="{{ __('Şifre') }}" id="password" class="form-control" name="password" autocomplete="current-password" required>
-        </div>
-
-        <div class="d-grid mx-auto">
-            <button type="submit" class="btn primary-button">{{ __('Giriş yap') }}</button>
-        </div>
-    </form>
-@endsection
+        <form method="POST" action="{{ route('admin.login') }}">
+            @csrf
+            <x-field name="email" id="email" label="E-posta" type="email" autocomplete="username" autofocus required />
+            <x-field name="password" id="password" label="Şifre" type="password" autocomplete="current-password" required />
+            <button type="submit" class="btn btn-primary">Giriş yap</button>
+        </form>
+        <a href="{{ route('index') }}"><i class="mdi mdi-chevron-left" aria-hidden="true"></i> Mağazaya dön</a>
+    </main>
+</body>
+</html>
