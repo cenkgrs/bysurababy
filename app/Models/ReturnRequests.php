@@ -12,6 +12,8 @@ class ReturnRequests extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = ['marketplace_items' => 'array'];
+
     public const STATUSES = ['waiting' => 'Onay bekliyor', 'approved' => 'Ürün bekleniyor', 'completed' => 'Tamamlandı', 'rejected' => 'Reddedildi'];
 
     public function items(): HasMany

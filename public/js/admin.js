@@ -51,6 +51,40 @@ jQuery(function ($) {
         $(this).closest('.carrier').find('fieldset').each((i, el) => { el.hidden = el.disabled = el.dataset.driver !== this.value; });
     }).trigger('change');
 
+    /* Excel dosyası parça parça işlenir. */
+    $('.sheet-run').each(function () {
+        const $box = $(this), $bar = $box.find('progress'), $result = $box.find('.sheet-result'), errors = [];
+        let done = 0;
+        const finish = (cls, text) => {
+            $(window).off('beforeunload.sheet');
+            $box.find('.sheet-start').remove();
+            $bar.prop('hidden', true);
+            $result.empty().append($('<div>').addClass('alert ' + cls).text(text));
+            errors.slice(0, 100).forEach(e => $result.append($('<div class="text-danger">').text(e)));
+            $result.append($('<a class="btn btn-light">').attr('href', $box.data('done')).text('Ürünlere Dön'));
+        };
+        const step = offset => $.post({ url: $box.data('url'), data: { _token: token, offset }, dataType: 'json' }).done(r => {
+            done += r.done;
+            errors.push(...r.errors);
+            $bar.val(r.next);
+            if (!r.finished) return step(r.next);
+            finish(errors.length ? 'alert-warning' : 'alert-success', done + ' satır kaydedildi' + (errors.length ? ', ' + errors.length + ' uyarı var:' : '.'));
+        }).fail(x => finish('alert-danger', ((x.responseJSON && x.responseJSON.message) || 'Bağlantı koptu.') + ' ' + done + ' satır kaydedildi; dosyayı yeniden yüklerseniz kalanlar işlenir.'));
+        $box.find('button').on('click', function () {
+            this.disabled = true;
+            this.textContent = 'Kaydediliyor...';
+            $bar.prop('hidden', false);
+            $(window).on('beforeunload.sheet', () => 'x');
+            step(0);
+        });
+    });
+
+    /* Pazaryeri: toplu seçim ve özellik kaynağı */
+    $('[data-check-all]').on('change', function () { $(this).closest('form').find('input[name="products[]"]').prop('checked', this.checked); });
+    $('[data-attribute] select').on('change', function () {
+        $(this).closest('[data-attribute]').find('[data-source]').each((i, el) => { el.hidden = el.dataset.source !== this.value; });
+    });
+
     /* Renk paletleri */
     const $colors = $('input[type="color"]');
     const textOn = hex => {

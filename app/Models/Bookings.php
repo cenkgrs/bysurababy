@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Payments\PaymentManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -94,6 +95,17 @@ class Bookings extends Model
         return $this->hasOne(CargoInformations::class, 'request_id', 'request_id');
     }
 
+    public function marketplace(): BelongsTo
+    {
+        return $this->belongsTo(Marketplaces::class, 'marketplace_id');
+    }
+
+    /** Siparişin geldiği yer; mağazanın kendi siparişinde ödeme yöntemi. */
+    public function getChannelAttribute(): string
+    {
+        return $this->marketplace?->name ?? PaymentManager::label($this->payment_method);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -165,7 +177,8 @@ class Bookings extends Model
 
     public function canReturn(): bool
     {
-        if (! in_array($this->status, [self::SHIPPED, self::DELIVERED]) || ! in_array($this->payment_status, ['paid', 'partial_refund'])) {
+        // Pazaryeri siparişinin iadesi pazaryerinde açılır.
+        if ($this->marketplace_id || ! in_array($this->status, [self::SHIPPED, self::DELIVERED]) || ! in_array($this->payment_status, ['paid', 'partial_refund'])) {
             return false;
         }
 

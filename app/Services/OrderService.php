@@ -8,6 +8,7 @@ use App\Models\Payments;
 use App\Models\Products;
 use App\Models\Refunds;
 use App\Models\ReturnRequests;
+use App\Services\Marketplaces\MarketplaceSync;
 use App\Services\Payments\IyzicoGateway;
 use App\Services\Payments\PaymentManager;
 use Carbon\Carbon;
@@ -21,6 +22,8 @@ use Illuminate\Support\Str;
  */
 class OrderService
 {
+    use ImportsOrders;
+
     public function __construct(private PaymentManager $payments, private Notifier $notifier) {}
 
     /** Sepeti siparişe çevirir ve stoğu ayırır. */
@@ -93,6 +96,7 @@ class OrderService
             }
 
             $booking->update(['total_earning' => $earning]);
+            MarketplaceSync::changed();
 
             if (! $gateway->online()) {
                 $booking->payments()->create(['method' => $gateway->key(), 'amount' => $booking->grand_total]);
@@ -182,9 +186,12 @@ class OrderService
                 if (! $product || $product->stock < $item->quantity) {
                     $this->log($booking, 'DİKKAT: '.$item->name.' için stok yetersiz, müşteriyle iletişime geçin.');
                 }
-                $product?->update(['stock' => max(0, $product->stock - $item->quantity)]);
+                $taken = min(max(0, $product->stock ?? 0), $item->quantity);
+                $product?->decrement('stock', $taken);
+                $item->update(['stock_taken' => $taken]);
             }
             $booking->stock_reserved = true;
+            MarketplaceSync::changed();
         }
 
         $booking->payment_status = 'paid';
@@ -416,6 +423,10 @@ class OrderService
                 $amount += $booking->cargo_price + $booking->payment_fee;
             }
 
+            if ($restock) {
+                MarketplaceSync::changed();
+            }
+
             $all = $booking->booking_items()->get()->every(fn ($i) => $i->returnable <= 0);
             $booking->update(['status' => $all ? Bookings::RETURNED : ($booking->delivered_at ? Bookings::DELIVERED : Bookings::SHIPPED)]);
             $this->log($booking, $all ? 'Tüm ürünler iade alındı.' : 'Ürünlerin bir kısmı iade alındı.', $actor);
@@ -527,10 +538,11 @@ class OrderService
         }
 
         foreach ($booking->booking_items as $item) {
-            Products::whereKey($item->product_id)->increment('stock', $item->quantity);
+            Products::whereKey($item->product_id)->increment('stock', $item->stock_taken ?? $item->quantity);
         }
 
         $booking->update(['stock_reserved' => false]);
+        MarketplaceSync::changed();
     }
 
     private function move(Bookings $booking, array $from, int $to, string $text, string $actor, array $extra = []): Bookings

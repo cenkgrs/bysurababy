@@ -1,6 +1,7 @@
 @extends('admin.index', ['title' => 'Ürünler'])
 
 @section('page-actions')
+    <a class="btn btn-light" href="{{ route('admin.products.sheet') }}"><i class="mdi mdi-file-excel" aria-hidden="true"></i> Excel ile Yükle / İndir</a>
     <a class="btn btn-primary" href="{{ route('admin.products.addProduct') }}"><i class="mdi mdi-plus" aria-hidden="true"></i> Ürün Ekle</a>
 @endsection
 

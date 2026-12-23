@@ -10,6 +10,7 @@ class PaymentManager
         'iyzico' => IyzicoGateway::class,
         'bank' => BankTransferGateway::class,
         'cod' => CashOnDeliveryGateway::class,
+        'marketplace' => MarketplaceGateway::class,
     ];
 
     public function get(string $key): PaymentGateway

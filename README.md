@@ -4,7 +4,7 @@ Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağaz
 
 ## Gereksinimler
 
-- PHP 8.2 veya üstü (pdo_mysql, curl, mbstring, fileinfo, gd, openssl; paket hazırlamak için zip)
+- PHP 8.2 veya üstü (pdo_mysql, curl, mbstring, fileinfo, gd, openssl, zip, xmlreader)
 - MySQL 8 / MariaDB 10.4 veya üstü
 - Apache (mod_rewrite) ya da Nginx; site kökü `public` klasörüdür
 
@@ -37,7 +37,7 @@ Sözleşme, KVKK, iade ve çerez metinleri hazır şablondur. Firma bilgileri ot
 
 ### Zamanlanmış görev
 
-Kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
+Pazaryerlerini eşitlemek, kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
 
 ```
 * * * * * php /site/yolu/artisan schedule:run >/dev/null 2>&1
@@ -50,6 +50,20 @@ Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça ka
 **Kargo Firmaları** sayfasında firmanın web servis bilgilerini girin. Bilgileri tam olan firmayla gönderilen siparişlerde kargo hareketleri müşteriye ve panele kendiliğinden gelir, firma teslim edildi bildirince sipariş de teslim edilir (Ayarlar > Kargo ve İade'den kapatılabilir). Hareketler zamanlanmış görevle, görev yoksa sipariş ve panel sayfaları açıldıkça yenilenir. Yurtiçi, Aras, Sürat, PTT, DHL eCommerce (MNG) ve HepsiJet hazırdır; yenisi `config/cargo.php` ile eklenir.
 
 Hesap olmadan denemek için yerel bilgisayarda bir firmanın servisini "Deneme" seçin.
+
+### Pazaryerleri
+
+**Pazaryerleri** sayfasında Trendyol veya N11 satıcı panelinden alınan API bilgileri girilir. Sonrasında:
+
+1. **Kategoriler** sekmesinde mağaza kategorilerinin karşılığı bir kez seçilir.
+2. **Ürünler** sekmesinde satılacak ürünler açılır. Pazaryerinde zaten olan ürün barkodundan (N11'de stok kodundan) eşleşir, olmayan oluşturulur.
+3. Stok, fiyat ve açık/kapalı durumu mağazadan gider; siparişler panele gelir, stoktan düşer. Hazırlama, iptal (Trendyol) ve iade onayı (Trendyol) panelden bildirilir.
+
+Eşitleme zamanlanmış görevle beş dakikada bir, görev yoksa panel sayfaları açıldıkça çalışır; mağazadaki satış ve ürün değişikliği beklemeden iletilir. Fotoğrafları pazaryeri siteden indirdiği için ürün oluşturmada sitenin https ile yayında olması gerekir. Yayındaki ürünün adı, açıklaması ve fotoğrafı, kargo etiketi ve N11 iade/iptali pazaryerinin kendi panelinden yönetilir. "Deneme Pazaryeri" yalnızca yerelde görünür, hesap istemeden bütün akışı gösterir. Yeni pazaryeri `config/marketplaces.php` ile eklenir.
+
+### Excel ile ürün
+
+**Ürünler > Excel ile Yükle / İndir**: stok ve fiyat listesi, bütün ürünler veya boş şablon indirilir, düzenlenip geri yüklenir. Değişiklikler kaydedilmeden önce gösterilir. Boş hücreye ve dosyada olmayan ürüne dokunulmaz.
 
 ### iyzico
 

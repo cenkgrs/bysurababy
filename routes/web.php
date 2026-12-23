@@ -134,6 +134,11 @@ Route::prefix('panel')->name('admin.')->middleware('checkAdmin')->group(function
     Route::get('/analitik', [Admin\DashboardController::class, 'analytics'])->name('analytics');
 
     Route::get('/products', [Admin\ProductController::class, 'index'])->name('products');
+    Route::get('/products/excel', [Admin\ProductSheetController::class, 'index'])->name('products.sheet');
+    Route::post('/products/excel', [Admin\ProductSheetController::class, 'upload'])->name('products.sheet.upload');
+    Route::get('/products/excel/indir/{type}', [Admin\ProductSheetController::class, 'download'])->name('products.sheet.download');
+    Route::get('/products/excel/{token}', [Admin\ProductSheetController::class, 'preview'])->name('products.sheet.preview');
+    Route::post('/products/excel/{token}', [Admin\ProductSheetController::class, 'apply'])->name('products.sheet.apply');
     Route::get('/add-product', [Admin\ProductController::class, 'create'])->name('products.addProduct');
     Route::post('/add-product', [Admin\ProductController::class, 'store'])->name('products.store');
     Route::get('/update-product/{id}', [Admin\ProductController::class, 'edit'])->name('products.edit');
@@ -158,6 +163,16 @@ Route::prefix('panel')->name('admin.')->middleware('checkAdmin')->group(function
 
     Route::get('/returns', [Admin\ReturnsController::class, 'index'])->name('returns');
     Route::post('/returns/{id}', [Admin\ReturnsController::class, 'operate'])->name('returns.operate');
+
+    Route::get('/pazaryerleri', [Admin\MarketplaceController::class, 'index'])->name('marketplaces');
+    Route::get('/pazaryerleri/{driver}', [Admin\MarketplaceController::class, 'connection'])->name('marketplaces.connection');
+    Route::post('/pazaryerleri/{driver}', [Admin\MarketplaceController::class, 'save'])->name('marketplaces.save');
+    Route::post('/pazaryerleri/{driver}/islem/{action}', [Admin\MarketplaceController::class, 'action'])->middleware('throttle:20,1,pazaryeri')->name('marketplaces.action');
+    Route::get('/pazaryerleri/{driver}/urunler', [Admin\MarketplaceController::class, 'products'])->name('marketplaces.products');
+    Route::post('/pazaryerleri/{driver}/urunler', [Admin\MarketplaceController::class, 'toggle'])->name('marketplaces.products.save');
+    Route::get('/pazaryerleri/{driver}/kategoriler', [Admin\MarketplaceController::class, 'categories'])->name('marketplaces.categories');
+    Route::get('/pazaryerleri/{driver}/kategoriler/{category}/{sub}', [Admin\MarketplaceController::class, 'category'])->whereNumber(['category', 'sub'])->name('marketplaces.category');
+    Route::post('/pazaryerleri/{driver}/kategoriler/{category}/{sub}', [Admin\MarketplaceController::class, 'saveCategory'])->whereNumber(['category', 'sub'])->name('marketplaces.category.save');
 
     Route::get('/carriers', [Admin\CarrierController::class, 'index'])->name('carriers');
     Route::post('/carriers', [Admin\CarrierController::class, 'save'])->name('carriers.save');

@@ -17,6 +17,7 @@
                     <div class="col-lg-5">
                         <b><a href="{{ route('admin.reports.sale', $return->request_id) }}">{{ $return->booking->order_no }}</a></b>
                         <span class="badge badge-{{ ['waiting' => 'warning', 'approved' => 'info', 'completed' => 'success', 'rejected' => 'secondary'][$return->status] }}">{{ $return->status_text }}</span>
+                        @if ($return->booking->marketplace)<span class="badge badge-info">{{ $return->booking->marketplace->name }}</span>@endif
                         <br><small class="text-muted">{{ $return->created_at->format('d.m.Y H:i') }} · {{ $return->booking->contact?->name }} {{ $return->booking->contact?->surname }}, {{ $return->booking->contact?->phone }}</small>
                         <ul class="mt-2 mb-2">
                             @foreach ($return->items as $row)
@@ -27,7 +28,20 @@
                         @if ($return->description)<br>{{ $return->description }}@endif
                         @if ($return->admin_note)<br><b>Notunuz:</b> {{ $return->admin_note }}@endif
                     </div>
-                    @if ($return->isOpen())
+                    @if ($return->isOpen() && $return->marketplace_claim)
+                        <div class="col-lg-7">
+                            @if ($return->status === 'waiting')
+                                <form method="post" action="{{ route('admin.returns.operate', $return->id) }}" data-confirm="Ürün elinize ulaştı ve kontrol edildi mi? İade pazaryerinde onaylanır.">
+                                    @csrf
+                                    <label class="check mr-3"><input type="checkbox" name="restock" value="1" checked> Stoğa geri ekle</label>
+                                    <div><button class="btn btn-success btn-sm" name="operation" value="complete">Ürün Geldi, İadeyi Onayla</button></div>
+                                </form>
+                                <small class="text-muted">Parayı müşteriye pazaryeri gönderir. İadeyi reddetmek için pazaryerinin panelini kullanın.</small>
+                            @else
+                                <small class="text-muted">Ürün yolda. Size ulaşınca onay düğmesi burada çıkar.</small>
+                            @endif
+                        </div>
+                    @elseif ($return->isOpen())
                         <div class="col-lg-7">
                             <form method="post" action="{{ route('admin.returns.operate', $return->id) }}">
                                 @csrf

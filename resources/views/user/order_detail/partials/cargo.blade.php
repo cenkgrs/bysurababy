@@ -5,7 +5,7 @@
             <i class="mdi mdi-truck-outline" aria-hidden="true"></i> {{ __('Kargo Hareketleri') }}
             <span class="tag {{ $cargo->tone }}">{{ __(config("cargo.states.$cargo->state")) }}</span>
         </h3>
-        <p class="cargo-no">{{ $cargo->carrier?->name }} @if ($cargo->tracking_no)· {{ __('takip no') }}: <b>{{ $cargo->tracking_no }}</b>@endif</p>
+        <p class="cargo-no">{{ $cargo->carrier_label }} @if ($cargo->tracking_no)· {{ __('takip no') }}: <b>{{ $cargo->tracking_no }}</b>@endif</p>
         <ol class="cargo-moves">
             @foreach ($cargo->movements as $m)
                 <li>

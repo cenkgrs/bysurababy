@@ -223,7 +223,7 @@ summary { cursor: pointer; }
 
 /* Formlar */
 .preview { display: block; max-width: 180px; max-height: 90px; margin-bottom: .5rem; padding: 4px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-.variant { display: grid; grid-template-columns: 38px 1fr 1fr 80px 1.5fr auto; align-items: center; gap: .55rem; padding: .45rem 0; border-top: 1px solid #eef0f4; }
+.variant { display: grid; grid-template-columns: 38px 1fr 1fr 80px 1.1fr 1.3fr auto; align-items: center; gap: .55rem; padding: .45rem 0; border-top: 1px solid #eef0f4; }
 .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); max-height: 260px; overflow-y: auto; }
 .check-list label { font-weight: 400; }
 .side-tabs { position: sticky; top: calc(var(--bar) + 1rem); display: grid; gap: 1px; }
@@ -262,6 +262,45 @@ summary { cursor: pointer; }
 .jodit-wysiwyg p, .jodit-wysiwyg ul, .jodit-wysiwyg ol { margin-bottom: 1rem; }
 .jodit-wysiwyg ul { padding-left: 2rem; list-style: disc; }
 .jodit-wysiwyg ol { padding-left: 2rem; list-style: decimal; }
+.plain-list { padding-left: 1.1rem; list-style: disc; }
+.plain-list li { margin-bottom: .35rem; }
+.downloads { display: grid; gap: .5rem; }
+.downloads a { display: flex; align-items: center; gap: .7rem; padding: .6rem .7rem; border: 1px solid var(--line); border-radius: 8px; color: inherit; text-decoration: none; }
+.downloads a:hover { border-color: var(--p); background: var(--p-soft); }
+.downloads .mdi { color: #1b7f4b; font-size: 1.6rem; }
+.downloads b, .downloads small { display: block; }
+.downloads small { color: var(--muted); }
+.sheet-start { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.sheet-run progress { width: 100%; height: 10px; margin-top: .8rem; accent-color: var(--p); }
+.sheet-result .btn { margin-top: .8rem; }
+
+/* Pazaryerleri */
+.markets { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: .9rem; }
+.market { margin: 0; }
+.market-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; }
+.market-head h2 { font-size: 1.05rem; font-weight: 700; }
+.market-head .badge { margin-left: auto; }
+.market-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 0 0 .9rem; }
+.market-stats dt { color: var(--muted); font-size: .8rem; font-weight: 400; }
+.market-stats dd { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.market-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .5rem 1rem; border-bottom: 1px solid var(--line); background: #fafbfc; }
+.bulk .check { margin: 0; }
+.market-table td.wrap { max-width: 340px; }
+.market-table td.wrap small { display: block; margin-top: .2rem; }
+.barcode-help { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.sub-row { padding-left: 1.2rem; }
+.chosen { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; }
+.choices { display: grid; gap: 1px; max-height: 320px; margin-top: .6rem; overflow-y: auto; }
+.choices button { padding: .4rem .6rem; border: 0; border-radius: 6px; background: none; text-align: left; }
+.choices button:hover { background: var(--p-soft); color: var(--p-dark); }
+.attribute { padding: .7rem 0; border-top: 1px solid #eef0f4; }
+.attribute-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.attribute-head select { width: auto; margin-left: auto; }
+.attribute-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .45rem 1rem; margin-top: .6rem; }
+.attribute-values[hidden] { display: none; }
+.attribute-values label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: .5rem; margin: 0; font-weight: 400; }
+.attribute-values .missing input { border-color: #d97706; background: #fffbeb; }
 
 /* Giriş */
 .login { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }

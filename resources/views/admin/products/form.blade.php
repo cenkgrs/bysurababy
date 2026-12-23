@@ -17,6 +17,9 @@
                     <div class="row">
                         <div class="col-md-8"><x-field name="name" label="Ürün ismi" :value="$product->name" required /></div>
                         <div class="col-md-4"><x-field name="code" label="Ürün kodu" :value="$product->code" required /></div>
+                        <div class="col-md-5"><x-field name="barcode" label="Barkod" :value="$product->barcode" maxlength="40" help="Pazaryerinde satmak için gerekir." /></div>
+                        <div class="col-md-4"><x-field name="brand" label="Marka" :value="$product->brand" maxlength="100" /></div>
+                        <div class="col-md-3"><x-field name="vat_rate" label="KDV" :value="$product->vat_rate" :options="['' => 'Belirtilmedi', 20 => '%20', 10 => '%10', 1 => '%1', 0 => '%0']" /></div>
                     </div>
                     <x-field name="short_description" label="Kısa açıklama" type="textarea" rows="2" maxlength="500" :value="$product->short_description" />
                     <x-field name="description" label="Açıklama" type="textarea" class="form-control editor" rows="8" :value="$product->description" />
@@ -102,6 +105,7 @@
                     </select>
                     <input name="age" class="form-control" placeholder="{{ $size }}" aria-label="{{ $size }}" value="{{ $variant?->age }}">
                     <input name="stock" type="number" min="0" class="form-control" placeholder="Stok" aria-label="Stok" value="{{ $variant?->stock }}" required>
+                    <input name="barcode" class="form-control" placeholder="Barkod" aria-label="Barkod" maxlength="40" value="{{ $variant?->barcode }}">
                     <input name="image" type="file" class="form-control-file" aria-label="Fotoğraf" accept="image/jpeg,image/png,image/webp,image/gif">
                     <span class="text-nowrap">
                         <button class="btn btn-sm btn-{{ $variant ? 'outline-primary' : 'primary' }}">{{ $variant ? 'Kaydet' : 'Ekle' }}</button>

@@ -27,4 +27,17 @@ class Uploads
             File::delete(public_path('uploads/'.$path));
         }
     }
+
+    /** Her kaydın kendi dosyası olur ki biri silinince diğeri bozulmasın. */
+    public static function copy(?string $path): ?string
+    {
+        if (! $path || str_starts_with($path, 'demo/') || ! is_file(public_path("uploads/$path"))) {
+            return $path;
+        }
+
+        $copy = dirname($path).'/'.Str::lower(Str::random(20)).'.'.pathinfo($path, PATHINFO_EXTENSION);
+        copy(public_path("uploads/$path"), public_path("uploads/$copy"));
+
+        return $copy;
+    }
 }

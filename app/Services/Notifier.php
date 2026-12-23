@@ -33,6 +33,14 @@ class Notifier
         ], 'Siparişi aç', route('admin.reports.sale', $booking->request_id), $booking);
     }
 
+    /** Pazaryeri siparişi: yalnızca mağazaya haber verilir. */
+    public function marketplaceOrder(Bookings $booking): void
+    {
+        $this->toStore('Yeni '.$booking->channel.' siparişi: '.$booking->marketplace_order, [
+            $booking->contact->name.' '.$booking->contact->surname.' - '.money($booking->grand_total).' ₺',
+        ], 'Siparişi aç', route('admin.reports.sale', $booking->request_id));
+    }
+
     public function shipped(Bookings $booking): void
     {
         $cargo = $booking->cargo()->with('carrier')->first();
@@ -98,6 +106,11 @@ class Notifier
 
     private function toCustomer(Bookings $booking, string $title, array $lines, bool $summary = false): void
     {
+        // Pazaryeri müşterisine bildirimleri pazaryeri gönderir.
+        if ($booking->marketplace_id) {
+            return;
+        }
+
         $this->send($booking->contact->email, new StoreMail($title, array_filter($lines), 'Siparişi görüntüle', $booking->public_url, $summary ? $booking : null));
     }
 

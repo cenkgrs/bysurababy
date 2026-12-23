@@ -1,9 +1,10 @@
 @extends('admin.index', ['title' => 'Sipariş '.$booking->order_no, 'back' => ['Siparişler', route('admin.reports.sales')]])
 @php($label = [\App\Services\Payments\PaymentManager::class, 'label'])
 @php($s = $booking->status)
+@php($m = $booking->marketplace)
 
 @section('page-tag')<span class="badge badge-{{ $booking->badge }}">{{ $booking->short_status }}</span>@endsection
-@section('page-intro'){{ $booking->created_at->translatedFormat('d F Y H:i') }} · {{ $label($booking->payment_method) }} · {{ money($booking->grand_total) }} ₺@endsection
+@section('page-intro'){{ $booking->created_at->translatedFormat('d F Y H:i') }} · {{ $booking->channel }}{{ $booking->marketplace_order ? ' (no: '.$booking->marketplace_order.')' : '' }} · {{ money($booking->grand_total) }} ₺@endsection
 
 @section('content')
     <x-panel class="order-bar">
@@ -27,7 +28,7 @@
                     <button class="btn btn-primary" name="operation" value="prepare">Hazırlanıyor</button>
                 </form>
             @endif
-            @if (in_array($s, [1, 2, 3]))
+            @if (! $m && in_array($s, [1, 2, 3]))
                 <form class="ship" method="post" action="{{ route('admin.reports.sale.operate', $booking->request_id) }}">
                     @csrf
                     <select name="carrier_id" class="form-control" aria-label="Kargo firması" required>
@@ -41,13 +42,26 @@
                     <button class="btn btn-info" name="operation" value="ship">{{ $s === 3 ? 'Takip Bilgisini Güncelle' : 'Kargoya Ver' }}</button>
                 </form>
             @endif
-            @if ($s === 3)
+            @if (! $m && $s === 3)
                 <form method="post" action="{{ route('admin.reports.sale.operate', $booking->request_id) }}">
                     @csrf
                     <button class="btn btn-success" name="operation" value="deliver">Teslim Edildi</button>
                 </form>
             @endif
-            @if ($booking->canCancel() && ! ($s === 0 && $booking->payment_method === 'iyzico'))
+            @if ($m && in_array($s, [1, 2]))
+                @if ($m->connected && $m->driver()->canReject)
+                    <form class="ship" method="post" action="{{ route('admin.reports.sale.operate', $booking->request_id) }}" data-confirm="Sipariş iptal edilsin mi? {{ $m->name }} müşteriye parasını iade eder. Satıcı iptali mağaza puanını etkileyebilir.">
+                        @csrf
+                        <select name="reason" class="form-control" aria-label="İptal nedeni" required>
+                            <option value="">İptal nedeni</option>
+                            @foreach ($m->driver()->reasons() as $key => $reason)<option value="{{ $key }}">{{ $reason }}</option>@endforeach
+                        </select>
+                        <button class="btn btn-outline-danger" name="operation" value="cancel">İptal Et</button>
+                    </form>
+                @endif
+                <small class="text-muted">Kargo ve teslim bilgisi pazaryerinden gelir.{{ $m->connected && ! $m->driver()->canReject ? ' İptali '.$m->name.' panelinden yapın.' : '' }}</small>
+            @endif
+            @if (! $m && $booking->canCancel() && ! ($s === 0 && $booking->payment_method === 'iyzico'))
                 <form method="post" action="{{ route('admin.reports.sale.operate', $booking->request_id) }}"
                     data-confirm="Sipariş iptal edilsin mi?{{ $booking->payment_status === 'paid' ? ($booking->payment_method === 'iyzico' ? ' Ödeme karta iade edilir.' : ' Ödemeyi elle iade etmeniz gerekir.') : '' }}">
                     @csrf
@@ -82,6 +96,7 @@
                     <dt>Kargo</dt><dd>{{ money($booking->cargo_price) }} ₺</dd>
                     @if ($booking->payment_fee > 0)<dt>Hizmet bedeli</dt><dd>{{ money($booking->payment_fee) }} ₺</dd>@endif
                     <dt><b>Toplam</b></dt><dd><b>{{ money($booking->grand_total) }} ₺</b></dd>
+                    @if ($m)<dt class="text-muted">Kazançtan {{ $m->name }} komisyonu düşülmemiştir.</dt><dd></dd>@endif
                 </dl>
             </x-panel>
 
@@ -121,8 +136,8 @@
         <div>
             <x-panel title="Müşteri">
                 <dl class="details">
-                    <dt>Ad</dt><dd>{{ $booking->contact?->name }} {{ $booking->contact?->surname }} <small>{{ $booking->user_id ? '(üye)' : '(misafir)' }}</small></dd>
-                    <dt>E-posta</dt><dd><a href="mailto:{{ $booking->contact?->email }}">{{ $booking->contact?->email }}</a></dd>
+                    <dt>Ad</dt><dd>{{ $booking->contact?->name }} {{ $booking->contact?->surname }} <small>({{ $m?->name ?? ($booking->user_id ? 'üye' : 'misafir') }})</small></dd>
+                    @if ($booking->contact?->email)<dt>E-posta</dt><dd><a href="mailto:{{ $booking->contact?->email }}">{{ $booking->contact?->email }}</a></dd>@endif
                     <dt>Telefon</dt><dd><a href="tel:{{ $booking->contact?->phone }}">{{ $booking->contact?->phone }}</a></dd>
                     @if ($booking->customer_note)<dt>Not</dt><dd>{{ $booking->customer_note }}</dd>@endif
                 </dl>
@@ -131,7 +146,7 @@
                 <dl class="details">
                     <dt>Teslimat</dt>
                     <dd>{{ $booking->ship_name }} {{ $booking->ship_surname }}, {{ $booking->ship_phone }}<br>{{ $booking->ship_address }}<br>{{ $booking->ship_zip_no }} {{ $booking->ship_district }} / {{ $booking->ship_city }}</dd>
-                    @if ($booking->cargo?->tracking_link)<dt>Kargo</dt><dd><a href="{{ $booking->cargo->tracking_link }}" target="_blank" rel="noopener">{{ $booking->cargo->tracking_no }}</a></dd>@endif
+                    @if ($booking->cargo?->tracking_link)<dt>Kargo</dt><dd>{{ $booking->cargo->carrier_label }} <a href="{{ $booking->cargo->tracking_link }}" target="_blank" rel="noopener">{{ $booking->cargo->tracking_no }}</a></dd>@elseif ($m && $booking->cargo?->carrier_name)<dt>Kargo</dt><dd>{{ $booking->cargo->carrier_name }} {{ $booking->cargo->tracking_no }}</dd>@endif
                     <dt>Fatura</dt>
                     <dd>
                         {{ $booking->billing?->type === 'company' ? $booking->billing->firm_name : $booking->billing?->name.' '.$booking->billing?->surname }}<br>

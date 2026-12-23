@@ -22,6 +22,7 @@ class PanelMenu
                 ['Siparişler', 'mdi-cart-outline', route('admin.reports.sales'), 'admin.reports.*', Bookings::where('status', Bookings::RECEIVED)->count()],
                 ['İadeler', 'mdi-keyboard-return', route('admin.returns'), 'admin.returns',
                     ReturnRequests::whereIn('status', ['waiting', 'approved'])->count() + Refunds::whereIn('status', ['manual', 'failed', 'processing'])->count()],
+                ['Pazaryerleri', 'mdi-storefront-outline', route('admin.marketplaces'), 'admin.marketplaces*', 0],
                 ['Kargo Firmaları', 'mdi-truck-outline', route('admin.carriers'), 'admin.carriers', 0],
             ],
             'Katalog' => [

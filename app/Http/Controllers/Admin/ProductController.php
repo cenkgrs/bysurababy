@@ -10,14 +10,17 @@ use App\Models\Products;
 use App\Models\SalesWith;
 use App\Models\SubCategories;
 use App\Models\User\Favorites;
+use App\Services\Marketplaces\MarketplaceSync;
 use App\Support\Uploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
+    /** Trendyol'un kabul ettiği barkod biçimi. */
+    private const BARCODE = ['string', 'max:40', 'regex:/^[\p{L}\p{N}._\-]+$/u'];
+
     public function index(Request $request)
     {
         $products = Products::with('price', 'category', 'sub_category')->with(['variants'])
@@ -76,6 +79,9 @@ class ProductController extends Controller
         $input = $request->validate([
             'name' => 'required|string|max:191',
             'code' => ['required', 'string', 'max:50', Rule::unique('products')->where(fn ($q) => $q->whereNull('parent_id'))->ignore($product->id)],
+            'barcode' => ['nullable', ...self::BARCODE, Rule::unique('products')->ignore($product->id)],
+            'brand' => 'nullable|string|max:100',
+            'vat_rate' => 'nullable|in:0,1,10,20',
             'category' => 'required|exists:categories,id',
             'sub_category' => ['nullable', Rule::exists('sub_categories', 'id')->where('category_id', $request->input('category'))],
             'purchase_price' => 'nullable|numeric|min:0|max:9999999',
@@ -93,13 +99,15 @@ class ProductController extends Controller
             'images.*' => Uploads::RULES,
         ], [
             'list_price.gt' => 'İndirimsiz fiyat satış fiyatından yüksek olmalı.',
+            'barcode.unique' => 'Bu barkod başka bir üründe veya seçenekte kullanılıyor.',
+            'barcode.regex' => 'Barkodda yalnızca harf, rakam, nokta, tire ve alt çizgi olabilir.',
             'code.unique' => 'Bu ürün kodu başka bir üründe kullanılıyor.',
             'sub_category.exists' => 'Alt kategori seçilen kategoriye ait değil.',
         ]);
 
         return DB::transaction(function () use ($request, $input, $product) {
             $product->fill([
-                'name' => $input['name'], 'code' => $input['code'], 'category_id' => $input['category'], 'sub_category_id' => $input['sub_category'] ?? null,
+                'name' => $input['name'], 'code' => $input['code'], 'barcode' => $input['barcode'] ?? null, 'brand' => $input['brand'] ?? null, 'vat_rate' => $input['vat_rate'] ?? null, 'category_id' => $input['category'], 'sub_category_id' => $input['sub_category'] ?? null,
                 'color' => $input['color'] ?? null, 'gender' => $input['gender'] ?? null, 'age' => $input['age'] ?? null, 'stock' => $input['stock'],
                 'status' => $input['status'], 'short_description' => $input['short_description'] ?? null, 'description' => $input['description'] ?? null,
             ]);
@@ -120,7 +128,8 @@ class ProductController extends Controller
             }
 
             // Seçenekler ana ürünün ortak bilgilerini taşır.
-            Products::where('parent_id', $product->id)->update($product->only('name', 'code', 'category_id', 'sub_category_id', 'gender', 'price_id', 'status'));
+            Products::where('parent_id', $product->id)->update($product->only('name', 'code', 'brand', 'vat_rate', 'category_id', 'sub_category_id', 'gender', 'price_id', 'status'));
+            MarketplaceSync::changed(Products::whereKey($product->id)->orWhere('parent_id', $product->id)->pluck('id')->all());
 
             return $product;
         });
@@ -134,6 +143,7 @@ class ProductController extends Controller
 
         if ($request->has('delete') && $variant) {
             $this->remove($variant);
+            MarketplaceSync::changed();
 
             return back()->with('success_message', 'Seçenek silindi');
         }
@@ -142,10 +152,11 @@ class ProductController extends Controller
             'color' => ['nullable', 'required_without:age', Rule::in(array_keys(config('store.colors')))],
             'age' => 'nullable|string|max:50',
             'stock' => 'required|integer|min:0|max:1000000',
+            'barcode' => ['nullable', ...self::BARCODE, Rule::unique('products')->ignore($variant?->id)],
             'image' => 'nullable|'.Uploads::RULES,
-        ], ['color.required_without' => 'Renk veya '.mb_strtolower(setting('size_label')).' girin.']);
+        ], ['barcode.unique' => 'Bu barkod başka bir üründe veya seçenekte kullanılıyor.', 'color.required_without' => 'Renk veya '.mb_strtolower(setting('size_label')).' girin.']);
 
-        $values = ['color' => $input['color'] ?? null, 'age' => $input['age'] ?? null, 'stock' => $input['stock'], 'status' => $product->status];
+        $values = ['color' => $input['color'] ?? null, 'age' => $input['age'] ?? null, 'barcode' => $input['barcode'] ?? null, 'stock' => $input['stock'], 'status' => $product->status];
 
         $duplicate = Products::where(fn ($q) => $q->where('parent_id', $id)->orWhere('id', $id))
             ->where('color', $values['color'])->where('age', $values['age'])->when($variant, fn ($q) => $q->where('id', '!=', $variant->id))->exists();
@@ -159,28 +170,18 @@ class ProductController extends Controller
         } elseif (! $variant) {
             // Aynı renkteki başka bir seçeneğin fotoğrafı varsa kopyalanır, yoksa ana fotoğraf.
             $source = Products::where('parent_id', $id)->where('color', $values['color'])->whereNotNull('photo')->value('photo') ?? $product->photo;
-            $values['photo'] = $this->copyPhoto($source);
+            $values['photo'] = Uploads::copy($source);
         }
 
         if ($variant) {
             $variant->update($values);
         } else {
-            Products::create($values + $product->only('name', 'code', 'category_id', 'sub_category_id', 'gender', 'price_id') + ['parent_id' => $id]);
+            Products::create($values + $product->only('name', 'code', 'brand', 'vat_rate', 'category_id', 'sub_category_id', 'gender', 'price_id') + ['parent_id' => $id]);
         }
+
+        MarketplaceSync::changed($variant ? [$variant->id] : []);
 
         return back()->with('success_message', $variant ? 'Seçenek güncellendi' : 'Seçenek eklendi');
-    }
-
-    private function copyPhoto(?string $path): ?string
-    {
-        if (! $path || str_starts_with($path, 'demo/') || ! is_file(public_path("uploads/$path"))) {
-            return $path;
-        }
-
-        $copy = 'products/'.strtolower(Str::random(20)).'.'.pathinfo($path, PATHINFO_EXTENSION);
-        copy(public_path("uploads/$path"), public_path("uploads/$copy"));
-
-        return $copy;
     }
 
     public function deleteImage(int $id)
@@ -221,6 +222,7 @@ class ProductController extends Controller
             Prices::whereKey($product->price_id)->delete();
             $this->remove($product);
         });
+        MarketplaceSync::changed();
 
         return redirect()->route('admin.products')->with('success_message', 'Ürün silindi. Geçmiş siparişlerdeki kayıtları durur.');
     }

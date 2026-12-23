@@ -14,9 +14,12 @@
         <form method="get" class="filters">
             @if (request('status') !== null)<input type="hidden" name="status" value="{{ request('status') }}">@endif
             <input type="search" class="form-control wide" name="q" value="{{ request('q') }}" placeholder="Sipariş no, müşteri, telefon" aria-label="Sipariş no, müşteri, telefon">
-            <select class="form-control" name="method" aria-label="Ödeme">
-                <option value="">Bütün ödemeler</option>
-                @foreach (array_keys(\App\Services\Payments\PaymentManager::GATEWAYS) as $method)
+            <select class="form-control" name="method" aria-label="Ödeme veya kanal">
+                <option value="">Bütün ödemeler ve kanallar</option>
+                @foreach ($marketplaces as $marketplace)
+                    <option value="m-{{ $marketplace->id }}" @selected(request('method') === "m-$marketplace->id")>{{ $marketplace->name }}</option>
+                @endforeach
+                @foreach (array_diff(array_keys(\App\Services\Payments\PaymentManager::GATEWAYS), ['marketplace']) as $method)
                     <option value="{{ $method }}" @selected(request('method') === $method)>{{ \App\Services\Payments\PaymentManager::label($method) }}</option>
                 @endforeach
             </select>

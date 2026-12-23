@@ -19,6 +19,12 @@ class CargoInformations extends Model
         return $this->belongsTo(Carriers::class, 'carrier_id');
     }
 
+    /** Pazaryeri siparişinde firma adı pazaryerinden gelir. */
+    public function getCarrierLabelAttribute(): ?string
+    {
+        return $this->carrier_name ?: $this->carrier?->name;
+    }
+
     /** Firmanın bildirdiği son durum, kendi sözleriyle; sipariş durumundan ayrı gösterilir. */
     public function getStatusTextAttribute(): ?string
     {
@@ -33,7 +39,7 @@ class CargoInformations extends Model
     {
         $last = $this->movements[0] ?? null;
 
-        return collect([$last && $last['at'] ? Carbon::parse($last['at'])->translatedFormat('d F, H:i') : null, $last['place'] ?? null, $this->carrier?->name])->filter()->implode(' · ');
+        return collect([$last && $last['at'] ? Carbon::parse($last['at'])->translatedFormat('d F, H:i') : null, $last['place'] ?? null, $this->carrier_label])->filter()->implode(' · ');
     }
 
     public function getToneAttribute(): string
