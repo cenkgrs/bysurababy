@@ -1,6 +1,6 @@
 <aside class="aside">
     <a class="aside-brand" href="{{ route('admin.index') }}">
-        <span class="avatar">{{ mb_strtoupper(mb_substr(setting('store_name'), 0, 1)) }}</span>
+        <img class="brand-icon" src="{{ \App\Support\Brand::icon() }}" alt="">
         <span>{{ setting('store_name') }}<small>Yönetim Paneli</small></span>
     </a>
     <nav aria-label="Panel menüsü">

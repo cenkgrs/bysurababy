@@ -134,7 +134,7 @@ class OrderService
                     'payment_id' => $data['paymentId'],
                     'paid_amount' => $data['paidPrice'],
                     'installment' => $data['installment'] ?? 1,
-                    'card' => trim(($data['cardAssociation'] ?? '').' **** '.($data['lastFourDigits'] ?? '')),
+                    'card' => trim(($data['cardAssociation'] ?? '').(empty($data['lastFourDigits']) ? '' : ' **** '.$data['lastFourDigits'])),
                     'error' => null,
                     'paid_at' => now(),
                     'transactions' => collect($data['itemTransactions'] ?? [])->map(fn ($t) => [

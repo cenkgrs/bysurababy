@@ -4,6 +4,7 @@
     <form class="order-card secure-card" method="post" action="{{ route('payment.demo.finish', $token) }}">
         @csrf
         <input type="hidden" name="card" value="{{ $card }}">
+        <input type="hidden" name="brand" value="{{ $brand }}">
         <input type="hidden" name="installment" value="{{ $installment }}">
 
         <header>
@@ -12,13 +13,13 @@
                 <h1>{{ __('3D Secure Doğrulama') }}</h1>
                 <p>{{ __('Ödemeyi tamamlamak için telefonunuza gelen kodu girin.') }}</p>
             </div>
-            <i class="fa fa-cc-{{ Str::lower($cards[$card][1]) }}" aria-hidden="true"></i>
+            <i class="fa {{ in_array($brand, ['visa', 'mastercard', 'amex']) ? 'fa-cc-'.$brand : 'fa-credit-card' }}" aria-hidden="true"></i>
         </header>
 
         <dl class="secure-facts">
             <div><dt>{{ __('İşyeri') }}</dt><dd>{{ setting('store_name') }}</dd></div>
             <div><dt>{{ __('Tutar') }}</dt><dd>{{ money($amount) }} ₺{{ $installment > 1 ? ' ('.$installment.' '.__('taksit').')' : '' }}</dd></div>
-            <div><dt>{{ __('Kart') }}</dt><dd>**** {{ substr($cards[$card][0], -4) }}</dd></div>
+            <div><dt>{{ __('Kart') }}</dt><dd>{{ \App\Services\Payments\IyzicoSimulator::BRANDS[$brand] ?? __('Deneme kartı') }}</dd></div>
             <div><dt>{{ __('Tarih') }}</dt><dd>{{ now()->format('d.m.Y H:i') }}</dd></div>
         </dl>
 

@@ -5,7 +5,7 @@
 </head>
 <body class="login">
     <main>
-        <span class="avatar">{{ mb_strtoupper(mb_substr(setting('store_name'), 0, 1)) }}</span>
+        <img class="brand-icon" src="{{ \App\Support\Brand::icon() }}" alt="">
         <h1>{{ setting('store_name') }}</h1>
         <p>Yönetim paneline giriş yapın</p>
 

@@ -15,11 +15,13 @@ class IyzicoSimulator extends IyzicoClient
 {
     public const PREFIX = 'deneme-';
 
-    /** Ekranda sunulan örnek kartlar: anahtar => [numara, kuruluş, sonuç açıklaması, hata]. */
-    public const CARDS = [
-        'basarili' => ['5528 7900 0000 0008', 'Mastercard', 'Ödeme başarılı', null],
-        'yetersiz' => ['4111 1111 1111 1129', 'Visa', 'Bakiye yetersiz', 'Kart limiti yetersiz, yetersiz bakiye'],
-    ];
+    /** Denemenin sonucu => hata. */
+    public const RESULTS = ['basarili' => null, 'yetersiz' => 'Kart limiti yetersiz, yetersiz bakiye'];
+
+    /** iyzico'nun yetersiz bakiye için verdiği deneme numarası; yazılınca ödeme reddedilir. */
+    public const DECLINED = '4111111111111129';
+
+    public const BRANDS = ['visa' => 'Visa', 'mastercard' => 'Mastercard', 'amex' => 'American Express', 'troy' => 'Troy'];
 
     public const CODE = '123456';
 
@@ -38,9 +40,9 @@ class IyzicoSimulator extends IyzicoClient
     }
 
     /** 3D ekranındaki sonucu saklar; ödeme sonucu gerçek iyzico'da olduğu gibi sonradan sorulur. */
-    public static function finish(string $token, string $card, int $installment): void
+    public static function finish(string $token, string $card, int $installment, string $brand = ''): void
     {
-        Cache::put($token, ['card' => $card, 'installment' => $installment], now()->addDay());
+        Cache::put($token, ['card' => $card, 'installment' => $installment, 'brand' => $brand], now()->addDay());
     }
 
     public function post(string $uri, array $data): array
@@ -68,7 +70,7 @@ class IyzicoSimulator extends IyzicoClient
             return ['status' => 'success', 'paymentStatus' => 'INIT_THREEDS'];
         }
 
-        [$number, $brand, , $error] = self::CARDS[$outcome['card']] ?? [null, null, null, 'Doğrulama iptal edildi.'];
+        $error = array_key_exists($outcome['card'], self::RESULTS) ? self::RESULTS[$outcome['card']] : 'Doğrulama iptal edildi.';
 
         if ($error) {
             return ['status' => 'success', 'paymentStatus' => 'FAILURE', 'errorMessage' => $error];
@@ -86,7 +88,7 @@ class IyzicoSimulator extends IyzicoClient
         return [
             'status' => 'success', 'paymentStatus' => 'SUCCESS', 'paymentId' => $signed[1], 'currency' => 'TRY', 'basketId' => $booking->request_id,
             'conversationId' => $booking->request_id, 'paidPrice' => $total, 'price' => $total, 'token' => $data['token'], 'fraudStatus' => 1,
-            'installment' => $outcome['installment'], 'cardAssociation' => 'DENEME '.$brand, 'lastFourDigits' => substr($number, -4),
+            'installment' => $outcome['installment'], 'cardAssociation' => trim('DENEME '.(self::BRANDS[$outcome['brand'] ?? ''] ?? '')), 'lastFourDigits' => null,
             'itemTransactions' => $items, 'signature' => hash_hmac('sha256', implode(':', $signed), (string) config('app.key')),
         ];
     }

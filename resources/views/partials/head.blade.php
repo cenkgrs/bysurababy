@@ -14,7 +14,7 @@
     <meta property="og:description" content="{{ $meta_description }}">
 @endif
 <link rel="canonical" href="{{ url()->current() }}">
-<link rel="icon" href="{{ upload_url(setting('favicon')) ?: asset('images/favicon.svg') }}">
+<link rel="icon" href="{{ \App\Support\Brand::icon() }}">
 
 <meta property="og:site_name" content="{{ setting('store_name') }}">
 <meta property="og:title" content="{{ $page_title }}">

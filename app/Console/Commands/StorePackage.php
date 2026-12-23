@@ -19,7 +19,7 @@ class StorePackage extends Command
     /** Bu mağazaya ait veya yalnızca geliştirmede gereken dosyalar pakete girmez. */
     private const EXCLUDE = [
         '.git', '.github', '.gitignore', '.env', '.idea', '.vscode', 'node_modules', 'dist', 'tests', 'phpunit.xml', '.phpunit.cache', '.phpunit.result.cache',
-        'package.json', 'package-lock.json', 'build-assets.js', 'public/scss', 'app/Console/Commands/SampleReviews.php', 'storage/app/installed',
+        'package.json', 'package-lock.json', 'build-assets.js', 'public/scss', 'app/Console/Commands/SampleReviews.php', 'app/Console/Commands/SampleBrand.php', 'public/uploads/demo/marka', 'storage/app/installed',
     ];
 
     public function handle(): int

@@ -15,6 +15,7 @@ Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağaz
    composer install --no-dev -o
    php artisan store:package        # dist/magaza-TARİH.zip
    php artisan store:sample-reviews # yalnızca yerelde: örnek değerlendirme ekler, --delete ile siler
+   php artisan store:sample-brand   # yalnızca yerelde: örnek ad ve logo koyar, --delete ile kaldırır
    ```
 2. Zip'i müşterinin sunucusunda açın, alan adını `public` klasörüne yönlendirin, boş bir veritabanı oluşturun.
 3. `storage`, `bootstrap/cache`, `public/uploads` klasörlerine ve proje köküne (`.env` için) yazma izni verin.
@@ -54,7 +55,7 @@ Hesap olmadan denemek için yerel bilgisayarda bir firmanın servisini "Deneme" 
 
 Panelde anahtarları girip **Kayıtlı anahtarları sına** kullanın. Test için modu "Test (sandbox)" yapın ve sandbox anahtarlarını girin. Canlı ödeme için site HTTPS olmalıdır.
 
-Anahtar girilmemişken yerel bilgisayarda (`localhost`, `*.test`) kart ödemesi deneme modunda açılır: örnek kart formu ve 3D ekranı gösterilir, para çekilmez, kart bilgisi alınmaz. Yayındaki sitede deneme modu kapalıdır ve anahtar yoksa kart seçeneği görünmez. Yayındaki bir tanıtım sitesinde açmak için `.env` dosyasına `DEMO_PAYMENT=true` yazın; gerçek mağazada kullanmayın.
+Anahtar girilmemişken yerel bilgisayarda (`localhost`, `*.test`) kart ödemesi deneme modunda açılır: örnek kart formu ve 3D ekranı gösterilir, para çekilmez. Forma istediğiniz rakamları yazabilirsiniz; kart bilgisi tarayıcıda kalır, sunucuya gitmez. Yetersiz bakiyeyi denemek için `4111 1111 1111 1129` yazın. Yayındaki sitede deneme modu kapalıdır ve anahtar yoksa kart seçeneği görünmez. Yayındaki bir tanıtım sitesinde açmak için `.env` dosyasına `DEMO_PAYMENT=true` yazın; gerçek mağazada kullanmayın.
 
 ## Yerelde çalıştırma (XAMPP)
 

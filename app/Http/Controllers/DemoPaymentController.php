@@ -14,7 +14,7 @@ class DemoPaymentController extends Controller
     {
         $payment = $this->payment($token);
 
-        return $payment ? view('booking.demo.card', $this->data($payment) + ['booking' => $payment->booking()->with('booking_items.product')->first(), 'installments' => $this->installments()]) : redirect()->route('cart');
+        return $payment ? view('booking.demo.card', $this->data($payment) + ['booking' => $payment->booking()->with('booking_items.product')->first(), 'installments' => $this->installments(), 'declined' => IyzicoSimulator::DECLINED]) : redirect()->route('cart');
     }
 
     public function secure(Request $request, string $token)
@@ -23,11 +23,11 @@ class DemoPaymentController extends Controller
             return redirect()->route('cart');
         }
 
-        $card = $request->input('card');
         $installment = $request->integer('installment', 1);
 
         return view('booking.demo.secure', $this->data($payment) + [
-            'card' => is_string($card) && isset(IyzicoSimulator::CARDS[$card]) ? $card : 'basarili',
+            'card' => $request->input('card') === 'yetersiz' ? 'yetersiz' : 'basarili',
+            'brand' => $this->brand($request),
             'installment' => in_array($installment, $this->installments(), true) ? $installment : 1,
             'error' => null,
         ]);
@@ -39,13 +39,13 @@ class DemoPaymentController extends Controller
             return redirect()->route('cart');
         }
 
-        $input = $request->validate(['card' => 'required|in:'.implode(',', array_keys(IyzicoSimulator::CARDS)), 'installment' => 'required|integer|between:1,12', 'code' => 'nullable|string|max:10']);
+        $input = $request->validate(['card' => 'required|in:'.implode(',', array_keys(IyzicoSimulator::RESULTS)), 'installment' => 'required|integer|between:1,12', 'code' => 'nullable|string|max:10']);
 
         if (! $request->boolean('cancel') && ($input['code'] ?? '') !== IyzicoSimulator::CODE) {
-            return view('booking.demo.secure', $this->data($payment) + ['card' => $input['card'], 'installment' => (int) $input['installment'], 'error' => __('Kod hatalı, tekrar deneyin.')]);
+            return view('booking.demo.secure', $this->data($payment) + ['card' => $input['card'], 'brand' => $this->brand($request), 'installment' => (int) $input['installment'], 'error' => __('Kod hatalı, tekrar deneyin.')]);
         }
 
-        IyzicoSimulator::finish($token, $request->boolean('cancel') ? 'iptal' : $input['card'], (int) $input['installment']);
+        IyzicoSimulator::finish($token, $request->boolean('cancel') ? 'iptal' : $input['card'], (int) $input['installment'], $this->brand($request));
 
         return redirect()->route('payment.iyzico.callback', ['token' => $token], 303);
     }
@@ -58,9 +58,16 @@ class DemoPaymentController extends Controller
         return $payment?->booking()->first()?->status === Bookings::AWAITING_PAYMENT ? $payment : null;
     }
 
+    private function brand(Request $request): string
+    {
+        $brand = $request->input('brand');
+
+        return is_string($brand) && isset(IyzicoSimulator::BRANDS[$brand]) ? $brand : '';
+    }
+
     private function data(Payments $payment): array
     {
-        return ['token' => $payment->token, 'amount' => $payment->amount, 'cards' => IyzicoSimulator::CARDS, 'code' => IyzicoSimulator::CODE];
+        return ['token' => $payment->token, 'amount' => $payment->amount, 'code' => IyzicoSimulator::CODE];
     }
 
     private function installments(): array

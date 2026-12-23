@@ -9,6 +9,7 @@ use App\Models\Products;
 use App\Models\SeoPages;
 use App\Models\SubCategories;
 use App\Models\User;
+use App\Support\Settings;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -188,5 +189,21 @@ class StoreTest extends TestCase
         $this->artisan('store:sample-reviews', ['--delete' => true])->assertSuccessful();
         $this->assertDatabaseCount('reviews', 0);
         $this->assertDatabaseCount('users', $before);
+    }
+
+    public function test_sample_brand_is_local_only_and_keeps_entered_values(): void
+    {
+        config(['app.url' => 'https://magaza.example']);
+        $this->artisan('store:sample-brand')->assertFailed();
+
+        config(['app.url' => 'http://ecommerce.test']);
+        app(Settings::class)->set(['store_name' => 'istanbul Giyim']);
+        $this->artisan('store:sample-brand')->assertSuccessful();
+        $this->assertSame('istanbul Giyim', setting('store_name'));
+        $this->assertSame('demo/marka/logo.png', setting('logo'));
+
+        $this->artisan('store:sample-brand', ['--delete' => true])->assertSuccessful();
+        $this->assertEmpty(setting('logo'));
+        $this->get('/')->assertOk()->assertSee('<span class="logo-mark" aria-hidden="true">İ</span>istanbul Giyim', false)->assertSee('data:image/svg+xml', false);
     }
 }

@@ -30,15 +30,15 @@ class DemoPaymentTest extends TestCase
     public function test_card_and_3d_screens_confirm_the_order_and_refund_without_keys(): void
     {
         $url = $this->begin();
-        $this->get($url)->assertOk()->assertSee('Deneme ekranı')->assertSee('230,00')->assertDontSee('name="number"', false);
-        $this->post($url, ['card' => 'basarili', 'installment' => 3])->assertOk()->assertSee('3D Secure')->assertSee('**** 0008')->assertSee('3 taksit');
-        $this->post("$url/sonuc", ['card' => 'basarili', 'installment' => 3, 'code' => '000000'])->assertOk()->assertSee('Kod hatalı');
+        $this->get($url)->assertOk()->assertSee('Deneme ekranı')->assertSee('230,00')->assertDontSee('Bakiye yetersiz')->assertDontSee('name="number"', false);
+        $this->post($url, ['card' => 'basarili', 'brand' => 'mastercard', 'installment' => 3])->assertOk()->assertSee('3D Secure')->assertSee('Mastercard')->assertSee('3 taksit');
+        $this->post("$url/sonuc", ['card' => 'basarili', 'brand' => 'mastercard', 'installment' => 3, 'code' => '000000'])->assertOk()->assertSee('Kod hatalı');
         $this->assertSame(Bookings::AWAITING_PAYMENT, $this->lastOrder()->status);
 
-        $this->followingRedirects()->post("$url/sonuc", ['card' => 'basarili', 'installment' => 3, 'code' => IyzicoSimulator::CODE])->assertOk();
+        $this->followingRedirects()->post("$url/sonuc", ['card' => 'basarili', 'brand' => 'mastercard', 'installment' => 3, 'code' => IyzicoSimulator::CODE])->assertOk();
         $order = $this->lastOrder();
         $payment = $order->payments()->first();
-        $this->assertSame([Bookings::RECEIVED, 'paid', 3, 'DENEME Mastercard **** 0008'], [$order->status, $order->payment_status, (int) $payment->installment, $payment->card]);
+        $this->assertSame([Bookings::RECEIVED, 'paid', 3, 'DENEME Mastercard'], [$order->status, $order->payment_status, (int) $payment->installment, $payment->card]);
         $this->get($url)->assertRedirect(route('cart'));
 
         // Sonradan anahtar girilse de deneme ödemesinin iadesi gerçek iyzico'ya gitmez.

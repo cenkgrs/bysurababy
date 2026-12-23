@@ -2,7 +2,11 @@
 <html lang="tr">
 <body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,sans-serif;color:#333">
 <div style="max-width:560px;margin:auto;background:#fff;border-radius:8px;padding:32px">
-    <p style="font-size:20px;font-weight:bold;color:{{ setting('color_primary') }};margin-top:0">{{ setting('store_name') }}</p>
+    @if (setting('logo'))
+        <img src="{{ upload_url(setting('logo')) }}" alt="{{ setting('store_name') }}" height="36" style="display:block;height:36px;width:auto;max-width:100%;margin-bottom:24px;font-size:20px;font-weight:bold;color:{{ setting('color_primary') }}">
+    @else
+        <p style="font-size:20px;font-weight:bold;color:{{ setting('color_primary') }};margin-top:0">{{ setting('store_name') }}</p>
+    @endif
     <h1 style="font-size:18px">{{ $title }}</h1>
 
     @foreach ($lines as $line)
