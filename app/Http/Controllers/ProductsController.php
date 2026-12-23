@@ -62,6 +62,7 @@ class ProductsController extends Controller
             'sub_category' => $sub,
             'sorts' => self::SORTS,
             'title' => $title,
+            'head_image' => $category?->image_url,
             'breadcrumbs' => $this->breadcrumbs($crumbs),
         ]);
     }
@@ -118,7 +119,7 @@ class ProductsController extends Controller
 
         $similar = Products::listed()->where('id', '!=', $main->id)
             ->when($relatives->isNotEmpty(), fn ($q) => $q->whereIn('id', $relatives), fn ($q) => $q->where('category_id', $main->category_id))
-            ->latest('id')->take(4)->get();
+            ->latest('id')->take(10)->get();
 
         if (! Auth::guard('admin')->check()) {
             $analytics->track($request, 'product', $main->id);

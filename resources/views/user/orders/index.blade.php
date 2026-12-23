@@ -2,7 +2,11 @@
 
 @section('account')
     @if ($orders->isEmpty())
-        <h4 class="color-primary">{{ __('Herhangi bir siparişiniz bulunmamaktadır') }}</h4>
+        <div class="empty-state">
+            <i class="mdi mdi-package-variant" aria-hidden="true"></i>
+            <p>{{ __('Herhangi bir siparişiniz bulunmamaktadır') }}</p>
+            <a class="btn primary-button" href="{{ route('products') }}">{{ __('Alışverişe Başla') }}</a>
+        </div>
     @else
         @include('user.orders.partials.list')
         <div class="mt2">{{ $orders->links() }}</div>

@@ -1,6 +1,7 @@
 @extends('index')
 
 @section('content')
+    @includeWhen($lines->isNotEmpty(), 'booking.steps', ['step' => 0])
     <div class="row mt2" id="cart-section">
         @if ($lines->isEmpty())
             <div class="empty-state">

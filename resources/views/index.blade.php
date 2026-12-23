@@ -15,12 +15,24 @@
 
         @include('partials.categories')
 
+        @if (isset($title) && $title)
+            <div class="page-head">
+                <div class="container">
+                    <div>
+                        @include('partials.breadcrumbs')
+                        <h1 class="page-title">{{ $title }}</h1>
+                    </div>
+                    @isset($head_image)
+                        <img src="{{ $head_image }}" alt="">
+                    @endisset
+                </div>
+            </div>
+        @endif
+
         <div class="container page-body">
 
-            @include('partials.breadcrumbs')
-
-            @if (isset($title) && $title)
-                <h1 class="page-title">{{ $title }}</h1>
+            @if (! isset($title) || ! $title)
+                @include('partials.breadcrumbs')
             @endif
 
             @include('partials.messages')

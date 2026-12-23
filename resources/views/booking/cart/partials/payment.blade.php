@@ -16,7 +16,10 @@
             </li>
         </ul>
         @if (! $cart->freeCargo() && setting('cargo_free_limit') > 0)
-            <p class="font-small color-primary" id="cart-free-hint">{{ __(':limit ₺ ve üzeri kargo bedava', ['limit' => money(setting('cargo_free_limit'))]) }}</p>
+            <div class="free-cargo" id="cart-free-hint" data-limit="{{ (float) setting('cargo_free_limit') }}">
+                <p>{{ __('Ücretsiz kargo için kalan') }}: <b>{{ money(setting('cargo_free_limit') - $cart->total()) }} ₺</b></p>
+                <span><i style="width: {{ min(100, round($cart->total() / setting('cargo_free_limit') * 100)) }}%"></i></span>
+            </div>
         @endif
     </div>
 

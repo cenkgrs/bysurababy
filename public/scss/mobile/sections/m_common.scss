@@ -3,9 +3,6 @@ $primary-color: var(--primary);
 $small: 900px;
 
 @media screen and (max-width: $small) {
-    .form-control{
-        font-size: 2vh !important;
-    }
 
     .mt0-m{
         margin-top: 0 !important;

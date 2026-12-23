@@ -15,7 +15,7 @@ class FavoritesController extends Controller
         $favorites = Favorites::with('product.colors', 'product.price')->where('user_id', Auth::id())
             ->whereHas('product', fn ($q) => $q->where('status', 1)->whereNotNull('price_id'))->latest('id')->get();
 
-        return view('user.favorites.index', ['favorites' => $favorites]);
+        return view('user.favorites.index', ['title' => __('Favorilerim'), 'favorites' => $favorites]);
     }
 
     public function addFavorite(Request $request)

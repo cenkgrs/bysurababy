@@ -8,6 +8,8 @@
 
     @include('home.partials.category_stickers')
 
+    @include('home.partials.marquee')
+
     @include('home.partials.last_products')
 
     @include('home.partials.banner_grid', ['banners' => $double_banners, 'class' => 'banner-double'])

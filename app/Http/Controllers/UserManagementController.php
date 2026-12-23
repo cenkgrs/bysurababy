@@ -11,7 +11,7 @@ class UserManagementController extends Controller
 {
     public function addresses()
     {
-        return view('user.addresses.index', ['addresses' => Addresses::where('user_id', Auth::id())->get()]);
+        return view('user.addresses.index', ['title' => __('Adreslerim'), 'addresses' => Addresses::where('user_id', Auth::id())->get()]);
     }
 
     public function addAddress(Request $request)
@@ -41,7 +41,7 @@ class UserManagementController extends Controller
 
     public function preferences()
     {
-        return view('user.preferences.index', ['user' => Auth::user()]);
+        return view('user.preferences.index', ['title' => __('Ayarlarım'), 'user' => Auth::user()]);
     }
 
     public function updateProfile(Request $request)

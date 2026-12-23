@@ -1,7 +1,7 @@
 @php($simple = $product->colors->isEmpty())
 <div class="product" data-href="{{ route('product', $product->id) }}">
     <div class="product-image">
-        <a href="{{ route('product', $product->id) }}"><img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"></a>
+        <a href="{{ route('product', $product->id) }}"><img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">@if ($product->hover_image_url)<img class="hover-image" src="{{ $product->hover_image_url }}" alt="" loading="lazy">@endif</a>
         @if (! $product->in_stock)
             <span class="product-badge muted">{{ __('Tükendi') }}</span>
         @elseif ($product->price->list_price > $product->price->sale_price)

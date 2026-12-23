@@ -22,7 +22,7 @@ class DemoBannerSeeder extends Seeder
             ['triple', 'uclu-3', 'Çantalar', null, 'İncele', '/kategori/aksesuar'],
             ['middle', 'genis-1', 'Bizimle Çalışmak İster misin?', 'Başvuru formunu doldurun, sizi arayalım', 'Başvur', '/partner'],
         ] as $sort => [$slug, $photo, $title, $subtitle, $button, $link]) {
-            Banners::create(compact('slug', 'title', 'subtitle', 'button', 'link', 'sort') + ['photo' => "demo/$photo.jpg", 'text_style' => 'dark', 'status' => true]);
+            Banners::create(compact('slug', 'title', 'subtitle', 'button', 'link', 'sort') + ['photo' => "demo/$photo.jpg", 'text_style' => in_array($slug, ['index', 'middle']) ? 'light' : 'dark', 'status' => true]);
         }
     }
 }

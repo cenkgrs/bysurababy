@@ -1,6 +1,7 @@
 @extends('index')
 
 @section('content')
+    @include('booking.steps', ['step' => 1])
 
     <form action="{{ route('booking.store') }}" method="post" id="booking-form">
         @csrf

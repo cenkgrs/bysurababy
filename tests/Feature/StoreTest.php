@@ -76,6 +76,16 @@ class StoreTest extends TestCase
         $this->assertEmpty(setting('iyzico_secret_key'));
     }
 
+    public function test_marquee_is_managed_from_the_panel(): void
+    {
+        $this->actingAs($this->admin(), 'admin');
+        $defaults = collect(config('store.groups.anasayfa.sections'))->collapse()->reject(fn ($f) => $f['type'] === 'bool')->map(fn ($f) => $f['default'])->all();
+        $this->post('/panel/settings/anasayfa', ['home_marquee' => '1', 'marquee_text' => "Yaz indirimi\n{limit} TL üzeri kargo bedava"] + $defaults)->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('class="marquee"', false)->assertSee('Yaz indirimi')->assertSee('TL üzeri kargo bedava')->assertDontSee('{limit}');
+        $this->post('/panel/settings/anasayfa', $defaults)->assertSessionHasNoErrors();
+        $this->get('/')->assertDontSee('class="marquee"', false);
+    }
+
     public function test_uploads_accept_only_images(): void
     {
         $this->actingAs($this->admin(), 'admin');

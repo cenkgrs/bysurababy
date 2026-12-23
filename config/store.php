@@ -54,10 +54,10 @@ return [
                     'share_image' => ['type' => 'image', 'label' => 'Paylaşım görseli', 'help' => 'Bağlantı sosyal medyada paylaşıldığında çıkar (1200x630).'],
                 ],
                 'Renkler' => [
-                    'color_primary' => ['type' => 'color', 'label' => 'Ana renk', 'default' => '#cd5b7c', 'help' => 'Düğmeler, başlıklar, fiyatlar'],
-                    'color_secondary' => ['type' => 'color', 'label' => 'İkinci renk', 'default' => '#21e5c7', 'help' => 'Simgeler ve küçük vurgular'],
-                    'color_accent' => ['type' => 'color', 'label' => 'Vurgu rengi', 'default' => '#0bd3bc', 'help' => 'Üçüncü bilgi kutusu'],
-                    'color_dark' => ['type' => 'color', 'label' => 'Koyu renk', 'default' => '#000000', 'help' => 'Birinci bilgi kutusu'],
+                    'color_primary' => ['type' => 'color', 'label' => 'Ana renk', 'default' => '#1d4f91', 'help' => 'Düğmeler, başlıklar, fiyatlar'],
+                    'color_secondary' => ['type' => 'color', 'label' => 'İkinci renk', 'default' => '#f59e0b', 'help' => 'Simgeler ve küçük vurgular'],
+                    'color_accent' => ['type' => 'color', 'label' => 'Vurgu rengi', 'default' => '#d9480f', 'help' => 'İndirim etiketi, sepet sayısı, üçüncü bilgi kutusu'],
+                    'color_dark' => ['type' => 'color', 'label' => 'Koyu renk', 'default' => '#14233a', 'help' => 'Üst şerit, kayan yazı, birinci bilgi kutusu'],
                 ],
             ],
         ],
@@ -73,10 +73,14 @@ return [
                     'home_last' => ['type' => 'bool', 'label' => 'En son eklenen ürünler', 'default' => '1'],
                     'home_popular' => ['type' => 'bool', 'label' => 'En çok satan ürünler', 'default' => '1'],
                     'home_stickers' => ['type' => 'bool', 'label' => 'Bilgi kutuları', 'default' => '1'],
+                    'home_marquee' => ['type' => 'bool', 'label' => 'Kayan yazı', 'default' => '1'],
                     'home_double_banner' => ['type' => 'bool', 'label' => 'İkili banner alanı', 'default' => '1'],
                     'home_triple_banner' => ['type' => 'bool', 'label' => 'Üçlü banner alanı', 'default' => '1'],
                     'home_middle_banner' => ['type' => 'bool', 'label' => 'Geniş banner alanı', 'default' => '1'],
                     'home_blogs' => ['type' => 'bool', 'label' => 'Blog yazıları', 'default' => '1'],
+                ],
+                'Kayan yazı' => [
+                    'marquee_text' => ['type' => 'textarea', 'label' => 'Yazılar', 'default' => "Yeni sezon ürünleri\n{limit} TL ve üzeri ücretsiz kargo\nGüvenli ödeme\nKolay iade", 'help' => 'Her satıra bir yazı. {limit} yerine kargo ayarındaki tutar yazılır.'],
                 ],
                 'Bilgi kutuları' => [
                     'sticker_1' => ['type' => 'text', 'label' => '1. kutu', 'default' => '{limit} TL ve Üzeri Ücretsiz Kargo', 'help' => '{limit} yerine kargo ayarındaki tutar yazılır.'],
@@ -172,6 +176,7 @@ return [
 
     // Hazır renk paletleri: [ana, ikinci, vurgu, koyu]
     'palettes' => [
+        'Mavi' => ['#1d4f91', '#f59e0b', '#d9480f', '#14233a'],
         'Gül' => ['#cd5b7c', '#21e5c7', '#0bd3bc', '#000000'],
         'Lacivert' => ['#1f3a5f', '#f2a541', '#d9822b', '#0f1c2e'],
         'Orman' => ['#2f6b4f', '#e0a458', '#b5651d', '#1c2b24'],

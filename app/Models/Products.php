@@ -68,6 +68,12 @@ class Products extends Model
         return $this->photo ? upload_url($this->photo) : asset('images/placeholder.svg');
     }
 
+    /** Kartın üzerine gelince gösterilen ikinci görsel: farklı fotoğrafı olan ilk seçenek. */
+    public function getHoverImageUrlAttribute(): ?string
+    {
+        return upload_url($this->colors->pluck('photo')->filter()->first(fn ($photo) => $photo !== $this->photo));
+    }
+
     /** Ana ürün ve seçeneklerinde görünen farklı renkler. */
     public function getColorKeysAttribute()
     {

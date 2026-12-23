@@ -15,7 +15,7 @@ class ReviewController extends Controller
     {
         $reviews = Reviews::with('product')->where('user_id', Auth::id())->whereHas('product')->latest('id')->get();
 
-        return view('user.reviews.index', ['reviews' => [
+        return view('user.reviews.index', ['title' => __('Değerlendirmelerim'), 'reviews' => [
             'products' => $this->reviewable(),
             'verified' => $reviews->where('st_verified', 1),
             'waiting' => $reviews->where('st_waiting', 1),

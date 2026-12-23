@@ -1,0 +1,67 @@
+/* Bütün hareketler. İşletim sisteminde "hareketi azalt" açıksa hiçbiri çalışmaz. */
+@media (prefers-reduced-motion: no-preference){
+    @view-transition{navigation: auto}
+
+    .reveal{opacity: 0; transform: translateY(28px)}
+    .reveal-in{opacity: 1; transform: none; transition: opacity .55s ease-out, transform .55s ease-out}
+
+    .btn{&:active{transform: scale(.97)}}
+    .navbar-categories ul li a{
+        position: relative;
+        border-color: transparent !important;
+        &::after{content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); transform: scaleX(0); transition: transform .25s}
+        &:hover::after, &.active::after{transform: scaleX(1)}
+    }
+
+    /* Üst banner: görsel yavaşça yaklaşır, yazılar sırayla girer */
+    .home-carousel{
+        .carousel-item.active .banner > img{animation: hero-zoom 8s ease-out both}
+        .carousel-item.active .banner-text > *{animation: rise .7s ease-out both}
+        .carousel-item.active .banner-text > :nth-child(2){animation-delay: .15s}
+        .carousel-item.active .banner-text > :nth-child(3){animation-delay: .3s}
+        .carousel-item{transition: opacity .8s}
+    }
+    .marquee-track{animation: marquee 40s linear infinite; &:hover{animation-play-state: paused}}
+
+    .page-head::before{animation: drift 9s ease-in-out infinite alternate}
+    .page-head::after{animation: drift 7s ease-in-out infinite alternate-reverse}
+    .auth-side::after, .split-side::after{animation: drift 8s ease-in-out infinite alternate}
+    .cart-button.bump{animation: bump .45s; .cart-count{animation: pop .45s}}
+    .order-success > i, .empty-state > i, .modal.show .icon-box{animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both}
+    .order-step.done{animation: pop .5s both}
+    .col-3:nth-child(2) .order-step{animation-delay: .15s}
+    .col-3:nth-child(3) .order-step{animation-delay: .3s}
+    .col-3:nth-child(4) .order-step{animation-delay: .45s}
+
+    @media (hover: hover){
+        .product{
+            transition: transform .25s, box-shadow .25s, border-color .25s;
+            &:hover{transform: translateY(-6px); border-color: color-mix(in srgb, var(--primary) 35%, #fff)}
+            .product-image img{transition: transform .4s, opacity .3s}
+            &:hover .product-image img{transform: scale(1.06)}
+        }
+        .blog, .category-tile{overflow: hidden; transition: transform .25s, box-shadow .25s; img{transition: transform .4s} &:hover{transform: translateY(-4px); box-shadow: 0 8px 24px #0000001a; img{transform: scale(1.05)}}}
+        .category-sticker{transition: transform .25s, border-color .25s, box-shadow .25s; img{transition: transform .4s}}
+        .category-stickers{padding-top: 8px; a:hover .category-sticker{transform: translateY(-4px); box-shadow: 0 8px 18px #0000001f; img{transform: scale(1.12)}}}
+        .info-strip div i{transition: transform .4s}
+        .info-strip div:hover i{transform: rotate(-12deg) scale(1.12)}
+        .section-head a i, .blog-more i{display: inline-block; transition: transform .2s}
+        .section-head a:hover i, .blog:hover .blog-more i{transform: translateX(4px)}
+        .footer-clean ul a{transition: color .15s, padding-left .15s; &:hover{padding-left: 4px}}
+    }
+}
+
+/* Karttaki ikinci görsel */
+.hover-image{position: absolute; inset: 0; opacity: 0}
+@media (hover: hover){
+    .product:hover .hover-image{opacity: 1}
+    .product:hover .product-image a:has(.hover-image) img:first-child{opacity: 0}
+}
+.product-image a{display: block; position: relative; overflow: hidden}
+
+@keyframes hero-zoom{from{transform: scale(1)} to{transform: scale(1.07)}}
+@keyframes rise{from{opacity: 0; transform: translateY(24px)}}
+@keyframes marquee{to{transform: translateX(-50%)}}
+@keyframes drift{to{transform: translate(-40px, 24px) scale(1.1)}}
+@keyframes bump{40%{transform: scale(1.1)}}
+@keyframes pop{0%{transform: scale(.4); opacity: 0} 60%{transform: scale(1.12); opacity: 1}}

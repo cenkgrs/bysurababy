@@ -22,6 +22,7 @@ class HomeController extends Controller
             'last_products' => setting('home_last') ? Products::listed()->latest('id')->take(8)->get() : collect(),
             'popular_products' => setting('home_popular') ? $this->popularProducts() : collect(),
             'blogs' => setting('home_blogs') ? Blogs::where('status', 1)->latest('id')->take(3)->get() : collect(),
+            'marquee' => setting('home_marquee') ? collect(explode("\n", (string) setting('marquee_text')))->map($this->fillLimit(...))->filter()->values() : collect(),
             'stickers' => setting('home_stickers') ? $this->stickers() : [],
         ]);
     }
@@ -35,7 +36,7 @@ class HomeController extends Controller
             ->groupBy('main_id')->orderByDesc('sold')->take(12)->pluck('main_id');
 
         return Products::listed()->whereIn('id', $ids)->get()
-            ->sortBy(fn ($p) => $ids->search($p->id))->take(4)->values();
+            ->sortBy(fn ($p) => $ids->search($p->id))->values();
     }
 
     private function stickers(): array
@@ -43,21 +44,29 @@ class HomeController extends Controller
         $stickers = [];
 
         foreach ([1 => 'black', 2 => 'primary', 3 => 'dark-turqouise'] as $i => $background) {
-            $limit = (float) setting('cargo_free_limit');
-            $text = trim((string) setting("sticker_$i"));
-
-            // Ücretsiz kargo sınırı kapalıysa onu anlatan kutu da gösterilmez.
-            if ($text === '' || (str_contains($text, '{limit}') && $limit <= 0)) {
+            if (! $text = $this->fillLimit((string) setting("sticker_$i"))) {
                 continue;
             }
 
             $stickers[] = [
-                'text' => str_replace('{limit}', number_format($limit, 0, ',', '.'), $text),
+                'text' => $text,
                 'background' => $background,
                 'icon' => 'fa '.setting("sticker_{$i}_icon"),
             ];
         }
 
         return $stickers;
+    }
+
+    /** Ücretsiz kargo sınırı kapalıysa onu anlatan yazı gösterilmez. */
+    private function fillLimit(string $text): ?string
+    {
+        $limit = (float) setting('cargo_free_limit');
+
+        if (str_contains($text, '{limit}') && $limit <= 0) {
+            return null;
+        }
+
+        return trim(str_replace('{limit}', number_format($limit, 0, ',', '.'), $text)) ?: null;
     }
 }

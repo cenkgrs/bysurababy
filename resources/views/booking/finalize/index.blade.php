@@ -2,16 +2,15 @@
 
 @section('content')
 
-    <div class="row mt2">
-        <div class="col-lg-12">
-            <p>
-                {{ $booking->status === \App\Models\Bookings::AWAITING_PAYMENT ? __('Siparişinizi aldık, ödemeniz ulaşınca hazırlamaya başlayacağız.') : __('Siparişiniz tamamlanmıştır.') }}
-                {{ __('Siparişinizi') }} <a class="color-primary" href="{{ $booking->public_url }}"><b>{{ __('buraya') }}</b></a> {{ __('tıklayarak takip edebilirsiniz.') }}
-            </p>
-            <p>
-                {{ __('Sipariş Numaranız') }}: <b class="color-primary">{{ $booking->order_no }}</b>
-            </p>
-        </div>
+    @include('booking.steps', ['step' => 2])
+
+    <div class="order-success">
+        <i class="mdi mdi-check" aria-hidden="true"></i>
+        <p>
+            {{ $booking->status === \App\Models\Bookings::AWAITING_PAYMENT ? __('Siparişinizi aldık, ödemeniz ulaşınca hazırlamaya başlayacağız.') : __('Siparişiniz tamamlanmıştır.') }}
+        </p>
+        <p>{{ __('Sipariş Numaranız') }}: <b class="color-primary">{{ $booking->order_no }}</b></p>
+        <a class="btn primary-button" href="{{ $booking->public_url }}">{{ __('Siparişi Takip Et') }}</a>
     </div>
 
     @include('booking.finalize.bank')

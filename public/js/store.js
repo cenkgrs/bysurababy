@@ -24,6 +24,9 @@ jQuery(function ($) {
 
     function updateCount(count) {
         $('.cart-count').text(count).prop('hidden', !count);
+        // Sınıfı yeniden eklemek animasyonu baştan oynatır.
+        const button = $('.cart-button').removeClass('bump')[0];
+        if (button && button.offsetWidth) $(button).addClass('bump');
     }
 
     const format = n => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -43,6 +46,57 @@ jQuery(function ($) {
     $(window).on('pageshow', e => { if (e.originalEvent.persisted) $('button[type="submit"]').prop('disabled', false); });
 
     $('.filter-toggle').on('click', () => $('.filter-body').toggleClass('open'));
+
+    /* Hareketler: işletim sisteminde "hareketi azalt" açıksa hiçbiri çalışmaz. */
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) $('.home-carousel').removeAttr('data-bs-ride');
+
+    // Yalnızca ekranın altında kalan parçalar gizlenip kaydırınca belirir; JavaScript kapalıysa hepsi görünür.
+    if (!still && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((entry, i) => {
+            observer.unobserve(entry.target);
+            entry.target.style.transitionDelay = Math.min(i, 5) * 70 + 'ms';
+            entry.target.classList.add('reveal-in');
+            // Bitince temizlenir ki üzerine gelme efektleri gecikmesin.
+            setTimeout(() => {
+                entry.target.classList.remove('reveal', 'reveal-in');
+                entry.target.style.transitionDelay = '';
+            }, 1000);
+        }), { rootMargin: '0px 0px -40px' });
+        $('.products > div, .slider-track > div, .banner-grid .banner, .section-head, .info-strip > div, .category-stickers > a, .category-tile, .blog, .cart-product, .split > *, .order').each(function () {
+            const box = this.getBoundingClientRect();
+            if (box.top > window.innerHeight && box.left < window.innerWidth) {
+                this.classList.add('reveal');
+                observer.observe(this);
+            }
+        });
+    }
+
+    $('.product-slider').each(function () {
+        const track = $(this).find('.slider-track')[0];
+        const $arrows = $(this).find('.slider-arrows');
+        const update = () => {
+            $arrows.prop('hidden', track.scrollWidth <= track.clientWidth + 2);
+            $arrows.find('[data-slide="-1"]').prop('disabled', track.scrollLeft < 2);
+            $arrows.find('[data-slide="1"]').prop('disabled', track.scrollLeft + track.clientWidth > track.scrollWidth - 2);
+        };
+        $arrows.on('click', 'button', function () {
+            track.scrollBy({ left: $(this).data('slide') * track.clientWidth * .8, behavior: still ? 'auto' : 'smooth' });
+        });
+        $(track).on('scroll', update);
+        $(window).on('resize', update);
+        update();
+    });
+
+    // Sıkça sorulan sorular: her başlık, altındaki yanıtı açıp kapatır.
+    $('.faq').children('h2, h3, h4, h5, h6').each(function (i) {
+        const $answer = $(this).nextUntil('h2, h3, h4, h5, h6').wrapAll('<div class="faq-answer"><div></div></div>').closest('.faq-answer');
+        const $button = $('<button type="button">').text($(this).text()).attr('aria-expanded', i === 0);
+        $(this).empty().append($button);
+        $answer.toggleClass('open', i === 0);
+        $button.on('click', () => $button.attr('aria-expanded', $answer.toggleClass('open').hasClass('open')));
+    });
 
     /* Arama önerileri */
 
@@ -124,6 +178,12 @@ jQuery(function ($) {
         $('#cart-grand-total').text(response.grand_total);
         $('#cart-cargo').text(response.cargo);
         $('#cart-free-hint').prop('hidden', response.cargo === 'Bedava');
+        const limit = +$('#cart-free-hint').data('limit');
+        if (limit) {
+            const total = Number(response.total_price.replace(/\./g, '').replace(',', '.'));
+            $('#cart-free-hint b').text(format(Math.max(limit - total, 0)) + ' ₺');
+            $('#cart-free-hint i').css('width', Math.min(100, total / limit * 100) + '%');
+        }
         notify(response.message);
     }
 

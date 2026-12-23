@@ -17,6 +17,8 @@ class PagesController extends Controller
         return view('pages.seo.index', [
             'title' => $page->title,
             'text' => $page->rendered_text,
+            'slug' => $slug,
+            'pages' => SeoPages::where('slug', '!=', 'contact')->orderBy('id')->get(['slug', 'title']),
             'meta_description' => $page->description,
             'breadcrumbs' => $this->breadcrumbs([$page->title => url()->current()]),
         ]);
@@ -36,7 +38,10 @@ class PagesController extends Controller
 
     public function partner()
     {
-        return view('pages.partner.form');
+        return view('pages.partner.form', [
+            'title' => __('Başvuru Formu'),
+            'breadcrumbs' => $this->breadcrumbs([__('Başvuru Formu') => route('partner')]),
+        ]);
     }
 
     public function sendMessage(Request $request, Notifier $notifier, string $type)

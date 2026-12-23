@@ -1,5 +1,5 @@
 @if ($banners->isNotEmpty())
-<div id="home-carousel" class="carousel slide home-carousel" data-bs-ride="carousel">
+<div id="home-carousel" class="carousel slide carousel-fade home-carousel" data-bs-ride="carousel" data-bs-interval="6000">
     <div class="carousel-inner">
         @foreach ($banners as $key => $banner)
             <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">

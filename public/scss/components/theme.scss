@@ -125,7 +125,7 @@ h5, .form-panel h5{font-size: 1.1rem}
     color: var(--ink);
     img{display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s}
 }
-.banner-light{color: #fff; .banner-text{text-shadow: 0 1px 10px #00000059} .btn{text-shadow: none}}
+.banner-light{color: #fff; .banner-text{text-shadow: 0 1px 10px #00000059} .btn.primary-button{text-shadow: none; background: #fff !important; color: var(--ink) !important}}
 .banner-text{
     position: absolute;
     inset: 0;
@@ -151,8 +151,8 @@ h5, .form-panel h5{font-size: 1.1rem}
     }
     .carousel-indicators{
         margin-bottom: .75rem;
-        button{width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--ink); opacity: .3; margin: 0 4px}
-        .active{opacity: 1; background: var(--primary)}
+        button{width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #00000040; opacity: .6; margin: 0 4px; transition: width .3s, opacity .3s}
+        .active{opacity: 1; width: 26px; border-radius: 5px}
     }
 }
 .banner-grid{display: grid; gap: 1.5rem}
@@ -258,8 +258,9 @@ h5, .form-panel h5{font-size: 1.1rem}
     left: 12px;
     padding: 2px 10px;
     border-radius: 6px;
-    background: var(--primary);
-    color: var(--on-primary);
+    z-index: 2;
+    background: var(--accent);
+    color: var(--on-accent);
     font-size: .85rem;
     font-weight: 700;
     &.muted{background: #55555c; color: #fff}
@@ -413,9 +414,6 @@ h5, .form-panel h5{font-size: 1.1rem}
 
 .row:has(> div > .blog){row-gap: 1.25rem; .mt2{margin-top: 0 !important}}
 
-/* Üyelik */
-.account-container{margin-top: 3rem; margin-bottom: 3rem; h3{font-size: 1.5rem; margin-bottom: 1.5rem}}
-.account-form{padding: 2.5rem; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; a.color-primary{color: var(--primary) !important} a.secondary-button{color: var(--primary) !important}}
 
 /* Alt bölüm */
 .footer-clean{
@@ -477,6 +475,7 @@ h5, .form-panel h5{font-size: 1.1rem}
         .banner{aspect-ratio: auto; img{aspect-ratio: 4 / 3}}
         .banner:not(:has(.banner-text)) img{aspect-ratio: auto}
         .banner-text{position: static; max-width: none; align-items: center; text-align: center; padding: 1.25rem 1rem 2.5rem; font-size: 1rem; color: var(--ink); text-shadow: none; strong{font-size: 1.75rem}}
+        .banner-light .btn.primary-button{background: var(--primary) !important; color: var(--on-primary) !important}
         .banner-text ~ img, .banner img{object-position: 82% 50%}
         .carousel-control-prev, .carousel-control-next{display: none}
     }
@@ -507,5 +506,4 @@ h5, .form-panel h5{font-size: 1.1rem}
     }
     .product-index h1.product-title{font-size: 1.5rem}
     .product-buy .add-product-button{max-width: none}
-    .account-form{padding: 1.25rem; border: 0}
 }

@@ -1,13 +1,11 @@
 @extends('index')
 
 @section('content')
-    <div class="row mt2">
+    <div class="{{ auth()->check() ? 'info-page' : '' }}">
         @auth
-            <div class="col-lg-2">
-                @include('user.partials.user_management')
-            </div>
+            @include('user.partials.user_management')
         @endauth
-        <div class="{{ auth()->check() ? 'col-lg-10' : 'col-lg-12' }}">
+        <div>
             @yield('account')
         </div>
     </div>
