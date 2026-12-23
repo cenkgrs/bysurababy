@@ -64,9 +64,16 @@ input[type="color"].form-control { padding: 4px; height: 44px; }
 .return { padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
 .return ul { list-style: disc; padding-left: 1.2rem; }
 
-.variant, .carrier { display: grid; align-items: center; gap: .6rem; padding: .6rem 0; border-top: 1px solid #f0f1f3; }
+.variant { display: grid; align-items: center; gap: .6rem; padding: .6rem 0; border-top: 1px solid #f0f1f3; }
 .variant { grid-template-columns: 52px 1fr 1fr 90px 1.4fr auto; }
-.carrier { grid-template-columns: 1fr 2.4fr auto auto; }
+.carrier { margin-bottom: .75rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+.carrier summary { display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; font-weight: 600; cursor: pointer; }
+.carrier summary .badge { margin-left: auto; }
+.carrier form { padding: 0 1rem 1rem; }
+.carrier fieldset p { margin: .9rem 0 .75rem; }
+.carrier-save { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; }
+.carrier .carrier-test { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding-top: 1rem; border-top: 1px solid #f0f1f3; }
+.carrier-test input { max-width: 260px; }
 .check-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); max-height: 320px; overflow-y: auto; }
 
 .palettes { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.25rem; }
@@ -85,7 +92,6 @@ input[type="color"].form-control { padding: 4px; height: 44px; }
     .main-section { padding: 1rem .75rem; }
     td { overflow-wrap: anywhere; }
     .variant { grid-template-columns: 52px 1fr 1fr; }
-    .carrier { grid-template-columns: 1fr; }
 }
 p.intro { margin-bottom: 1rem; }
 .jodit-wysiwyg p { margin-bottom: 1rem; }

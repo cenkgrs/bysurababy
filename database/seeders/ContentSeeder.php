@@ -28,16 +28,16 @@ class ContentSeeder extends Seeder
         }
 
         $carriers = [
-            'Yurtiçi Kargo' => 'https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={no}',
-            'Aras Kargo' => 'https://kargotakip.araskargo.com.tr/mainpage.aspx?code={no}',
-            'Sürat Kargo' => 'https://www.suratkargo.com.tr/KargoTakip/?kargotakipno={no}',
-            'PTT Kargo' => 'https://gonderitakip.ptt.gov.tr/Track/Verify?q={no}',
-            'DHL eCommerce (MNG)' => 'https://kargotakip.dhlecommerce.com.tr/?takipNo={no}',
-            'HepsiJet' => 'https://www.hepsijet.com/gonderi-takibi/{no}',
+            'Yurtiçi Kargo' => ['yurtici', 'https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code={no}'],
+            'Aras Kargo' => ['aras', 'https://kargotakip.araskargo.com.tr/mainpage.aspx?code={no}'],
+            'Sürat Kargo' => ['surat', 'https://www.suratkargo.com.tr/KargoTakip/?kargotakipno={no}'],
+            'PTT Kargo' => ['ptt', 'https://gonderitakip.ptt.gov.tr/Track/Verify?q={no}'],
+            'DHL eCommerce (MNG)' => ['mng', 'https://kargotakip.dhlecommerce.com.tr/?takipNo={no}'],
+            'HepsiJet' => ['hepsijet', 'https://www.hepsijet.com/gonderi-takibi/{no}'],
         ];
 
-        foreach ($carriers as $name => $url) {
-            Carriers::firstOrCreate(['name' => $name], ['tracking_url' => $url]);
+        foreach ($carriers as $name => [$driver, $url]) {
+            Carriers::firstOrCreate(['name' => $name], ['driver' => $driver, 'tracking_url' => $url]);
         }
     }
 }

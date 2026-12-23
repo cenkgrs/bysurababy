@@ -10,6 +10,7 @@ use App\Models\Refunds;
 use App\Models\ReturnRequests;
 use App\Models\Reviews;
 use App\Services\Analytics;
+use App\Services\Cargo\CargoTracker;
 use App\Services\Notifier;
 use App\Services\OrderService;
 use App\Services\Payments\IyzicoGateway;
@@ -22,6 +23,7 @@ class DashboardController extends Controller
     public function index(Analytics $analytics, OrderService $orders, PaymentManager $payments)
     {
         rescue(fn () => $orders->expireStale(5));
+        defer(fn () => app(CargoTracker::class)->refreshDue(5));
 
         $today = CarbonImmutable::today();
 

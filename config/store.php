@@ -125,12 +125,13 @@ return [
         'kargo' => [
             'title' => 'Kargo ve İade',
             'icon' => 'mdi-truck-outline',
-            'intro' => 'Kargo ücreti ve iade kuralları. Kargo firmaları için Kargo Firmaları sayfasını kullanın.',
+            'intro' => 'Kargo ücreti ve iade kuralları. Kargo firmalarını ve takip bağlantılarını Kargo Firmaları sayfasından yönetin.',
             'sections' => [
                 'Kargo' => [
                     'cargo_price' => ['type' => 'money', 'label' => 'Kargo ücreti (TL)', 'default' => '79.90'],
                     'cargo_free_limit' => ['type' => 'money', 'label' => 'Ücretsiz kargo alt sınırı (TL)', 'default' => '1000', 'help' => 'Bu tutar ve üzeri ücretsizdir. 0 ise ücretsiz kargo yoktur.'],
                     'cargo_time' => ['type' => 'text', 'label' => 'Kargoya veriliş süresi', 'default' => '1-3 iş günü'],
+                    'cargo_auto_deliver' => ['type' => 'bool', 'label' => 'Kargo firması teslim edildi bildirince sipariş de teslim edildi olsun', 'default' => '1'],
                 ],
                 'İade' => [
                     'return_days' => ['type' => 'number', 'label' => 'İade süresi (gün)', 'default' => '14', 'rules' => 'required|integer|min:14|max:365', 'help' => 'Mesafeli satışta yasal süre 14 günden az olamaz.'],

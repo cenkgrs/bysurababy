@@ -8,7 +8,13 @@
         Bookings::AWAITING_PAYMENT => ['mdi-clock-outline', 'wait', __('Ödemenizi bekliyoruz'), __('Ödemeniz ulaşınca siparişinizi hazırlamaya başlayacağız.')],
         Bookings::RECEIVED => ['mdi-clipboard-check-outline', '', __('Siparişinizi aldık'), __('Ürünleriniz :time içinde kargoya verilecek.', ['time' => setting('cargo_time')])],
         Bookings::PREPARING => ['mdi-package-variant', '', __('Siparişiniz hazırlanıyor'), __('Ürünlerinizi paketliyoruz, kargoya verince haber vereceğiz.')],
-        Bookings::SHIPPED => ['mdi-truck-outline', '', __('Siparişiniz yolda'), $day($booking->cargo_date).' '.__('tarihinde kargoya verildi.')],
+        Bookings::SHIPPED => match ($booking->cargo?->state) {
+            'delivery' => ['mdi-truck-outline', '', __('Siparişiniz dağıtımda'), __('Kurye adresinize doğru yola çıktı.')],
+            'delivered' => ['mdi-home-variant-outline', 'good', __('Kargonuz teslim edildi'), __('Kargo firması gönderinin teslim edildiğini bildirdi.')],
+            'failed' => ['mdi-alert-outline', 'wait', __('Kargo teslim edilemedi'), __('Kargo firması teslimatı tamamlayamadı. Ayrıntı aşağıdaki hareketlerde.')],
+            'returned', 'cancelled' => ['mdi-alert-outline', 'wait', __('Kargonuz bize dönüyor'), __('Gönderi adresinize ulaştırılamadı, sizinle iletişime geçeceğiz.')],
+            default => ['mdi-truck-outline', '', __('Siparişiniz yolda'), $day($booking->cargo_date).' '.__('tarihinde kargoya verildi.')],
+        },
         Bookings::DELIVERED => ['mdi-home-variant-outline', 'good', __('Siparişiniz teslim edildi'), $day($booking->delivered_at).' '.__('tarihinde teslim edildi.')],
         Bookings::RETURN_REQUESTED => ['mdi-keyboard-return', 'wait', __('İade talebiniz işlemde'), $return?->status === 'approved' ? __('Talebiniz onaylandı, ürünü bize göndermenizi bekliyoruz.') : __('Talebinizi inceliyoruz, sonucu e-posta ile bildireceğiz.')],
         Bookings::RETURNED => ['mdi-keyboard-return', 'off', __('Siparişiniz iade edildi'), __('İade ettiğiniz ürünler bize ulaştı.')],
@@ -51,7 +57,7 @@
         </ol>
     @endif
 
-    @if ($booking->cargo?->tracking_no)
+    @if ($booking->cargo?->tracking_no && ! $booking->cargo->movements)
         <p class="order-cargo"><i class="mdi mdi-truck-outline" aria-hidden="true"></i> {{ $booking->cargo->carrier?->name }} {{ __('takip no') }}: <b>{{ $booking->cargo->tracking_no }}</b></p>
     @endif
 

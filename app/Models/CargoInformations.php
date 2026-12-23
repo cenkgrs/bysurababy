@@ -11,7 +11,7 @@ class CargoInformations extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['cargo_date' => 'datetime', 'delivery_date' => 'datetime'];
+    protected $casts = ['cargo_date' => 'datetime', 'delivery_date' => 'datetime', 'checked_at' => 'datetime', 'movements' => 'array'];
 
     public function carrier(): BelongsTo
     {
@@ -21,6 +21,9 @@ class CargoInformations extends Model
     /** Kargo firmasının takip sayfası; firma adresindeki {no} takip numarasıyla değişir. */
     public function getTrackingLinkAttribute(): ?string
     {
+        if ($this->carrier_url) {
+            return $this->carrier_url;
+        }
         if (! $this->tracking_no || ! $this->carrier?->tracking_url) {
             return null;
         }

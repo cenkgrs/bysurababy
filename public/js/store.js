@@ -3,6 +3,14 @@
 jQuery(function ($) {
     const routes = Store.routes;
 
+    /* Kargodaki siparişin durumu sayfa açıkken tazelenir. */
+    const cargo = document.querySelector('[data-cargo]');
+    if (cargo) {
+        const refresh = () => document.hidden || $.post(cargo.dataset.cargo).done(r => r.changed && location.reload());
+        setTimeout(refresh);
+        setInterval(refresh, 60000);
+    }
+
     $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'), Accept: 'application/json' } });
 
     let alertTimer;

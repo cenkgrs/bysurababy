@@ -99,6 +99,30 @@
         </dl>
     </x-panel>
 
+    @if ($booking->cargo?->carrier?->connected && $booking->cargo_date)
+        @php($cargo = $booking->cargo)
+        <x-panel :title="'Kargo Hareketleri: '.$cargo->carrier->name" icon="mdi-truck-outline">
+            <x-slot:actions>
+                @if ($s === 3)
+                    <form method="post" action="{{ route('admin.reports.sale.operate', $booking->request_id) }}">
+                        @csrf
+                        <button class="btn btn-sm btn-outline-primary" name="operation" value="cargo">Şimdi Sorgula</button>
+                    </form>
+                @endif
+            </x-slot:actions>
+            @if ($cargo->error)<p class="alert alert-warning">{{ $cargo->error }}</p>@endif
+            <p>
+                <b>{{ $cargo->state ? config("cargo.states.$cargo->state") : 'Firmadan henüz hareket gelmedi' }}</b>
+                @if ($cargo->checked_at)<small class="text-muted">Son sorgu: {{ $cargo->checked_at->format('d.m.Y H:i') }}</small>@endif
+            </p>
+            <ul class="timeline">
+                @foreach ($cargo->movements ?? [] as $m)
+                    <li><small class="text-muted">{{ $m['at'] ? \Carbon\Carbon::parse($m['at'])->format('d.m.Y H:i') : '' }}{{ $m['place'] ? ' · '.$m['place'] : '' }}</small><br>{{ $m['text'] }}</li>
+                @endforeach
+            </ul>
+        </x-panel>
+    @endif
+
     <div class="row">
         <div class="col-lg-6">
             <x-panel title="Ödeme" icon="mdi-credit-card-outline">

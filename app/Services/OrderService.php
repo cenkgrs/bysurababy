@@ -10,6 +10,7 @@ use App\Models\Refunds;
 use App\Models\ReturnRequests;
 use App\Services\Payments\IyzicoGateway;
 use App\Services\Payments\PaymentManager;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -280,19 +281,21 @@ class OrderService
         $booking = $this->move($booking, [Bookings::RECEIVED, Bookings::PREPARING, Bookings::SHIPPED], Bookings::SHIPPED,
             'Kargoya verildi'.($trackingNo ? " (takip no: $trackingNo)." : '.'), $actor, ['cargo_date' => now()]);
 
-        $booking->cargo()->updateOrCreate([], ['carrier_id' => $carrierId, 'tracking_no' => $trackingNo, 'cargo_date' => now()]);
+        $booking->cargo()->updateOrCreate([], ['carrier_id' => $carrierId, 'tracking_no' => $trackingNo, 'cargo_date' => now(),
+            'state' => null, 'state_text' => null, 'movements' => null, 'carrier_url' => null, 'error' => null, 'checked_at' => null]);
         $this->notifier->shipped($booking);
     }
 
-    public function deliver(Bookings $booking, string $actor): void
+    public function deliver(Bookings $booking, string $actor, ?Carbon $at = null): void
     {
-        $extra = ['delivered_at' => now()];
+        $at ??= now();
+        $extra = ['delivered_at' => $at];
         if ($booking->payment_method === 'cod') {
             $extra += ['payment_status' => 'paid', 'paid_at' => now()];
         }
 
         $booking = $this->move($booking, [Bookings::SHIPPED], Bookings::DELIVERED, 'Teslim edildi.', $actor, $extra);
-        $booking->cargo()->update(['delivery_date' => now()]);
+        $booking->cargo()->update(['delivery_date' => $at]);
 
         if ($booking->payment_method === 'cod') {
             $booking->payments()->where('status', 'pending')->update(['status' => 'paid', 'paid_amount' => $booking->grand_total, 'paid_at' => now()]);

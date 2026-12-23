@@ -46,6 +46,11 @@ jQuery(function ($) {
         });
     }
 
+    /* Kargo firması: seçilen servisin alanları görünür. */
+    $('.carrier select').on('change', function () {
+        $(this).closest('.carrier').find('fieldset').each((i, el) => { el.hidden = el.disabled = el.dataset.driver !== this.value; });
+    }).trigger('change');
+
     /* Renk paletleri */
     const $colors = $('input[type="color"]');
     const textOn = hex => {

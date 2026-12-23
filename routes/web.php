@@ -77,6 +77,7 @@ Route::middleware('throttle:60,1,deneme-odeme')->group(function () {
 // Siparişe üyeliksiz erişim: bağlantıdaki anahtar siparişe özeldir.
 Route::get('/siparis/{request_id}/{token}', [OrderController::class, 'show'])->name('order.public');
 Route::post('/siparis/{request_id}/{token}/iptal', [OrderController::class, 'cancel'])->middleware('throttle:10,1,siparis-iptal')->name('order.cancel');
+Route::post('/siparis/{request_id}/{token}/kargo', [OrderController::class, 'cargo'])->middleware('throttle:20,1,siparis-kargo')->name('order.cargo');
 Route::get('/siparis/{request_id}/{token}/iade', [OrderController::class, 'returnForm'])->name('order.return');
 Route::post('/siparis/{request_id}/{token}/iade', [OrderController::class, 'returnStore'])->middleware('throttle:10,1,iade')->name('order.return.store');
 Route::get('/siparis-takip', [OrderController::class, 'trackForm'])->name('order.track');
@@ -160,6 +161,7 @@ Route::prefix('panel')->name('admin.')->middleware('checkAdmin')->group(function
 
     Route::get('/carriers', [Admin\CarrierController::class, 'index'])->name('carriers');
     Route::post('/carriers', [Admin\CarrierController::class, 'save'])->name('carriers.save');
+    Route::post('/carriers/{id}/test', [Admin\CarrierController::class, 'test'])->middleware('throttle:10,1,kargo-sina')->name('carriers.test');
 
     Route::get('/reviews', [Admin\ReviewController::class, 'index'])->name('reviews');
     Route::post('/reviews/{id}', [Admin\ReviewController::class, 'operate'])->name('reviews.operate');

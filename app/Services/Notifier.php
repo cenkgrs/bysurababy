@@ -45,6 +45,12 @@ class Notifier
         $this->toCustomer($booking, 'Siparişiniz kargoda', $lines);
     }
 
+    /** Teslim edilemeyen veya geri dönen kargoyu mağaza takip etmelidir. */
+    public function cargoProblem(Bookings $booking, string $state, string $detail): void
+    {
+        $this->toStore("Kargo sorunu: $booking->order_no", ["Kargo durumu: $state.", $detail !== $state ? $detail : ''], 'Siparişi aç', route('admin.reports.sale', $booking->request_id));
+    }
+
     public function cancelled(Bookings $booking): void
     {
         $lines = [$booking->order_no.' numaralı siparişiniz iptal edildi.'];

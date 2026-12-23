@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bookings;
 use App\Models\Carriers;
 use App\Models\Refunds;
+use App\Services\Cargo\CargoTracker;
 use App\Services\OrderService;
 use App\Services\Payments\PaymentManager;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class ReportsController extends Controller
     public function sales(Request $request)
     {
         rescue(fn () => $this->orders->expireStale(5));
+        defer(fn () => app(CargoTracker::class)->refreshDue(5));
 
         return view('admin.reports.sales.index', ['sales' => $this->query($request)->paginate(30)->withQueryString()]);
     }
@@ -87,6 +89,13 @@ class ReportsController extends Controller
                 ]);
                 $this->orders->ship($booking, $input['carrier_id'] ?? null, $input['tracking_no'] ?? null, $actor);
                 break;
+            case 'cargo':
+                $changed = app(CargoTracker::class)->refresh($booking, true);
+                if ($error = $booking->cargo?->refresh()->error) {
+                    return back()->with('error_message', $error);
+                }
+
+                return back()->with('success_message', $changed ? 'Kargo durumu güncellendi' : 'Kargo firmasında yeni hareket yok');
             case 'deliver':
                 $this->orders->deliver($booking, $actor);
                 break;

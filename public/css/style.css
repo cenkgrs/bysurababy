@@ -21812,6 +21812,61 @@ h3 + .order-line {
   width: 110px;
 }
 
+.cargo-no {
+  margin: -0.4rem 0 1.1rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.cargo-no b {
+  color: var(--ink);
+}
+
+.cargo-moves {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cargo-moves li {
+  position: relative;
+  padding: 0 0 1.1rem 1.75rem;
+}
+.cargo-moves li::before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #cdd0d8;
+}
+.cargo-moves li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.4em;
+  bottom: -0.15em;
+  left: 5px;
+  width: 2px;
+  background: #e4e5ea;
+}
+.cargo-moves li:first-child::before {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, #fff);
+}
+.cargo-moves li:last-child {
+  padding-bottom: 0;
+}
+.cargo-moves b, .cargo-moves small {
+  display: block;
+}
+.cargo-moves b {
+  font-weight: 600;
+}
+.cargo-moves small {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 .order-totals {
   margin: 0;
 }

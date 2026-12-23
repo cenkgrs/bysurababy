@@ -16,6 +16,8 @@
 
         @include('user.order_detail.partials.returns')
 
+        @include('user.order_detail.partials.cargo')
+
         <section class="order-card">
             <h3><i class="mdi mdi-shopping" aria-hidden="true"></i> {{ __('Ürünler') }}</h3>
             @foreach ($booking->booking_items as $item)

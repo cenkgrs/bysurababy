@@ -35,13 +35,19 @@ Sözleşme, KVKK, iade ve çerez metinleri hazır şablondur. Firma bilgileri ot
 
 ### Zamanlanmış görev
 
-Yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
+Kargo durumlarını yenilemek, yarım kalan kart ödemelerini kapatmak ve eski analitik kayıtlarını silmek için önerilir:
 
 ```
 * * * * * php /site/yolu/artisan schedule:run >/dev/null 2>&1
 ```
 
 Cron yoksa yarım kalan ödemeler, müşteriler ödeme sayfasını açtıkça kapatılır.
+
+### Kargo takibi
+
+**Kargo Firmaları** sayfasında firmanın web servis bilgilerini girin. Bilgileri tam olan firmayla gönderilen siparişlerde kargo hareketleri müşteriye ve panele kendiliğinden gelir, firma teslim edildi bildirince sipariş de teslim edilir (Ayarlar > Kargo ve İade'den kapatılabilir). Hareketler zamanlanmış görevle, görev yoksa sipariş ve panel sayfaları açıldıkça yenilenir. Yurtiçi, Aras, Sürat, PTT, DHL eCommerce (MNG) ve HepsiJet hazırdır; yenisi `config/cargo.php` ile eklenir.
+
+Hesap olmadan denemek için yerel bilgisayarda bir firmanın servisini "Deneme" seçin.
 
 ### iyzico
 

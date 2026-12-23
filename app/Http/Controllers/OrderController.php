@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bookings;
+use App\Services\Cargo\CargoTracker;
 use App\Services\Cart;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
@@ -67,6 +68,12 @@ class OrderController extends Controller
             'title' => __('Sipariş Detayı'),
             'breadcrumbs' => $this->breadcrumbs($list + [$booking->order_no => $booking->public_url]),
         ]);
+    }
+
+    /** Sipariş sayfası açıkken kargo durumunu tazeler; değiştiyse sayfa yenilenir. */
+    public function cargo(CargoTracker $tracker, string $request_id, string $token)
+    {
+        return ['changed' => $tracker->refresh($this->find($request_id, $token))];
     }
 
     public function cancel(string $request_id, string $token)
