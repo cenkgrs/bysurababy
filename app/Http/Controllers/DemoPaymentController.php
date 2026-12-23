@@ -14,7 +14,7 @@ class DemoPaymentController extends Controller
     {
         $payment = $this->payment($token);
 
-        return $payment ? view('booking.demo.card', $this->data($payment) + ['installments' => $this->installments()]) : redirect()->route('cart');
+        return $payment ? view('booking.demo.card', $this->data($payment) + ['booking' => $payment->booking()->with('booking_items.product')->first(), 'installments' => $this->installments()]) : redirect()->route('cart');
     }
 
     public function secure(Request $request, string $token)
