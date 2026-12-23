@@ -1,8 +1,8 @@
 @if ($products->isEmpty())
-    <div class="row">
-        <div class="col-lg-12 text-center">
-            <h4 class="color-primary">{{ __("Aradığınız kriterlerde ürün bulunamadı") }}</h4>
-        </div>
+    <div class="empty-state">
+        <i class="mdi mdi-magnify" aria-hidden="true"></i>
+        <p>{{ __("Aradığınız kriterlerde ürün bulunamadı") }}</p>
+        <a class="btn primary-button" href="{{ route('products') }}">{{ __('Tüm Ürünler') }}</a>
     </div>
 @endif
 

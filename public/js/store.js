@@ -30,11 +30,7 @@ jQuery(function ($) {
 
     /* Sayfa geneli */
 
-    $(window).on('scroll', function () {
-        const scrolled = $(window).scrollTop() > 50;
-        $('.nav-bar .nav').toggleClass('fixed-navigation', scrolled);
-        $('.alert-bar').toggleClass('alert-bar-scrolled', scrolled);
-    });
+    $(window).on('scroll', () => $('.alert-bar').toggleClass('alert-bar-scrolled', $(window).scrollTop() > 50));
 
     $('#message-modal, .modal[data-open]').each(function () { new bootstrap.Modal(this).show(); });
 

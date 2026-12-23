@@ -1,6 +1,6 @@
 <article>
-    <div class="blog-header mt2 mb-4">
-        <h1 class="h4 color-primary">{{ $blog->title }}</h1>
+    <div class="blog-title">
+        <h1 class="page-title">{{ $blog->title }}</h1>
     </div>
     <div class="blog-body rich-text">
         @if ($blog->image_url)

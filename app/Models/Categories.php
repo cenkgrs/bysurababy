@@ -21,6 +21,12 @@ class Categories extends Model
         return $this->hasMany(Products::class, 'category_id')->where('status', 1)->whereNull('parent_id');
     }
 
+    /** Kategorinin görseli yoksa ilk ürününün fotoğrafı kullanılır. */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->photo ? upload_url($this->photo) : $this->products()->first()?->image_url;
+    }
+
     /** İçinde satışta ürün olan kategoriler. */
     public static function listed()
     {

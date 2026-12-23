@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Banners;
 use App\Models\Blogs;
 use App\Models\Categories;
 use App\Models\Prices;
@@ -67,10 +66,7 @@ class DemoSeeder extends Seeder
         SalesWith::create(['product_id' => $ids[7], 'relative_id' => $ids[4], 'rating' => 0]);
         SalesWith::create(['product_id' => $ids[7], 'relative_id' => $ids[0], 'rating' => 1]);
 
-        // Üst banner hazır bekler; müşteri kendi görselini yükleyince panelden açılır.
-        Banners::create(['slug' => 'index', 'photo' => 'demo/banner-1.jpg', 'title' => 'Yeni sezon', 'link' => '/products', 'sort' => 1, 'status' => false]);
-        Banners::create(['slug' => 'index', 'photo' => 'demo/banner-2.jpg', 'title' => 'Günlük şıklık', 'link' => '/products', 'sort' => 2, 'status' => false]);
-        Banners::create(['slug' => 'middle', 'photo' => 'demo/banner-alt.jpg', 'title' => 'Bizimle çalışmak ister misin?', 'link' => '/partner', 'sort' => 1, 'status' => true]);
+        $this->call(DemoBannerSeeder::class);
 
         $text = '<p>Bu bir örnek yazıdır. Panelden düzenleyebilir, silebilir veya yenisini ekleyebilirsiniz.</p><p>Ürünlerinizi anlatan yazılar, arama motorlarında daha kolay bulunmanızı sağlar.</p>';
         foreach (['Kombin Önerileri' => 'Birkaç temel parçayla kolayca yapabileceğiniz kombinler.', 'Deri Çanta Bakımı' => 'Çantanızın uzun süre yeni görünmesi için pratik bilgiler.', 'Doğru Beden Nasıl Seçilir?' => 'Alışverişten önce ölçü almanın kolay yolu.'] as $title => $description) {

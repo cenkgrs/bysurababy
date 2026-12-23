@@ -1,6 +1,6 @@
 @if ($blogs->isNotEmpty())
-<div class="row mt5">
-    <h5 class="mb-0">{{ __('Diğer Bloglar') }}</h5>
+<h2 class="section-title">{{ __('Diğer Bloglar') }}</h2>
+<div class="row">
     @foreach ($blogs as $blog)
         <div class="col-lg-4">@include('blogs.partials.card')</div>
     @endforeach

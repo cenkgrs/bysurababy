@@ -1,12 +1,10 @@
-<div class="blog mt2">
-    <div class="blog-header">
-        <h5>{{ $blog->title }}</h5>
-    </div>
-    <div class="blog-body">
-        @if ($blog->image_url)
-            <a href="{{ route('blog', $blog->slug) }}"><img class="blog-image" src="{{ $blog->image_url }}" alt="" loading="lazy"></a>
-        @endif
-        <div class="blog-description">{{ $blog->description }}</div>
-        <a class="color-primary" href="{{ route('blog', $blog->slug) }}">{{ __('Devamını Oku') }}</a>
-    </div>
-</div>
+<a class="blog" href="{{ route('blog', $blog->slug) }}">
+    @if ($blog->image_url)
+        <img class="blog-image" src="{{ $blog->image_url }}" alt="" loading="lazy">
+    @endif
+    <span class="blog-body">
+        <h3>{{ $blog->title }}</h3>
+        <span class="blog-description">{{ $blog->description }}</span>
+        <span class="blog-more">{{ __('Devamını Oku') }} <i class="fa fa-angle-right" aria-hidden="true"></i></span>
+    </span>
+</a>

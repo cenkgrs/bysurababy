@@ -271,12 +271,3 @@ select.form-control{
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right .8rem center / 13px;
 }
 .account-container .row{margin-left: 0; margin-right: 0}
-// Dar ekranda uzun kategori adları birbirine girmesin.
-@media (min-width: 992px){
-    .category-stickers{
-        margin-top: 24px;
-        .row{flex-wrap: nowrap; overflow-x: auto}
-        .row > div{flex: 0 0 auto; width: auto; max-width: none; min-width: 8.33%; text-align: center}
-        .category-sticker img{object-fit: contain}
-    }
-}

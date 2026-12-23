@@ -15,9 +15,11 @@ class HomeController extends Controller
     {
         return view('home.index', [
             'banners' => setting('home_banners') ? Banners::active('index') : collect(),
+            'double_banners' => setting('home_double_banner') ? Banners::active('double') : collect(),
+            'triple_banners' => setting('home_triple_banner') ? Banners::active('triple') : collect(),
             'middle_banners' => setting('home_middle_banner') ? Banners::active('middle') : collect(),
-            'category_stickers' => setting('home_categories') ? $this->categoryStickers() : collect(),
-            'last_products' => setting('home_last') ? Products::listed()->latest('id')->take(4)->get() : collect(),
+            'category_stickers' => setting('home_categories') ? Categories::listed()->take(12) : collect(),
+            'last_products' => setting('home_last') ? Products::listed()->latest('id')->take(8)->get() : collect(),
             'popular_products' => setting('home_popular') ? $this->popularProducts() : collect(),
             'blogs' => setting('home_blogs') ? Blogs::where('status', 1)->latest('id')->take(3)->get() : collect(),
             'stickers' => setting('home_stickers') ? $this->stickers() : [],
@@ -34,16 +36,6 @@ class HomeController extends Controller
 
         return Products::listed()->whereIn('id', $ids)->get()
             ->sortBy(fn ($p) => $ids->search($p->id))->take(4)->values();
-    }
-
-    /** Kategorinin görseli yoksa ilk ürününün fotoğrafı kullanılır. */
-    private function categoryStickers()
-    {
-        return Categories::listed()->take(12)->map(function ($category) {
-            $category->image_url = $category->photo ? upload_url($category->photo) : $category->products()->first()->image_url;
-
-            return $category;
-        });
     }
 
     private function stickers(): array

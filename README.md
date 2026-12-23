@@ -24,7 +24,7 @@ Her müşteriye ayrı kopya olarak teslim edilen, Laravel 12 tabanlı tek mağaz
 |---|---|
 | Ayarlar > Genel | Mağaza adı, iletişim, firma bilgileri, sosyal medya |
 | Ayarlar > Görünüm | Renk paleti, logo, simge |
-| Bannerlar | Ana sayfa görselleri ve bağlantıları |
+| Bannerlar | Ana sayfadaki üst (kaydırmalı), ikili, üçlü ve geniş bannerların görseli, yazısı, düğmesi ve bağlantısı |
 | Ayarlar > Ödeme | iyzico anahtarları, banka hesapları, kapıda ödeme |
 | Ayarlar > Kargo | Ücret, ücretsiz kargo sınırı, iade süresi |
 | Ayarlar > E-posta | SMTP bilgileri (bildirimler için gerekli) |

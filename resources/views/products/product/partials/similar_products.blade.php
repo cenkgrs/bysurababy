@@ -1,5 +1,5 @@
 @if ($similar_products->isNotEmpty())
-    <h3 class="title-main text-center">{{ __('Benzer Ürünler') }}</h3>
+    <h2 class="section-title">{{ __('Benzer Ürünler') }}</h2>
 
     <div class="row mt2">
         @foreach ($similar_products as $product)

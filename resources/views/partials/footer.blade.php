@@ -1,9 +1,25 @@
 <div class="footer-clean">
     <footer>
         <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-sm-4 col-6 item">
-                    <h3>{{ setting('store_name') }}</h3>
+            <div class="row">
+                <div class="col-lg-4 col-12 item footer-about">
+                    @include('partials.logo')
+                    @if (setting('store_description'))<p>{{ setting('store_description') }}</p>@endif
+                    <ul>
+                        @foreach (['contact_phone' => 'mdi-phone-outline', 'contact_email' => 'mdi-email-outline', 'contact_address' => 'mdi-map-marker-outline', 'working_hours' => 'mdi-clock-outline'] as $key => $icon)
+                            @if (setting($key))<li><i class="mdi {{ $icon }}" aria-hidden="true"></i> {{ setting($key) }}</li>@endif
+                        @endforeach
+                    </ul>
+                    <div class="footer-social">
+                        @foreach (['facebook', 'instagram', 'twitter', 'youtube'] as $network)
+                            @if (setting('social_'.$network))
+                                <a href="{{ setting('social_'.$network) }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"><i class="fa fa-{{ $network === 'youtube' ? 'youtube-play' : $network }}"></i></a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+                <div class="col-lg-2 col-6 item">
+                    <h3>{{ __('Alışveriş') }}</h3>
                     <ul>
                         <li><a href="{{ route('products') }}"><span>{{ __("Ürünler") }}</span></a></li>
                         <li><a href="{{ route('categories') }}"><span>{{ __("Kategoriler") }}</span></a></li>
@@ -11,7 +27,7 @@
                         <li><a href="{{ route('order.track') }}"><span>{{ __("Sipariş Takip") }}</span></a></li>
                     </ul>
                 </div>
-                <div class="col-sm-4 col-6 item">
+                <div class="col-lg-3 col-6 item">
                     <h3>{{ __("Hakkımızda") }}</h3>
                     <ul>
                         <li><a href="{{ route('blogs') }}">{{ __("Blog") }}</a></li>
@@ -20,7 +36,7 @@
                         <li><a href="{{ route('sss') }}">{{ __("Sıkça Sorulan Sorular") }}</a></li>
                     </ul>
                 </div>
-                <div class="col-sm-4 col-12 item">
+                <div class="col-lg-3 col-12 item">
                     <h3>{{ __("Üyelik") }}</h3>
                     <ul>
                         <li><a href="{{ route('preferences') }}">{{ __("Hesabım") }}</a></li>
@@ -28,13 +44,7 @@
                         <li><a href="{{ route('seo', 'iptal-ve-iade') }}">{{ __("İptal ve İade") }}</a></li>
                     </ul>
                 </div>
-                <div class="col-12 item social">
-                    @foreach (['facebook', 'instagram', 'twitter', 'youtube'] as $network)
-                        @if (setting('social_'.$network))
-                            <a href="{{ setting('social_'.$network) }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"><i class="fa fa-{{ $network === 'youtube' ? 'youtube-play' : $network }}"></i></a>
-                        @endif
-                    @endforeach
-
+                <div class="col-12 item footer-bottom">
                     <p class="footer-legal">
                         <a href="{{ route('seo', 'mesafeli-satis-sozlesmesi') }}">{{ __('Mesafeli Satış Sözleşmesi') }}</a>
                         <a href="{{ route('seo', 'gizlilik-ve-kvkk') }}">{{ __('Gizlilik ve KVKK') }}</a>

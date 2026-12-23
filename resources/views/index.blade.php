@@ -15,13 +15,13 @@
 
         @include('partials.categories')
 
-        <div class="container mt2">
-
-            @if (isset($title) && $title)
-                <h1 class="h3 title-main">{{ $title }}</h1>
-            @endif
+        <div class="container page-body">
 
             @include('partials.breadcrumbs')
+
+            @if (isset($title) && $title)
+                <h1 class="page-title">{{ $title }}</h1>
+            @endif
 
             @include('partials.messages')
 

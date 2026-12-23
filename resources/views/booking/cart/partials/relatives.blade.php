@@ -1,5 +1,5 @@
 @if ($relatives->isNotEmpty())
-    <h3 class="title-main text-center">{{ __('Birlikte Alabileceğiniz Ürünler') }}</h3>
+    <h2 class="section-title">{{ __('Birlikte Alabileceğiniz Ürünler') }}</h2>
 
     <div class="row mt2">
         @foreach ($relatives as $product)

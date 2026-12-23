@@ -2,12 +2,12 @@
 
 @section('content')
 
-    <div class="product-index mt5 mt0-m">
-        <div class="row mt2">
-            <div class="col-lg-5 mt2">
+    <div class="product-index">
+        <div class="row product-main">
+            <div class="col-lg-6">
                 @include('products.product.partials.photo')
             </div>
-            <div class="col-lg-7">
+            <div class="col-lg-6">
                 @include('products.product.partials.details')
             </div>
         </div>

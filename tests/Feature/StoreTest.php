@@ -79,7 +79,7 @@ class StoreTest extends TestCase
     public function test_uploads_accept_only_images(): void
     {
         $this->actingAs($this->admin(), 'admin');
-        $data = ['slug' => 'index', 'status' => '1'];
+        $data = ['slug' => 'double', 'status' => '1', 'text_style' => 'light', 'title' => 'Kış <İndirimi>', 'button' => 'Hemen Al'];
         file_put_contents($php = tempnam(sys_get_temp_dir(), 'up'), '<?php echo 1;');
         $this->post('/panel/banners', $data + ['image' => new UploadedFile($php, 'a.jpg', 'image/jpeg', null, true)])->assertSessionHasErrors('image');
         $this->post('/panel/banners', $data + ['link' => 'javascript:alert(1)', 'image' => UploadedFile::fake()->image('a.png')])->assertSessionHasErrors('link');
@@ -87,14 +87,16 @@ class StoreTest extends TestCase
         $banner = Banners::latest('id')->first();
         $path = public_path('uploads/'.$banner->photo);
         $this->assertFileExists($path);
-        $this->get('/')->assertSee($banner->photo);
+        $this->get('/')->assertSee($banner->photo)->assertSee('Kış &lt;İndirimi&gt;', false)->assertSee('Hemen Al');
+        $this->set(['home_double_banner' => '0']);
+        $this->get('/')->assertDontSee($banner->photo);
         $this->post(route('admin.banners.delete', $banner->id));
         $this->assertFileDoesNotExist($path);
         @File::deleteDirectory(dirname($path), true) && @rmdir(dirname($path));
 
         // Demo görselleri silinmez.
         $this->post(route('admin.banners.delete', Banners::first()->id));
-        $this->assertFileExists(public_path('uploads/demo/banner-1.jpg'));
+        $this->assertFileExists(public_path('uploads/demo/hero-1.jpg'));
     }
 
     public function test_page_placeholders_are_filled_and_escaped(): void

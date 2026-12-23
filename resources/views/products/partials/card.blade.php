@@ -2,6 +2,11 @@
 <div class="product" data-href="{{ route('product', $product->id) }}">
     <div class="product-image">
         <a href="{{ route('product', $product->id) }}"><img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"></a>
+        @if (! $product->in_stock)
+            <span class="product-badge muted">{{ __('Tükendi') }}</span>
+        @elseif ($product->price->list_price > $product->price->sale_price)
+            <span class="product-badge">%{{ round((1 - $product->price->sale_price / $product->price->list_price) * 100) }}</span>
+        @endif
     </div>
     <div class="product-title">
         {{ $product->name }}
@@ -18,10 +23,10 @@
     </div>
     <div class="product-summary">
         <div class="product-price">
+            {{ money($product->price->sale_price) }} ₺
             @if ($product->price->list_price)
                 <del class="list-price">{{ money($product->price->list_price) }} ₺</del>
             @endif
-            {{ money($product->price->sale_price) }} ₺
         </div>
         @isset($favorite)
             <div class="row">
@@ -37,7 +42,7 @@
         @elseif ($simple)
             <div class="btn sale-button primary-button add-product-button-card" role="button" data-id="{{ $product->id }}">{{ __("Sepete Ekle") }}</div>
         @else
-            <div class="btn sale-button primary-button">{{ __("Seçenekler") }}</div>
+            <div class="btn sale-button secondary-button">{{ __("Seçenekler") }}</div>
         @endif
         @isset($favorite)
                 </div>

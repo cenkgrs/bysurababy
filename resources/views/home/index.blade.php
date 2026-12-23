@@ -4,24 +4,20 @@
 
     @include('home.partials.banners')
 
+    @include('home.partials.stickers')
+
     @include('home.partials.category_stickers')
 
     @include('home.partials.last_products')
 
+    @include('home.partials.banner_grid', ['banners' => $double_banners, 'class' => 'banner-double'])
+
     @include('home.partials.popular')
 
-    @include('home.partials.stickers')
-
-    @foreach ($middle_banners as $banner)
-        <div class="row mt2">
-            <div class="col-lg-12">
-                @if ($banner->link)<a href="{{ $banner->link }}">@endif
-                    <img style="height: auto; width: 100%" src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
-                @if ($banner->link)</a>@endif
-            </div>
-        </div>
-    @endforeach
+    @include('home.partials.banner_grid', ['banners' => $triple_banners, 'class' => 'banner-triple'])
 
     @include('home.partials.blogs')
+
+    @include('home.partials.banner_grid', ['banners' => $middle_banners, 'class' => 'banner-wide'])
 
 @endsection

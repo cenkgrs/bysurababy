@@ -3,9 +3,10 @@
 @section('content')
     <div class="row mt2" id="cart-section">
         @if ($lines->isEmpty())
-            <div class="col-lg-12 col-12">
-                <h4 class="color-primary">{{ __('Sepetinizde herhangi bir ürün bulunmamaktadır') }}</h4>
-                <a class="btn primary-button mt-3" href="{{ route('products') }}">{{ __('Alışverişe Başla') }}</a>
+            <div class="empty-state">
+                <i class="mdi mdi-cart-outline" aria-hidden="true"></i>
+                <p>{{ __('Sepetinizde herhangi bir ürün bulunmamaktadır') }}</p>
+                <a class="btn primary-button" href="{{ route('products') }}">{{ __('Alışverişe Başla') }}</a>
             </div>
         @else
             <div class="col-lg-9">

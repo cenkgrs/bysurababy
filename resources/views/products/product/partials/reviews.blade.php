@@ -1,4 +1,4 @@
-<h3 class="title-main text-center">{{ __('Değerlendirmeler') }}</h3>
+<h2 class="section-title">{{ __('Değerlendirmeler') }}</h2>
 
 <div class="row">
     @forelse ($reviews as $review)
@@ -12,7 +12,7 @@
             </div>
         </div>
     @empty
-        <div class="col-lg-12 text-center">
+        <div class="col-lg-12 text-muted">
             {{ __('Henüz değerlendirme bulunmuyor') }}
         </div>
     @endforelse

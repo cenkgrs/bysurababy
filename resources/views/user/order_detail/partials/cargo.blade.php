@@ -16,10 +16,10 @@
         <div class="row">
             @foreach ($steps as [$text, $done])
                 <div class="col-lg-3 col-3">
-                    <div class="category-sticker m-auto mt-3" style="width: 4rem">
-                        <i class="mdi text-center {{ $done ? 'color-primary mdi-thumb-up-outline' : 'mdi-dots-horizontal' }}" style="display:block"></i>
+                    <div class="order-step {{ $done ? 'done' : '' }}">
+                        <i class="mdi {{ $done ? 'mdi-check' : 'mdi-dots-horizontal' }}" aria-hidden="true"></i>
                     </div>
-                    <p class="cargo-status-text text-center mt-3 {{ $done ? 'color-primary' : '' }}">{{ $text }}</p>
+                    <p class="cargo-status-text text-center mt-2 mb-0">{{ $text }}</p>
                 </div>
             @endforeach
         </div>

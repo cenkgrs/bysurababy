@@ -1,15 +1,18 @@
 @if ($banners->isNotEmpty())
-<div id="home-carousel" class="carousel slide mb5 home-carousel" data-bs-ride="carousel">
+<div id="home-carousel" class="carousel slide home-carousel" data-bs-ride="carousel">
     <div class="carousel-inner">
         @foreach ($banners as $key => $banner)
             <div class="carousel-item {{ $key == 0 ? 'active' : '' }}">
-                @if ($banner->link)<a href="{{ $banner->link }}">@endif
-                    <img class="d-block w-100" src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
-                @if ($banner->link)</a>@endif
+                @include('home.partials.banner', ['lazy' => $key > 0])
             </div>
         @endforeach
     </div>
     @if ($banners->count() > 1)
+        <div class="carousel-indicators">
+            @foreach ($banners as $key => $banner)
+                <button type="button" data-bs-target="#home-carousel" data-bs-slide-to="{{ $key }}" class="{{ $key == 0 ? 'active' : '' }}" aria-label="{{ __('Banner') }} {{ $key + 1 }}"></button>
+            @endforeach
+        </div>
         <button class="carousel-control-prev" type="button" data-bs-target="#home-carousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="visually-hidden">{{ __('Önceki') }}</span>

@@ -68,13 +68,15 @@ return [
             'intro' => 'Ana sayfada hangi bölümlerin görüneceğini seçin. Görseller için Bannerlar sayfasını kullanın.',
             'sections' => [
                 'Bölümler' => [
-                    'home_banners' => ['type' => 'bool', 'label' => 'Üst banner alanı', 'default' => '1'],
+                    'home_banners' => ['type' => 'bool', 'label' => 'Üst banner alanı (kaydırmalı)', 'default' => '1'],
                     'home_categories' => ['type' => 'bool', 'label' => 'Kategori yuvarlakları', 'default' => '1'],
                     'home_last' => ['type' => 'bool', 'label' => 'En son eklenen ürünler', 'default' => '1'],
                     'home_popular' => ['type' => 'bool', 'label' => 'En çok satan ürünler', 'default' => '1'],
                     'home_stickers' => ['type' => 'bool', 'label' => 'Bilgi kutuları', 'default' => '1'],
-                    'home_middle_banner' => ['type' => 'bool', 'label' => 'Alt banner alanı', 'default' => '1'],
-                    'home_blogs' => ['type' => 'bool', 'label' => 'Blog yazıları', 'default' => '0'],
+                    'home_double_banner' => ['type' => 'bool', 'label' => 'İkili banner alanı', 'default' => '1'],
+                    'home_triple_banner' => ['type' => 'bool', 'label' => 'Üçlü banner alanı', 'default' => '1'],
+                    'home_middle_banner' => ['type' => 'bool', 'label' => 'Geniş banner alanı', 'default' => '1'],
+                    'home_blogs' => ['type' => 'bool', 'label' => 'Blog yazıları', 'default' => '1'],
                 ],
                 'Bilgi kutuları' => [
                     'sticker_1' => ['type' => 'text', 'label' => '1. kutu', 'default' => '{limit} TL ve Üzeri Ücretsiz Kargo', 'help' => '{limit} yerine kargo ayarındaki tutar yazılır.'],
