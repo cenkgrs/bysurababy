@@ -28,10 +28,10 @@
     .auth-side::after, .split-side::after{animation: drift 8s ease-in-out infinite alternate}
     .cart-button.bump{animation: bump .45s; .cart-count{animation: pop .45s}}
     .order-success > i, .empty-state > i, .modal.show .icon-box{animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both}
-    .order-step.done{animation: pop .5s both}
-    .col-3:nth-child(2) .order-step{animation-delay: .15s}
-    .col-3:nth-child(3) .order-step{animation-delay: .3s}
-    .col-3:nth-child(4) .order-step{animation-delay: .45s}
+    .order-timeline .done i{animation: pop .5s both}
+    .order-timeline li:nth-child(2) i{animation-delay: .15s}
+    .order-timeline li:nth-child(3) i{animation-delay: .3s}
+    .order-timeline li:nth-child(4) i{animation-delay: .45s}
 
     @media (hover: hover){
         .product{

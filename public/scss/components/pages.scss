@@ -421,7 +421,132 @@ $desktop: 992px;
     p{font-size: 1.1rem}
 }
 
-.order-success ~ .row{margin-top: 2rem !important}
+
+/* Sipariş detayı, sipariş listesi ve iade formu */
+.tag{
+    display: inline-block;
+    padding: .15rem .75rem;
+    border-radius: 20px;
+    background: var(--tint);
+    color: var(--primary);
+    font-size: .88rem;
+    font-weight: 700;
+    &.good{background: #e2f4e8; color: #17693a}
+    &.wait{background: #fff0d1; color: #7a4d00}
+    &.bad{background: #fde6e4; color: #a52a20}
+    &.off{background: #ececf0; color: #55555f}
+}
+.order-status{
+    --tone: var(--primary);
+    --on-tone: var(--on-primary);
+    padding: 1.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    &.good{--tone: #1f8a4c; --on-tone: #fff}
+    &.wait{--tone: #b36b00; --on-tone: #fff}
+    &.bad{--tone: #b93228; --on-tone: #fff}
+    &.off{--tone: #6a6a75; --on-tone: #fff}
+}
+.order-status-head{
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    > i{flex: none; width: 64px; height: 64px; line-height: 64px; border-radius: 50%; text-align: center; font-size: 2rem; background: var(--tone); color: var(--on-tone)}
+    > div:nth-child(2){flex: 1; min-width: 0}
+    h2{margin: 0 0 .15rem; font-size: 1.5rem}
+    p{margin: 0; color: var(--muted)}
+}
+.order-actions{display: flex; flex-wrap: wrap; gap: .6rem; form{margin: 0}}
+.order-timeline{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    li{position: relative; text-align: center; color: var(--muted)}
+    li + li::before{content: ''; position: absolute; top: 21px; right: calc(50% + 32px); left: calc(-50% + 32px); height: 4px; border-radius: 2px; background: #e4e5ea}
+    li.done{color: var(--ink); &::before{background: var(--tone)}}
+    i{display: block; width: 46px; height: 46px; line-height: 46px; margin: 0 auto .5rem; border-radius: 50%; background: #ececf0; font-size: 1.35rem}
+    .done i{background: var(--tone); color: var(--on-tone)}
+    [aria-current] i{box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 20%, #fff)}
+    b, small{display: block}
+    small{min-height: 1.4em; font-size: .88rem; color: var(--muted)}
+}
+.order-cargo{margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 8px; background: var(--tint); overflow-wrap: anywhere; i{color: var(--primary)}}
+.order-meta{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    dt{font-weight: 400; font-size: .9rem; color: var(--muted)}
+    dd{margin: 0; font-weight: 700}
+}
+.order-columns{
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    .order-status + &{margin-top: 1.25rem}
+    > div{display: grid; gap: 1.25rem}
+}
+.order-card{
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    h3{display: flex; align-items: center; gap: .6rem; margin: 0 0 1rem; font-size: 1.15rem; i{color: var(--primary); font-size: 1.35rem; line-height: 1} .tag{margin-left: auto}}
+    h4{margin: 1.25rem 0 .35rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: 1rem}
+    address{margin: 0; line-height: 1.7; overflow-wrap: anywhere}
+    p:last-child{margin-bottom: 0}
+    &.order-bank{background: var(--tint); border-color: transparent}
+}
+.order-line{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    h3 + &{padding-top: 0; border-top: 0}
+    &:last-child{padding-bottom: 0}
+    img{width: 84px; height: 84px; border: 1px solid var(--line); border-radius: 8px; object-fit: contain}
+    > div{flex: 1; min-width: 0; font-weight: 600; a{color: var(--ink); &:hover{color: var(--primary)}}}
+    small{display: block; font-weight: 400; font-size: .95rem; color: var(--muted)}
+    > b{white-space: nowrap}
+    > label{width: 110px}
+}
+.order-totals{
+    margin: 0;
+    div{display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0}
+    dt{font-weight: 400; color: var(--muted)}
+    dd{margin: 0; text-align: right}
+    .total{margin-top: .6rem; padding-top: .9rem; border-top: 1px solid var(--line); dt{color: var(--ink); font-weight: 700} dd{font-size: 1.3rem; font-weight: 700; color: var(--primary)}}
+}
+.order-help{margin: 0; text-align: center; color: var(--muted); a{color: var(--primary); font-weight: 600}}
+.orders{display: grid; gap: 1rem}
+.order-row{
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    > b{white-space: nowrap; font-size: 1.1rem}
+    .order-actions{flex-direction: column; .btn{width: 100%}}
+}
+.order-row-images{
+    display: flex;
+    flex: none;
+    img, span{width: 72px; height: 72px; border: 1px solid var(--line); border-radius: 8px; background: #fff; object-fit: contain}
+    > * + *{margin-left: -24px}
+    span{line-height: 70px; text-align: center; font-weight: 700}
+}
+.order-row-text{flex: 1; min-width: 0; p{margin: .4rem 0 0} small{color: var(--muted)}}
 
 /* Hesabım */
 .tabs label{
@@ -442,7 +567,6 @@ $desktop: 992px;
 .panel-custom-header, .panel-custom .panel-custom-body{padding: 1rem 1.5rem}
 .panel-custom-header h6{margin: 0}
 .info-page .panel-custom, .info-page .form-panel:first-child{margin-top: 0}
-.orders .order .order-body .order-product{padding: 1.25rem; border-color: var(--line); border-radius: 8px; img{width: 64px; height: 64px; object-fit: contain; border-color: var(--line); border-radius: 8px}}
 
 /* Bildirimler */
 .alert-bar{
@@ -528,7 +652,7 @@ article{max-width: 820px; margin: 0 auto; .rich-text{max-width: none} .page-titl
         a{white-space: nowrap; border: 1px solid var(--line); border-radius: 20px; padding: .45rem 1rem}
         &.side-nav-card{padding: 0; border: 0; b{display: none}}
     }
-    .split{grid-template-columns: minmax(0, 1fr)}
+    .split, .order-columns{grid-template-columns: minmax(0, 1fr)}
     .auth-page{grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr}
     .auth-side{padding: 1.25rem; gap: 0; > div{display: none} &::after{display: none}}
     .account-form{align-self: start}
@@ -547,6 +671,13 @@ article{max-width: 820px; margin: 0 auto; .rich-text{max-width: none} .page-titl
     .info-page .info-doc{padding: 1.25rem}
     .facts{grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); dt, dd{padding: .6rem .8rem}}
     .checkout-card{padding: 1.1rem; > header:has(.segmented){flex-wrap: wrap; .segmented{width: 100%; label{flex: 1; text-align: center}}}}
+    .order-status, .order-card{padding: 1.1rem}
+    .order-status-head{flex-wrap: wrap; gap: .9rem; > i{width: 52px; height: 52px; line-height: 52px; font-size: 1.6rem} h2{font-size: 1.25rem} .order-actions{width: 100%; > *{flex: 1} .btn{width: 100%}}}
+    .order-status-head .order-actions:not(:has(*)){display: none}
+    .order-timeline{margin-top: 1.5rem; b{font-size: .85rem; line-height: 1.3} small{font-size: .78rem}}
+    .order-meta{grid-template-columns: 1fr 1fr}
+    .order-line img{width: 64px; height: 64px}
+    .order-row{flex-wrap: wrap; .order-row-text{flex-basis: 50%} > b{width: 100%} .order-actions{flex-direction: row; width: 100%; > *{flex: 1}}}
     .checkout-steps li{font-size: .9rem; gap: .4rem}
     .checkout-steps li + li::before{margin: 0 .5rem}
     .slider-track{gap: 1rem; > div{flex-basis: 62%}}

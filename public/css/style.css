@@ -895,82 +895,6 @@ textarea {
     box-shadow: none;
   }
 }
-.orders .order {
-  border: 1px solid #e2e2e2;
-}
-
-.orders .order .order-header {
-  background: #fafafa;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid #e2e2e2;
-}
-
-.orders .order .order-header button {
-  margin-top: 0.4rem;
-  float: right;
-}
-
-.orders .order .order-body {
-  padding: 1rem 2rem;
-  height: fit-content;
-}
-
-.orders .order .order-body .order-product {
-  border: 1px solid #e2e2e2;
-  padding: 2rem;
-  border-radius: 5px;
-}
-
-.orders .order .order-body .order-product img {
-  height: 100%;
-  width: 7vh;
-  border: 1px solid #e2e2e2;
-  padding: 0.1rem;
-}
-
-.orders .order .order-body .order-product .secondary-button {
-  float: right;
-}
-
-.order-body .payment-details ul {
-  list-style: none;
-  padding-left: 0;
-  font-size: 1.4vh;
-  color: #6a6a6a;
-}
-
-.order-body .payment-details ul li {
-  border-bottom: 1px solid #d5d5d5;
-  padding: 0.5rem 0 0.5rem 0;
-  font-weight: 500;
-}
-
-.order-body .payment-details ul li span {
-  float: right;
-}
-
-.order-body .payment-result {
-  padding: 0rem 0 1.5rem 0;
-}
-
-.order-body .payment-result span:first-of-type {
-  font-weight: 500;
-  color: #6a6a6a;
-  float: left;
-}
-
-.order-body .payment-result span:nth-child(2) {
-  font-weight: 500;
-  color: var(--primary);
-  float: right;
-}
-
-.order-summary small {
-  font-size: 1.3vh;
-  color: #6a6a6a;
-  font-weight: 500;
-}
-
 .blog {
   border: 1px solid #eeeeee;
   padding: 1rem 0;
@@ -19524,7 +19448,8 @@ h5, .form-panel h5 {
 /* Üst bölüm */
 .nav-bar {
   position: sticky;
-  top: 0;
+  top: -34px;
+  /* üst şerit kaydırınca gizlenir */
   z-index: 40;
   background: #fff;
   box-shadow: none;
@@ -19610,6 +19535,10 @@ h5, .form-panel h5 {
 }
 
 .navbar-categories {
+  position: sticky;
+  top: 73px;
+  z-index: 30;
+  background: #fff;
   border: 0;
   border-bottom: 1px solid var(--line);
   box-shadow: none;
@@ -20270,57 +20199,6 @@ h5, .form-panel h5 {
   height: 96px;
   border: 1px solid #d3d2d8 !important;
   padding: 0.6rem 0.75rem !important;
-}
-
-/* Siparişler */
-.orders .order {
-  border-color: var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.orders .order .order-header {
-  background: var(--tint);
-  border-color: var(--line);
-  padding: 1rem 1.5rem;
-}
-.orders .order .order-header h6 {
-  margin: 0 !important;
-  font-size: 1rem;
-}
-.orders .order .order-body {
-  padding: 1.25rem 1.5rem;
-}
-
-.order-summary small {
-  font-size: 0.92rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.order-body .payment-details ul {
-  font-size: 0.95rem;
-  color: var(--ink);
-}
-.order-body .payment-details ul li {
-  font-weight: 400;
-  border-color: var(--line);
-  overflow: hidden;
-}
-
-.order-step {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin: 0.5rem auto 0;
-  border-radius: 50%;
-  background: #ececf0;
-  font-size: 1.4rem;
-}
-.order-step.done {
-  background: var(--primary);
-  color: var(--on-primary);
 }
 
 /* Blog */
@@ -21649,8 +21527,377 @@ h5, .form-panel h5 {
   font-size: 1.1rem;
 }
 
-.order-success ~ .row {
-  margin-top: 2rem !important;
+/* Sipariş detayı, sipariş listesi ve iade formu */
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: 20px;
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.tag.good {
+  background: #e2f4e8;
+  color: #17693a;
+}
+.tag.wait {
+  background: #fff0d1;
+  color: #7a4d00;
+}
+.tag.bad {
+  background: #fde6e4;
+  color: #a52a20;
+}
+.tag.off {
+  background: #ececf0;
+  color: #55555f;
+}
+
+.order-status {
+  --tone: var(--primary);
+  --on-tone: var(--on-primary);
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.order-status.good {
+  --tone: #1f8a4c;
+  --on-tone: #fff;
+}
+.order-status.wait {
+  --tone: #b36b00;
+  --on-tone: #fff;
+}
+.order-status.bad {
+  --tone: #b93228;
+  --on-tone: #fff;
+}
+.order-status.off {
+  --tone: #6a6a75;
+  --on-tone: #fff;
+}
+
+.order-status-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.order-status-head > i {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  line-height: 64px;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 2rem;
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.order-status-head > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.order-status-head h2 {
+  margin: 0 0 0.15rem;
+  font-size: 1.5rem;
+}
+.order-status-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.order-actions form {
+  margin: 0;
+}
+
+.order-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.order-timeline li {
+  position: relative;
+  text-align: center;
+  color: var(--muted);
+}
+.order-timeline li + li::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  right: calc(50% + 32px);
+  left: calc(-50% + 32px);
+  height: 4px;
+  border-radius: 2px;
+  background: #e4e5ea;
+}
+.order-timeline li.done {
+  color: var(--ink);
+}
+.order-timeline li.done::before {
+  background: var(--tone);
+}
+.order-timeline i {
+  display: block;
+  width: 46px;
+  height: 46px;
+  line-height: 46px;
+  margin: 0 auto 0.5rem;
+  border-radius: 50%;
+  background: #ececf0;
+  font-size: 1.35rem;
+}
+.order-timeline .done i {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.order-timeline [aria-current] i {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 20%, #fff);
+}
+.order-timeline b, .order-timeline small {
+  display: block;
+}
+.order-timeline small {
+  min-height: 1.4em;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.order-cargo {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.order-cargo i {
+  color: var(--primary);
+}
+
+.order-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.order-meta dt {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.order-meta dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.order-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.order-status + .order-columns {
+  margin-top: 1.25rem;
+}
+.order-columns > div {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.order-card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.order-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+.order-card h3 i {
+  color: var(--primary);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.order-card h3 .tag {
+  margin-left: auto;
+}
+.order-card h4 {
+  margin: 1.25rem 0 0.35rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+.order-card address {
+  margin: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.order-card p:last-child {
+  margin-bottom: 0;
+}
+.order-card.order-bank {
+  background: var(--tint);
+  border-color: transparent;
+}
+
+.order-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+h3 + .order-line {
+  padding-top: 0;
+  border-top: 0;
+}
+.order-line:last-child {
+  padding-bottom: 0;
+}
+.order-line img {
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  object-fit: contain;
+}
+.order-line > div {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.order-line > div a {
+  color: var(--ink);
+}
+.order-line > div a:hover {
+  color: var(--primary);
+}
+.order-line small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.order-line > b {
+  white-space: nowrap;
+}
+.order-line > label {
+  width: 110px;
+}
+
+.order-totals {
+  margin: 0;
+}
+.order-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+.order-totals dt {
+  font-weight: 400;
+  color: var(--muted);
+}
+.order-totals dd {
+  margin: 0;
+  text-align: right;
+}
+.order-totals .total {
+  margin-top: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.order-totals .total dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.order-totals .total dd {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.order-help {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+.order-help a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.orders {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.order-row > b {
+  white-space: nowrap;
+  font-size: 1.1rem;
+}
+.order-row .order-actions {
+  flex-direction: column;
+}
+.order-row .order-actions .btn {
+  width: 100%;
+}
+
+.order-row-images {
+  display: flex;
+  flex: none;
+}
+.order-row-images img, .order-row-images span {
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+.order-row-images > * + * {
+  margin-left: -24px;
+}
+.order-row-images span {
+  line-height: 70px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.order-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.order-row-text p {
+  margin: 0.4rem 0 0;
+}
+.order-row-text small {
+  color: var(--muted);
 }
 
 /* Hesabım */
@@ -21699,19 +21946,6 @@ h5, .form-panel h5 {
 
 .info-page .panel-custom, .info-page .form-panel:first-child {
   margin-top: 0;
-}
-
-.orders .order .order-body .order-product {
-  padding: 1.25rem;
-  border-color: var(--line);
-  border-radius: 8px;
-}
-.orders .order .order-body .order-product img {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  border-color: var(--line);
-  border-radius: 8px;
 }
 
 /* Bildirimler */
@@ -21930,7 +22164,7 @@ article .page-title {
     display: none;
   }
 
-  .split {
+  .split, .order-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -22034,6 +22268,74 @@ article .page-title {
   .checkout-card > header:has(.segmented) .segmented label {
     flex: 1;
     text-align: center;
+  }
+
+  .order-status, .order-card {
+    padding: 1.1rem;
+  }
+
+  .order-status-head {
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+  .order-status-head > i {
+    width: 52px;
+    height: 52px;
+    line-height: 52px;
+    font-size: 1.6rem;
+  }
+  .order-status-head h2 {
+    font-size: 1.25rem;
+  }
+  .order-status-head .order-actions {
+    width: 100%;
+  }
+  .order-status-head .order-actions > * {
+    flex: 1;
+  }
+  .order-status-head .order-actions .btn {
+    width: 100%;
+  }
+
+  .order-status-head .order-actions:not(:has(*)) {
+    display: none;
+  }
+
+  .order-timeline {
+    margin-top: 1.5rem;
+  }
+  .order-timeline b {
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+  .order-timeline small {
+    font-size: 0.78rem;
+  }
+
+  .order-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .order-line img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .order-row {
+    flex-wrap: wrap;
+  }
+  .order-row .order-row-text {
+    flex-basis: 50%;
+  }
+  .order-row > b {
+    width: 100%;
+  }
+  .order-row .order-actions {
+    flex-direction: row;
+    width: 100%;
+  }
+  .order-row .order-actions > * {
+    flex: 1;
   }
 
   .checkout-steps li {
@@ -22154,19 +22456,19 @@ article .page-title {
     animation: pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
   }
 
-  .order-step.done {
+  .order-timeline .done i {
     animation: pop 0.5s both;
   }
 
-  .col-3:nth-child(2) .order-step {
+  .order-timeline li:nth-child(2) i {
     animation-delay: 0.15s;
   }
 
-  .col-3:nth-child(3) .order-step {
+  .order-timeline li:nth-child(3) i {
     animation-delay: 0.3s;
   }
 
-  .col-3:nth-child(4) .order-step {
+  .order-timeline li:nth-child(4) i {
     animation-delay: 0.45s;
   }
 }

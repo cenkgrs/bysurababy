@@ -59,7 +59,7 @@ h5, .form-panel h5{font-size: 1.1rem}
 /* Üst bölüm */
 .nav-bar{
     position: sticky;
-    top: 0;
+    top: -34px; /* üst şerit kaydırınca gizlenir */
     z-index: 40;
     background: #fff;
     box-shadow: none;
@@ -90,6 +90,10 @@ h5, .form-panel h5{font-size: 1.1rem}
     li a{color: inherit; &:hover{text-decoration: underline !important}}
 }
 .navbar-categories{
+    position: sticky;
+    top: 73px;
+    z-index: 30;
+    background: #fff;
     border: 0;
     border-bottom: 1px solid var(--line);
     box-shadow: none;
@@ -360,29 +364,6 @@ h5, .form-panel h5{font-size: 1.1rem}
 .cart-payment-sticky{top: 130px}
 
 .checkout-card textarea{height: 96px; border: 1px solid #d3d2d8 !important; padding: .6rem .75rem !important}
-
-/* Siparişler */
-.orders .order{
-    border-color: var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-    .order-header{background: var(--tint); border-color: var(--line); padding: 1rem 1.5rem; h6{margin: 0 !important; font-size: 1rem}}
-    .order-body{padding: 1.25rem 1.5rem}
-}
-.order-summary small{font-size: .92rem; font-weight: 400; color: var(--muted)}
-.order-body .payment-details ul{font-size: .95rem; color: var(--ink); li{font-weight: 400; border-color: var(--line); overflow: hidden}}
-.order-step{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    margin: .5rem auto 0;
-    border-radius: 50%;
-    background: #ececf0;
-    font-size: 1.4rem;
-    &.done{background: var(--primary); color: var(--on-primary)}
-}
 
 /* Blog */
 .blog{

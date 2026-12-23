@@ -60,7 +60,13 @@ class OrderController extends Controller
 
     private function detail(Bookings $booking)
     {
-        return view('user.order_detail.index', ['booking' => $booking, 'title' => __('Sipariş Detayı')]);
+        $list = Auth::check() ? [__('Siparişlerim') => route('orders')] : [__('Sipariş Takip') => route('order.track')];
+
+        return view('user.order_detail.index', [
+            'booking' => $booking,
+            'title' => __('Sipariş Detayı'),
+            'breadcrumbs' => $this->breadcrumbs($list + [$booking->order_no => $booking->public_url]),
+        ]);
     }
 
     public function cancel(string $request_id, string $token)

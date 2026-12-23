@@ -70,7 +70,7 @@ jQuery(function ($) {
                 entry.target.style.transitionDelay = '';
             }, 1000);
         }), { rootMargin: '0px 0px -40px' });
-        $('.products > div, .slider-track > div, .banner-grid .banner, .section-head, .info-strip > div, .category-stickers > a, .category-tile, .blog, .cart-product, .split > *, .order').each(function () {
+        $('.products > div, .slider-track > div, .banner-grid .banner, .section-head, .info-strip > div, .category-stickers > a, .category-tile, .blog, .cart-product, .split > *, .order-card, .order-row').each(function () {
             const box = this.getBoundingClientRect();
             if (box.top > window.innerHeight && box.left < window.innerWidth) {
                 this.classList.add('reveal');
