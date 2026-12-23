@@ -140,6 +140,40 @@ jQuery(function ($) {
         if (!$(e.target).closest('.add-product-button-card, .remove-favorite, a').length) window.location.href = $(this).data('href');
     });
 
+    // Ürün kartı: fare görselin üzerinde soldan sağa gezdikçe ya da renk yuvarlağına gelince o rengin görseli ve bağlantısı.
+    function showPhoto(card, index) {
+        const photos = $('.product-image a img', card).get();
+        const photo = photos[index];
+        if (!photo || card.photoIndex === index) return;
+        card.photoIndex = index;
+        const paint = () => {
+            if (card.photoIndex !== index) return;
+            photos.forEach(img => img.classList.toggle('shown', img === photo));
+            $('.photo-steps i', card).each((i, el) => { el.classList.toggle('on', i === index); });
+            $('.product-colors .color-circle', card).each((i, el) => { el.classList.toggle('active', el.dataset.color === photo.dataset.color); });
+            $(card).data('href', photo.dataset.url).find('.product-image a').attr('href', photo.dataset.url);
+        };
+        if (photo.complete && photo.naturalWidth) paint();
+        else $(photo).one('load', paint);
+    }
+
+    $(document).on('pointerover', '.product', function () {
+        $('.product-image img[data-src]', this).each(function () { this.src = this.dataset.src; this.removeAttribute('data-src'); });
+        this.classList.add('browsing');
+    }).on('pointermove', '.product .product-image', function (e) {
+        const count = $('a img', this).length;
+        if (count < 2 || e.originalEvent.pointerType !== 'mouse') return;
+        const box = this.getBoundingClientRect();
+        showPhoto(this.closest('.product'), Math.max(0, Math.min(count - 1, Math.floor((e.clientX - box.left) / box.width * count))));
+    }).on('pointerover', '.product .color-circle', function () {
+        const card = this.closest('.product');
+        const index = $('.product-image a img', card).get().findIndex(img => img.dataset.color === this.dataset.color);
+        if (index >= 0) showPhoto(card, index);
+    }).on('pointerleave', '.product', function (e) {
+        this.classList.remove('browsing');
+        if (e.originalEvent.pointerType === 'mouse') showPhoto(this, 0);
+    });
+
     $('.auto-submit').on('change', function () { this.form.requestSubmit(); });
 
     $('.product-thumbs button').on('click', function () {

@@ -157,4 +157,16 @@ class StoreTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'yenisifre1']);
         $this->assertAuthenticatedAs($user);
     }
+
+    public function test_card_offers_one_photo_and_link_for_each_color(): void
+    {
+        $product = $this->product();
+        $product->update(['photo' => 'uploads/a.jpg', 'color' => 'white']);
+        foreach ([['black', 'S', 'uploads/b.jpg'], ['black', 'M', 'uploads/c.jpg'], ['red', 'S', null], ['green', 'S', 'uploads/d.jpg']] as [$color, $age, $photo]) {
+            $variants[] = Products::create(['parent_id' => $product->id, 'color' => $color, 'age' => $age, 'photo' => $photo] + $product->only('name', 'category_id', 'price_id', 'stock', 'status') + ['code' => $color.$age]);
+        }
+
+        $this->assertSame([$product->id, $variants[0]->id, $variants[3]->id], $product->refresh()->color_photos->pluck('id')->all());
+        $this->get('/products')->assertOk()->assertSee('data-url="'.route('product', $variants[3]->id).'"', false)->assertDontSee('uploads/c.jpg');
+    }
 }

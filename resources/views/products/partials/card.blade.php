@@ -1,7 +1,22 @@
-@php($simple = $product->colors->isEmpty())
+@php
+    $simple = $product->colors->isEmpty();
+    $photos = $product->color_photos;
+@endphp
 <div class="product" data-href="{{ route('product', $product->id) }}">
     <div class="product-image">
-        <a href="{{ route('product', $product->id) }}"><img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">@if ($product->hover_image_url)<img class="hover-image" src="{{ $product->hover_image_url }}" alt="" loading="lazy">@endif</a>
+        <a href="{{ route('product', $product->id) }}">
+            @foreach ($photos as $photo)
+                @if ($loop->first)
+                    <img class="shown" src="{{ $photo->image_url }}" alt="{{ $product->name }}" loading="lazy" data-color="{{ $photo->color }}" data-url="{{ route('product', $photo->id) }}">
+                @else
+                    {{-- Diğer renkler ancak kartın üzerine gelinince yüklenir. --}}
+                    <img data-src="{{ $photo->image_url }}" alt="" data-color="{{ $photo->color }}" data-url="{{ route('product', $photo->id) }}">
+                @endif
+            @endforeach
+        </a>
+        @if ($photos->count() > 1)
+            <div class="photo-steps" aria-hidden="true">@foreach ($photos as $photo)<i class="{{ $loop->first ? 'on' : '' }}"></i>@endforeach</div>
+        @endif
         @if (! $product->in_stock)
             <span class="product-badge muted">{{ __('Tükendi') }}</span>
         @elseif ($product->price->list_price > $product->price->sale_price)
