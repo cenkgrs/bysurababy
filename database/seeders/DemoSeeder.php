@@ -25,7 +25,7 @@ class DemoSeeder extends Seeder
         $order = 0;
         foreach (['Giyim' => ['Üst Giyim', 'Alt Giyim', 'Elbise'], 'Ayakkabı' => ['Spor Ayakkabı'], 'Aksesuar' => ['Çanta', 'Şapka']] as $name => $children) {
             $main = Categories::create(['name' => $name, 'slug' => Str::slug($name, language: 'tr'), 'rating' => $order++,
-                'photo' => ['Giyim' => 'demo/kazak-orange.jpg', 'Ayakkabı' => 'demo/ayakkabi-blue.jpg', 'Aksesuar' => 'demo/canta-brown.jpg'][$name]]);
+                'photo' => ['Giyim' => 'demo/kategori-giyim.jpg', 'Ayakkabı' => 'demo/kategori-ayakkabi.jpg', 'Aksesuar' => 'demo/kategori-aksesuar.jpg'][$name]]);
             $categories[$name] = $main;
             foreach ($children as $i => $child) {
                 $categories[$child] = SubCategories::create(['category_id' => $main->id, 'name' => $child, 'slug' => Str::slug($child, language: 'tr'), 'rating' => $i]);
